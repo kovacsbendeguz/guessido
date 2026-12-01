@@ -18,10 +18,10 @@
 
     <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px;">
       <a href="{{ url_for('guest.download_summary_card', slug=event.slug, format='story') }}" download class="btn btn-primary">
-        ⬇ {{ t('download_story_card', lang) }} (9:16 PNG)
+        {{ t('download_story_card', lang) }} (9:16 PNG)
       </a>
       <a href="{{ url_for('guest.download_summary_card', slug=event.slug, format='og') }}" download class="btn btn-secondary">
-        ⬇ Megosztási kép (16:9 PNG)
+        Megosztási kép (16:9 PNG)
       </a>
     </div>
   </div>

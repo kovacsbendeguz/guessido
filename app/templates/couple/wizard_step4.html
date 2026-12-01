@@ -3,10 +3,10 @@
 {% block content %}
 <div class="container">
   <div class="wizard-steps">
-    <div class="wizard-step done">1. Alapadatok ✓</div>
-    <div class="wizard-step done">2. Kérdésbank ✓</div>
-    <div class="wizard-step done">3. Megjelenés ✓</div>
-    <div class="wizard-step active">4. Próba &amp; Élesítés</div>
+    <div class="wizard-step done">Alapadatok</div>
+    <div class="wizard-step done">Kérdésbank</div>
+    <div class="wizard-step done">Megjelenés</div>
+    <div class="wizard-step active" aria-current="step">Próba &amp; Élesítés</div>
   </div>
 
   <div class="grid-2">
@@ -18,7 +18,7 @@
       <div style="display:grid;gap:10px;margin-top:18px;">
         <form method="post" action="{{ url_for('couple.enter_preview_as_guest', slug=event.slug) }}">
           <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-          <button type="submit" class="btn btn-secondary btn-block">▶ Kipróbálom vendégként most</button>
+          <button type="submit" class="btn btn-secondary btn-block">Kipróbálom vendégként most</button>
         </form>
 
         {% if demo_count > 0 %}
@@ -32,7 +32,7 @@
         <form method="post">
           <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
           <input type="hidden" name="action" value="go_live">
-          <button type="submit" class="btn btn-primary btn-block">✓ Játék élesítése és tovább a kezelőpultra</button>
+          <button type="submit" class="btn btn-primary btn-block">Játék élesítése és tovább a kezelőpultra</button>
         </form>
       </div>
     </div>
@@ -42,8 +42,8 @@
       <div class="row-between" style="margin: 14px 0;">
         <img src="{{ url_for('couple.event_qr_svg', slug=event.slug) }}" alt="QR kód" style="width: 140px; height: 140px; border-radius: 12px; background: #fff; padding: 8px;">
         <div style="flex:1;display:grid;gap:8px;">
-          <a href="{{ url_for('couple.download_table_cards_pdf', slug=event.slug) }}" class="btn btn-primary btn-sm">⬇ A6 asztali kártyák (PDF)</a>
-          <a href="{{ url_for('couple.download_poster_pdf', slug=event.slug) }}" class="btn btn-secondary btn-sm">⬇ A4 bejárati poszter (PDF)</a>
+          <a href="{{ url_for('couple.download_table_cards_pdf', slug=event.slug) }}" class="btn btn-primary btn-sm">A6 asztali kártyák (PDF)</a>
+          <a href="{{ url_for('couple.download_poster_pdf', slug=event.slug) }}" class="btn btn-secondary btn-sm">A4 bejárati poszter (PDF)</a>
           <button type="button" class="btn btn-secondary btn-sm" data-copy-text="{{ join_url }}">Vendég link másolása</button>
         </div>
       </div>

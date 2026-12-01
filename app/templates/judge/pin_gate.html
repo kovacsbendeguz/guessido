@@ -4,15 +4,26 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bíró belépés · {{ event.title }}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='icon.svg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@100..150,600..900&family=Hanken+Grotesk:wght@400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/platform.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/broadcast.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/studio.css') }}">
 </head>
-<body>
+<body class="st">
+  <header class="st-bar">
+    <div class="container st-bar-inner">
+      <span class="st-brand"><span class="st-key">Bíró</span><span class="st-brand-text">{{ event.title }}</span></span>
+      <span class="st-bar-meta"><span class="st-chip">{{ token_row.label }}</span></span>
+    </div>
+  </header>
   <main class="page-main">
-    <div class="container-narrow" style="max-width:420px;margin-top:48px;">
+    <div class="container-narrow" style="max-width:440px;margin-top:24px;">
       <div class="card card-lg" style="text-align:center;">
-        <span class="pill pill-accent">Bíró mód · {{ event.title }}</span>
-        <h1 style="margin-top:10px;font-size:1.8rem;">{{ token_row.label }}</h1>
+        <h1>Bíró mód</h1>
         <p style="color:var(--muted)">Add meg a bírói PIN-kódot a kiértékelő felület megnyitásához.</p>
         {% with messages = get_flashed_messages(with_categories=true) %}
           {% for cat, msg in messages %}<div class="flash {{ cat }}" style="margin-bottom:12px;">{{ msg }}</div>{% endfor %}
@@ -20,7 +31,7 @@
         <form method="post" class="form-stack">
           <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
           <input type="hidden" name="action" value="unlock">
-          <input name="pin" type="password" inputmode="numeric" maxlength="6" required autofocus placeholder="PIN-kód" style="text-align:center;font-size:1.4rem;letter-spacing:0.25em;">
+          <input name="pin" type="password" inputmode="numeric" maxlength="6" required autofocus placeholder="PIN" aria-label="PIN-kód" autocomplete="one-time-code" class="st-judge-pin">
           <button type="submit" class="btn btn-primary btn-block">Megnyitás</button>
         </form>
       </div>

@@ -1,8 +1,8 @@
 /* Vendégfelület – „Élő adás” világ a pár témájának színeiben.
    A téma (themes.css) adja a színeket, ez a fájl a formát: adás-sáv, fülek, címkék, eredménytábla.
-   Csak body.gx alatt érvényes, a szervezői felületet nem érinti. */
+   A közös komponens-szabályok a szervezői felületen (body.st) is érvényesek; az adás-sáv és a fülek csak body.gx alatt. */
 
-body.gx {
+body.gx, body.st {
   --gx-display: 'Anybody', 'Arial Narrow', sans-serif;
   --gx-text: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --gx-radius: 10px;
@@ -11,10 +11,10 @@ body.gx {
   --gx-tabbar-h: 64px;
   font-family: var(--gx-text);
 }
-body.gx ::selection { background: var(--action); color: var(--action-ink); }
-body.gx :focus-visible { outline: 3px solid var(--action); outline-offset: 2px; }
-body.gx h1, body.gx h2, body.gx h3 { font-family: var(--gx-text); letter-spacing: -0.01em; }
-body.gx h1 {
+:is(body.gx, body.st) ::selection { background: var(--action); color: var(--action-ink); }
+:is(body.gx, body.st) :focus-visible { outline: 3px solid var(--action); outline-offset: 2px; }
+:is(body.gx, body.st) h1, :is(body.gx, body.st) h2, :is(body.gx, body.st) h3 { font-family: var(--gx-text); letter-spacing: -0.01em; }
+:is(body.gx, body.st) h1 {
   font-family: var(--gx-display);
   font-weight: 900;
   font-stretch: 118%;
@@ -23,7 +23,7 @@ body.gx h1 {
   line-height: 1;
   font-size: clamp(1.7rem, 5vw, 2.5rem);
 }
-body.gx .num, body.gx .balance-pill { font-variant-numeric: tabular-nums; }
+:is(body.gx, body.st) .num, :is(body.gx, body.st) .balance-pill { font-variant-numeric: tabular-nums; }
 .gx-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---------- Adás-sáv (fejléc) ---------- */
@@ -168,20 +168,20 @@ body.gx .num, body.gx .balance-pill { font-variant-numeric: tabular-nums; }
 .gx-demo a:not(.btn) { color: var(--ink-strong); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---------- Közös komponensek átfogalmazva ---------- */
-body.gx .btn { border-radius: 8px; }
-body.gx .card, body.gx .prediction-card { border-radius: var(--gx-radius); }
-body.gx .card-soft { border-radius: var(--gx-radius); }
-body.gx .pill { border-radius: 4px; padding: 3px 8px; font-size: 0.76rem; font-weight: 800; letter-spacing: 0.02em; }
-body.gx .pill-accent { background: var(--action); color: var(--action-ink); }
-body.gx .pill-muted { background: var(--surface-alt); color: var(--ink); }
-body.gx .pill-token { background: var(--token-soft); color: var(--token); }
-body.gx .flash { border-radius: var(--gx-radius-sm); }
+:is(body.gx, body.st) .btn { border-radius: 8px; }
+:is(body.gx, body.st) .card, :is(body.gx, body.st) .prediction-card { border-radius: var(--gx-radius); }
+:is(body.gx, body.st) .card-soft { border-radius: var(--gx-radius); }
+:is(body.gx, body.st) .pill { border-radius: 4px; padding: 3px 8px; font-size: 0.76rem; font-weight: 800; letter-spacing: 0.02em; }
+:is(body.gx, body.st) .pill-accent { background: var(--action); color: var(--action-ink); }
+:is(body.gx, body.st) .pill-muted { background: var(--surface-alt); color: var(--ink); }
+:is(body.gx, body.st) .pill-token { background: var(--token-soft); color: var(--token); }
+:is(body.gx, body.st) .flash { border-radius: var(--gx-radius-sm); }
 
 /* Tippkártyák = adás-szegmensek */
-body.gx .prediction-card { box-shadow: inset 0 0 0 1px var(--line); }
-body.gx .prediction-card.featured { box-shadow: inset 0 0 0 2px var(--action), var(--shadow-sm); }
+:is(body.gx, body.st) .prediction-card { box-shadow: inset 0 0 0 1px var(--line); }
+:is(body.gx, body.st) .prediction-card.featured { box-shadow: inset 0 0 0 2px var(--action), var(--shadow-sm); }
 /* Kártyafej = alsó harmad: színes kulcs-blokk + fehér sáv */
-body.gx .prediction-summary.gx-lt { padding: 0; display: flex; align-items: stretch; gap: 0; }
+:is(body.gx, body.st) .prediction-summary.gx-lt { padding: 0; display: flex; align-items: stretch; gap: 0; }
 .gx-lt-key {
   flex: none;
   width: 88px;
@@ -205,12 +205,12 @@ body.gx .prediction-summary.gx-lt { padding: 0; display: flex; align-items: stre
 .gx-lt-body { flex: 1; min-width: 0; padding: 14px 16px; }
 .gx-lt-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
 .gx-lt-pot { font-size: 0.8rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
-body.gx .gx-lt h2 { margin: 0; font-size: 1.15rem; line-height: 1.3; font-weight: 800; color: var(--ink-strong); }
+:is(body.gx, body.st) .gx-lt h2 { margin: 0; font-size: 1.15rem; line-height: 1.3; font-weight: 800; color: var(--ink-strong); }
 @media (max-width: 720px) { .gx-lt-key { width: 72px; font-size: 0.66rem; } }
-body.gx .prediction-body { padding: 14px 18px 18px; }
-body.gx .outcome-option { border-radius: 8px; background: var(--surface); }
-body.gx .outcome-option:hover { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--action) 50%, var(--line)); }
-body.gx .odds-badge {
+:is(body.gx, body.st) .prediction-body { padding: 14px 18px 18px; }
+:is(body.gx, body.st) .outcome-option { border-radius: 8px; background: var(--surface); }
+:is(body.gx, body.st) .outcome-option:hover { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--action) 50%, var(--line)); }
+:is(body.gx, body.st) .odds-badge {
   border-radius: 4px;
   background: var(--surface-alt);
   color: var(--ink-strong);
@@ -218,26 +218,26 @@ body.gx .odds-badge {
   font-weight: 800;
   font-stretch: 105%;
 }
-body.gx .return-preview { border-radius: 8px; }
-body.gx .pool-bar { height: 4px; }
-body.gx input[type="text"], body.gx input[type="number"], body.gx input[type="datetime-local"],
-body.gx select, body.gx textarea { border-radius: 8px; }
+:is(body.gx, body.st) .return-preview { border-radius: 8px; }
+:is(body.gx, body.st) .pool-bar { height: 4px; }
+:is(body.gx, body.st) input[type="text"], :is(body.gx, body.st) input[type="number"], :is(body.gx, body.st) input[type="datetime-local"],
+:is(body.gx, body.st) select, :is(body.gx, body.st) textarea { border-radius: 8px; }
 .gx-fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .gx-fieldset legend { padding: 0; margin-bottom: 6px; font-size: 0.88rem; font-weight: 700; color: var(--ink-strong); }
 
 /* Ranglista = eredménytábla */
-body.gx .leader-list { gap: 0; }
-body.gx .leader-row {
+:is(body.gx, body.st) .leader-list { gap: 0; }
+:is(body.gx, body.st) .leader-row {
   grid-template-columns: 40px 1fr auto;
   background: transparent;
   border-radius: 0;
   padding: 11px 8px;
   border-bottom: 1px solid var(--line);
 }
-body.gx .leader-row:last-child { border-bottom: 0; }
-body.gx .leader-row.you { background: var(--accent-soft); box-shadow: none; border-radius: var(--gx-radius-sm); border-bottom-color: transparent; }
-body.gx .rank-badge,
-body.gx .rank-badge.top-1, body.gx .rank-badge.top-2, body.gx .rank-badge.top-3 {
+:is(body.gx, body.st) .leader-row:last-child { border-bottom: 0; }
+:is(body.gx, body.st) .leader-row.you { background: var(--accent-soft); box-shadow: none; border-radius: var(--gx-radius-sm); border-bottom-color: transparent; }
+:is(body.gx, body.st) .rank-badge,
+:is(body.gx, body.st) .rank-badge.top-1, :is(body.gx, body.st) .rank-badge.top-2, :is(body.gx, body.st) .rank-badge.top-3 {
   width: auto; height: auto;
   background: transparent;
   color: var(--muted);
@@ -247,11 +247,32 @@ body.gx .rank-badge.top-1, body.gx .rank-badge.top-2, body.gx .rank-badge.top-3 
   font-size: 1.05rem;
   place-items: center start;
 }
-body.gx .rank-badge.top-1 { color: var(--action); }
-body.gx .rank-badge.top-2, body.gx .rank-badge.top-3 { color: var(--ink-strong); }
-body.gx .rank-badge.top-1 { font-size: 1.3rem; }
-body.gx .leader-row .balance-pill { background: transparent; padding: 0; color: var(--ink-strong); }
-body.gx .leader-row strong.num { font-family: var(--gx-display); font-weight: 800; font-stretch: 105%; }
+:is(body.gx, body.st) .rank-badge.top-1 { color: var(--action); }
+:is(body.gx, body.st) .rank-badge.top-2, :is(body.gx, body.st) .rank-badge.top-3 { color: var(--ink-strong); }
+:is(body.gx, body.st) .rank-badge.top-1 { font-size: 1.3rem; }
+:is(body.gx, body.st) .leader-row .balance-pill { background: transparent; padding: 0; color: var(--ink-strong); }
+:is(body.gx, body.st) .leader-row strong.num { font-family: var(--gx-display); font-weight: 800; font-stretch: 105%; }
+
+/* ---------- Számlálók = eredménytábla ---------- */
+:is(body.gx, body.st) .metrics-strip { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 0; border-radius: 10px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); background: var(--surface); }
+:is(body.gx, body.st) .metric-box {
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  border-right: 1px solid var(--line);
+  padding: 14px 16px;
+}
+:is(body.gx, body.st) .metric-box:last-child { border-right: 0; }
+:is(body.gx, body.st) .metric-box strong {
+  font-family: var(--gx-display);
+  font-weight: 900;
+  font-stretch: 112%;
+  font-size: 1.7rem;
+  line-height: 1.05;
+  color: var(--ink-strong);
+}
+:is(body.gx, body.st) .metric-box span { color: var(--muted); font-size: 0.82rem; }
+:is(body.gx, body.st) .metric-box a { color: var(--action); font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
 
 /* Lábléc */
 .gx-footer { border-top: 1px solid var(--line); padding: 24px 0 32px; margin-top: 40px; font-size: 0.88rem; color: var(--muted); }

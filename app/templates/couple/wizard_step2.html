@@ -3,10 +3,10 @@
 {% block content %}
 <div class="container">
   <div class="wizard-steps">
-    <div class="wizard-step done">1. Alapadatok ✓</div>
-    <div class="wizard-step active">2. Kérdésbank</div>
-    <div class="wizard-step">3. Megjelenés</div>
-    <div class="wizard-step">4. Próba &amp; Élesítés</div>
+    <div class="wizard-step done">Alapadatok</div>
+    <div class="wizard-step active" aria-current="step">Kérdésbank</div>
+    <div class="wizard-step">Megjelenés</div>
+    <div class="wizard-step">Próba &amp; Élesítés</div>
   </div>
 
   <form method="post">
@@ -18,7 +18,7 @@
           <p style="color:var(--muted);margin:0;">Tapasztalat szerint <strong>10–15 kérdés</strong> az ideális egy esküvőre. A zárási idők automatikusan igazodnak a menetrendedhez.</p>
         </div>
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-          <button type="button" class="btn btn-secondary btn-sm" data-select-favorites>★ Ajánlott 12 közönségkedvenc kijelölése</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-select-favorites>Ajánlott 12 közönségkedvenc kijelölése</button>
           <span class="pill pill-accent">Kiválasztva: <strong class="num" data-selected-count>0</strong></span>
           <button type="submit" class="btn btn-primary">Mentés és tovább →</button>
         </div>
@@ -40,15 +40,15 @@
             <span style="display:flex;align-items:center;gap:10px;">
               <input type="checkbox" name="template_ids" value="{{ tpl.id }}" {{ 'checked disabled' if already }} style="width:20px;height:20px;accent-color:var(--action)">
               <span class="pill pill-muted">{{ tpl.category }}</span>
-              {% if 'crowd_favorite' in tpl.tags %}<span class="pill pill-accent">★ Kedvenc</span>{% endif %}
+              {% if 'crowd_favorite' in tpl.tags %}<span class="pill pill-accent">Kedvenc</span>{% endif %}
             </span>
-            <span class="pill pill-token">{{ 'Közösségi' if tpl.default_pricing_model == 'pool' else 'Fix szorzó' }}</span>
+            <span class="pill pill-token">{{ 'Közösségi' if tpl.default_pricing_model == 'pool' else 'Fix nyeremény' }}</span>
           </div>
           <strong style="font-size:1.02rem;">{{ tpl.question_hu }}</strong>
           <small style="color:var(--muted)">{{ tpl.resolution_rule_hu }}</small>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             {% for o in tpl.default_outcomes_json[:4] %}
-              <span class="pill pill-muted" style="font-weight:600;">{{ o.label_hu }}{% if tpl.default_pricing_model == 'fixed' %} ({{ o.odds }}×){% endif %}</span>
+              <span class="pill pill-muted" style="font-weight:600;">{{ o.label_hu }}</span>
             {% endfor %}
           </div>
         </label>

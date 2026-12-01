@@ -100,3 +100,33 @@
   --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.35), 0 18px 40px rgba(0, 0, 0, 0.35);
   --img-outline: rgba(255, 255, 255, 0.1);
 }
+
+/* Szervezői felület („stúdió”) – az „Élő adás” márkapaletta: kobalt, éjkék, korall.
+   Nem választható esküvői téma; a base.html alapértelmezése. */
+[data-theme="studio"] {
+  --paper: #F5F6FB;
+  --surface: #FFFFFF;
+  --surface-alt: #E9ECF8;
+  --ink: #2A3160;
+  --ink-strong: #0B1240;
+  --muted: #4E5683;
+  --line: rgba(11, 18, 64, 0.12);
+  --action: #1C33E6;
+  --action-hover: #1528C2;
+  --action-ink: #FFFFFF;
+  --accent-soft: #E4E8FF;
+  --token: #A3321C;
+  --token-soft: #FFE3DC;
+  --odds: #0B1240;
+  --odds-soft: #E4E8FF;
+  --good: #1F6B45;
+  --good-soft: #E2F4EA;
+  --danger: #B42318;
+  --danger-soft: #FEE4E2;
+  --live: #FF6A4D;
+  --live-hover: #FF836A;
+  --live-ink: #0B1240;
+  --shadow-sm: 0 1px 2px rgba(11, 18, 64, 0.06), 0 4px 12px rgba(11, 18, 64, 0.05);
+  --shadow-md: 0 2px 6px rgba(11, 18, 64, 0.08), 0 14px 34px rgba(11, 18, 64, 0.12);
+  --img-outline: rgba(11, 18, 64, 0.1);
+}

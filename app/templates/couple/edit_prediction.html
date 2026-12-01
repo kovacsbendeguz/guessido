@@ -2,7 +2,7 @@
 {% block title %}Kérdés kezelése · {{ event.title }}{% endblock %}
 {% block content %}
 <div class="container-narrow">
-  <a href="{{ url_for('couple.event_manage', slug=event.slug) }}" style="color:var(--muted);font-weight:700;">← Vissza a kezelőpultra</a>
+  <a href="{{ url_for('couple.event_manage', slug=event.slug) }}" class="st-back">← Vissza a kezelőpultra</a>
   <div class="card card-lg" style="margin-top: 12px;">
     <div class="row-between" style="margin-bottom: 10px;">
       <span class="pill pill-accent">{{ prediction.status|hu_status }}</span>
@@ -28,7 +28,7 @@
               </label>
             {% endfor %}
           </div>
-          <button type="submit" class="btn btn-primary btn-block">✓ Nyertes rögzítése és kifizetés</button>
+          <button type="submit" class="btn btn-primary btn-block">Nyertes rögzítése és kifizetés</button>
         </form>
       </div>
 
@@ -57,7 +57,7 @@
         <form method="post" data-confirm="Visszavonod a kiértékelést? Minden jóváírt zseton visszagördül.">
           <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
           <input type="hidden" name="action" value="undo">
-          <button type="submit" class="btn btn-danger btn-sm">↺ Eredmény visszavonása és javítása</button>
+          <button type="submit" class="btn btn-danger btn-sm">Eredmény visszavonása és javítása</button>
         </form>
       </div>
     {% endif %}

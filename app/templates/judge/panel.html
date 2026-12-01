@@ -7,19 +7,18 @@
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='icon.svg') }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@100..150,600..900&family=Hanken+Grotesk:wght@400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/platform.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/broadcast.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/studio.css') }}">
   <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
 </head>
-<body>
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <div>
-        <span class="pill pill-accent">BÍRÓ MÓD</span>
-        <strong style="margin-left:8px;">{{ event.title }}</strong>
-      </div>
-      <span class="pill pill-muted">{{ token_row.label }}</span>
+<body class="st">
+  <header class="st-bar">
+    <div class="container st-bar-inner">
+      <span class="st-brand"><span class="st-key">Bíró</span><span class="st-brand-text">{{ event.title }}</span></span>
+      <span class="st-bar-meta"><span class="st-chip">{{ token_row.label }}</span></span>
     </div>
   </header>
 
@@ -59,8 +58,8 @@
                     <input type="hidden" name="action" value="resolve">
                     <input type="hidden" name="prediction_id" value="{{ pred.id }}">
                     <input type="hidden" name="winning_outcome_id" value="{{ o.id }}">
-                    <button type="submit" class="btn btn-primary btn-block" style="justify-content:space-between;">
-                      <span>✓ Nyertes: {{ o.label_hu }}</span>
+                    <button type="submit" class="btn btn-primary btn-block st-resolve">
+                      <span>Nyertes: <strong>{{ o.label_hu }}</strong></span>
                       <span class="num" style="opacity:0.9;">{{ o.pick_count }} tipp</span>
                     </button>
                   </form>
@@ -96,7 +95,7 @@
                   <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
                   <input type="hidden" name="action" value="undo">
                   <input type="hidden" name="prediction_id" value="{{ pred.id }}">
-                  <button type="submit" class="btn btn-danger btn-sm">↺ Visszavonás</button>
+                  <button type="submit" class="btn btn-danger btn-sm">Visszavonás</button>
                 </form>
               </div>
             {% endif %}

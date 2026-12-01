@@ -1,0 +1,188 @@
+/* Szervezői felület és Bíró mód – „Élő adás” stúdió-héj.
+   A színeket a téma adja: a szervezői oldalakon a „studio” téma (kobalt/éjkék/korall),
+   a Bíró módban a pár témája. A közös komponensek (gomb, kártya, címke, tábla) a broadcast.css-ben vannak.
+   Csak body.st alatt érvényes. */
+
+body.st {
+  background: var(--paper);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+body.st > main { flex: 1; }
+
+/* ---------- Csatorna-sáv (fejléc) ---------- */
+.st-bar { position: sticky; top: 0; z-index: 30; background: var(--action); color: var(--action-ink); }
+.st-bar-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; }
+.st-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  min-width: 0;
+  color: var(--action-ink);
+  font-family: var(--gx-display);
+  font-weight: 900;
+  font-stretch: 125%;
+  text-transform: uppercase;
+  font-size: 1.15rem;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.st-brand-text { overflow: hidden; text-overflow: ellipsis; }
+.st-key {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: var(--live, var(--action-ink));
+  color: var(--live-ink, var(--action));
+  font-size: 0.74rem;
+  font-stretch: 115%;
+  letter-spacing: 0.04em;
+}
+.st-links { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+.st-links > a:not(.st-cta), .st-linkbtn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: 0;
+  background: transparent;
+  color: color-mix(in srgb, var(--action-ink) 85%, transparent);
+  font: 600 0.93rem/1 var(--gx-text);
+  cursor: pointer;
+  transition: background-color 160ms var(--gx-ease), color 160ms var(--gx-ease);
+}
+.st-links > a:not(.st-cta):hover, .st-linkbtn:hover,
+.st-links > a[aria-current="page"] { background: color-mix(in srgb, var(--action-ink) 12%, transparent); color: var(--action-ink); }
+.st-links form { display: inline; margin: 0; }
+.st-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  margin-left: 6px;
+  border-radius: 8px;
+  background: var(--live, var(--action-ink));
+  color: var(--live-ink, var(--action));
+  font: 700 0.93rem/1 var(--gx-text);
+  transition: background-color 160ms var(--gx-ease), transform 160ms var(--gx-ease);
+}
+.st-cta:hover { background: var(--live-hover, var(--surface-alt)); }
+.st-cta:active { transform: scale(0.97); }
+.st-bar :focus-visible { outline-color: var(--live, var(--action-ink)); }
+.st-bar-meta { display: flex; align-items: center; gap: 10px; flex: none; font-weight: 700; font-size: 0.9rem; }
+.st-bar-meta .st-chip { padding: 6px 10px; border-radius: 6px; background: var(--surface); color: var(--ink-strong); }
+
+/* ---------- Oldalfej ---------- */
+body.st h1 { font-size: clamp(1.6rem, 3.6vw, 2.4rem); line-height: 1.02; font-stretch: 115%; }
+body.st h2 { font-size: clamp(1.2rem, 2.2vw, 1.5rem); font-weight: 800; color: var(--ink-strong); }
+body.st h3 { font-size: 1.08rem; font-weight: 800; color: var(--ink-strong); }
+body.st .page-main { padding: 32px 0 72px; }
+body.st .card { box-shadow: inset 0 0 0 1px var(--line); }
+body.st .card-lg { padding: 28px; }
+body.st .card-soft { background: var(--surface-alt); }
+body.st hr { border: 0; border-top: 1px solid var(--line); }
+body.st input:focus, body.st select:focus, body.st textarea:focus { border-color: var(--action); box-shadow: 0 0 0 3px var(--accent-soft); }
+body.st .btn-good { background: var(--live, var(--good-soft)); color: var(--live-ink, var(--good)); }
+body.st .st-back { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); font-weight: 700; }
+body.st .st-back:hover { color: var(--ink-strong); }
+
+/* ---------- Varázsló lépései = műsorrend ---------- */
+body.st .wizard-steps { gap: 0; counter-reset: st-step; border-radius: 10px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); background: var(--surface); }
+body.st .wizard-step {
+  counter-increment: st-step;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.86rem;
+  text-align: left;
+  border-right: 1px solid var(--line);
+}
+body.st .wizard-step:last-child { border-right: 0; }
+body.st .wizard-step::before {
+  content: counter(st-step);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 4px;
+  background: var(--surface-alt);
+  color: var(--ink-strong);
+  font-family: var(--gx-display);
+  font-weight: 900;
+  font-stretch: 115%;
+}
+body.st .wizard-step.done { background: transparent; color: var(--ink-strong); }
+body.st .wizard-step.done::before { background: var(--ink-strong); color: var(--surface); }
+body.st .wizard-step.active { background: var(--action); color: var(--action-ink); }
+body.st .wizard-step.active::before { background: var(--live, var(--action-ink)); color: var(--live-ink, var(--action)); }
+@media (max-width: 720px) {
+  body.st .wizard-step { flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px; font-size: 0.74rem; line-height: 1.2; }
+}
+
+/* ---------- Téma- és csomagválasztó kártyák ---------- */
+body.st .theme-swatch-card { border-radius: 8px; padding: 16px; transition: box-shadow 160ms var(--gx-ease); }
+body.st .theme-swatch-card:hover { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--action) 50%, var(--line)); }
+body.st .theme-swatch-card:has(input:checked) { box-shadow: inset 0 0 0 2px var(--action); background: var(--accent-soft); }
+body.st .swatch-dot { border-radius: 4px; }
+body.st .code-box { border-radius: 8px; background: var(--surface-alt); border: 0; }
+
+/* Kérdésbank-kártyák */
+body.st [data-template-card] { transition: box-shadow 160ms var(--gx-ease); }
+body.st [data-template-card]:hover { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--action) 50%, var(--line)); }
+body.st [data-template-card]:has(input:checked) { box-shadow: inset 0 0 0 2px var(--action); }
+
+/* ---------- Partner oldal: kobalt képernyő ---------- */
+body.st .hero {
+  margin-top: 8px;
+  padding: clamp(28px, 5vw, 56px);
+  text-align: left;
+  border-radius: 12px;
+  background: var(--action);
+  color: var(--action-ink);
+}
+body.st .hero h1 { color: var(--action-ink); font-size: clamp(1.8rem, 4.4vw, 3.2rem); max-width: 22ch; }
+body.st .hero .hero-lead { margin: 0 0 26px; color: color-mix(in srgb, var(--action-ink) 85%, transparent); max-width: 60ch; }
+body.st .hero .hero-cta { justify-content: flex-start; }
+body.st .hero .pill-accent { background: var(--live, var(--action-ink)); color: var(--live-ink, var(--action)); }
+body.st .hero .btn-primary { background: var(--live, var(--action-ink)); color: var(--live-ink, var(--action)); }
+body.st .hero .btn-secondary { background: transparent; color: var(--action-ink); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--action-ink) 75%, transparent); }
+
+/* ---------- Lábléc ---------- */
+.st-footer { margin-top: 56px; padding: 28px 0 36px; background: var(--ink-strong); color: color-mix(in srgb, var(--surface) 75%, transparent); font-size: 0.88rem; }
+.st-footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 12px 24px; flex-wrap: wrap; }
+.st-footer-links { display: flex; gap: 18px; flex-wrap: wrap; }
+.st-footer a { display: inline-block; padding: 8px 0; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.st-footer a:hover { color: var(--surface); }
+
+/* ---------- Bíró mód ---------- */
+.st-judge-pin { text-align: center; letter-spacing: 0.3em; font-family: var(--gx-display); font-weight: 900; font-size: 1.6rem !important; }
+.st-resolve { justify-content: space-between !important; text-align: left; }
+.st-resolve > span:last-child { flex: none; white-space: nowrap; }
+
+@media (max-width: 720px) {
+  .st-links > a.st-link-secondary { display: none; }
+  .st-brand { font-size: 1rem; font-stretch: 110%; flex: none; }
+  .st-cta-long { display: none; }
+  .st-links { flex-wrap: nowrap; }
+  .st-cta { padding: 0 14px; margin-left: 2px; }
+  .st-links > a:not(.st-cta), .st-linkbtn { padding: 0 8px; }
+  body.st .card-lg { padding: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-cta, .st-links > a, .st-linkbtn, body.st .theme-swatch-card { transition: none; }
+}

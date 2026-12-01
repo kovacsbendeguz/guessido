@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hu" data-theme="{{ theme_key|default('terracotta') }}">
+<html lang="hu" data-theme="{{ theme_key|default('studio') }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,33 +7,32 @@
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='icon.svg') }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@100..150,600..900&family=Hanken+Grotesk:wght@400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/platform.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/broadcast.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/studio.css') }}">
   <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
   {% block head_extra %}{% endblock %}
 </head>
-<body{% block body_attrs %}{% endblock %}>
+<body{% block body_attrs %} class="st"{% endblock %}>
   {% block header %}
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <a class="brand-link" href="{{ url_for('marketing.landing') }}">
-        <span class="brand-mark">G</span>
-        <span>{{ BRAND_NAME }}</span>
-      </a>
-      <nav class="nav-links">
-        <a href="{{ url_for('marketing.demo_entry') }}">Élő demó</a>
-        <a href="{{ url_for('marketing.partners_page') }}">Vőfélyek &amp; DJ-k</a>
+  <header class="st-bar">
+    <div class="container st-bar-inner">
+      <a class="st-brand" href="{{ url_for('marketing.landing') }}"><span class="st-brand-text">{{ BRAND_NAME }}</span></a>
+      <nav class="st-links" aria-label="Fő navigáció">
+        <a class="st-link-secondary" href="{{ url_for('marketing.demo_entry') }}">Élő demó</a>
+        <a class="st-link-secondary" href="{{ url_for('marketing.partners_page') }}" {{ 'aria-current=page' if request.endpoint == 'marketing.partners_page' }}>Vőfélyek &amp; DJ-k</a>
         {% if g.organizer %}
-          <a href="{{ url_for('couple.dashboard') }}" class="{{ 'active' if request.endpoint == 'couple.dashboard' }}">Esküvőim</a>
-          <a href="{{ url_for('couple.wizard_step1') }}" class="btn btn-primary btn-sm">+ Új esküvő</a>
-          <form method="post" action="{{ url_for('couple.logout') }}" style="display:inline">
+          <a href="{{ url_for('couple.dashboard') }}" {{ 'aria-current=page' if request.endpoint == 'couple.dashboard' }}>Esküvőim</a>
+          <form method="post" action="{{ url_for('couple.logout') }}">
             <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-            <button type="submit" class="nav-link-btn">Kilépés</button>
+            <button type="submit" class="st-linkbtn">Kilépés</button>
           </form>
+          <a href="{{ url_for('couple.wizard_step1') }}" class="st-cta">Új<span class="st-cta-long">&nbsp;esküvő</span></a>
         {% else %}
-          <a href="{{ url_for('couple.login') }}">Belépés</a>
-          <a href="{{ url_for('couple.register') }}" class="btn btn-primary btn-sm">Ingyenes indulás</a>
+          <a href="{{ url_for('couple.login') }}" {{ 'aria-current=page' if request.endpoint == 'couple.login' }}>Belépés</a>
+          <a href="{{ url_for('couple.register') }}" class="st-cta">Ingyenes indulás</a>
         {% endif %}
       </nav>
     </div>
@@ -56,15 +55,15 @@
   </main>
 
   {% block footer %}
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <span>© {{ BRAND_NAME }} · 100% ingyenes játékzseton · valódi pénz nincs a játékban</span>
-      <div class="nav-links">
+  <footer class="st-footer">
+    <div class="container st-footer-inner">
+      <span>© {{ BRAND_NAME }} · Ingyenes játékzsetonok, valódi pénz nélkül.</span>
+      <nav class="st-footer-links" aria-label="Jogi és segítség">
         <a href="{{ url_for('marketing.legal_page', doc_name='aszf') }}">ÁSZF</a>
         <a href="{{ url_for('marketing.legal_page', doc_name='adatkezeles') }}">Adatkezelés</a>
         <a href="{{ url_for('marketing.legal_page', doc_name='sutik') }}">Sütik</a>
         <a href="mailto:{{ SUPPORT_EMAIL }}">Segítség: {{ SUPPORT_EMAIL }}</a>
-      </div>
+      </nav>
     </div>
   </footer>
   {% endblock %}

@@ -133,6 +133,9 @@ A saturated broadcast palette: one cobalt field, one navy studio, one coral "on 
 ### Event themes
 Guest and projector surfaces use the theme tokens (`--paper`, `--surface`, `--surface-alt`, `--ink`, `--ink-strong`, `--muted`, `--line`, `--action`, `--action-ink`) from `app/static/css/themes.css`. The projector's accent is `color-mix(in srgb, var(--action) 78%, #FFFFFF)` so it stays legible on the dark ground.
 
+### Studio theme
+Organizer screens (dashboard, wizard, event control panel, login, legal, partner page) use the fixed `studio` theme in `themes.css`: the cobalt / navy / coral palette expressed as theme tokens (`--action` = cobalt, `--live` = coral). Judge mode uses the shared organizer frame (`studio.css`) but keeps the couple's theme, because it is part of the event.
+
 ### Named Rules
 **The On-Air Rule.** Coral means "live / act now". It marks the one primary action per view and the live key. It is never a decorative fill.
 
@@ -199,6 +202,7 @@ A full-width band with a coral key on the left and an endlessly scrolling list o
 
 ### Navigation
 - **Landing:** part of the cobalt field, white links with a 10% white hover wash and a small coral CTA.
+- **Organizer / judge:** a sticky channel bar in `--action` with the brand in Anybody, quiet text links and one coral CTA; judge mode shows a "Bíró" key and the event title instead. The wizard steps read as a numbered rundown; counters are scoreboard tiles.
 - **Guest:** a sticky channel bar in `--action` (on-air key + event title + balance + HU/EN), with tabs below it. On mobile the tabs become a bottom bar, and the active tab is marked by a top rule and weight.
 
 ## Do's and Don'ts

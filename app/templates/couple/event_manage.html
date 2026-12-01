@@ -39,8 +39,8 @@
       <div class="row-between" style="margin-top: 12px;">
         <img src="{{ url_for('couple.event_qr_svg', slug=event.slug) }}" alt="QR" style="width:110px;height:110px;border-radius:12px;background:#fff;padding:6px;">
         <div style="flex:1;display:grid;gap:8px;">
-          <a href="{{ url_for('couple.download_table_cards_pdf', slug=event.slug) }}" class="btn btn-primary btn-sm">⬇ A6 asztali kártyák PDF</a>
-          <a href="{{ url_for('couple.download_poster_pdf', slug=event.slug) }}" class="btn btn-secondary btn-sm">⬇ A4 poszter PDF</a>
+          <a href="{{ url_for('couple.download_table_cards_pdf', slug=event.slug) }}" class="btn btn-primary btn-sm">A6 asztali kártyák PDF</a>
+          <a href="{{ url_for('couple.download_poster_pdf', slug=event.slug) }}" class="btn btn-secondary btn-sm">A4 poszter PDF</a>
           <a href="{{ url_for('guest.event_home', slug=event.slug) }}" target="_blank" class="btn btn-secondary btn-sm">Vendégfelület megnyitása ↗</a>
         </div>
       </div>
@@ -102,7 +102,7 @@
             <div style="flex:1;">
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px;">
                 <span class="pill {{ 'pill-good' if pred.status == 'open' else ('pill-accent' if pred.status == 'resolved' else 'pill-muted') }}">{{ pred.status|hu_status }}</span>
-                <span class="pill pill-token">{{ 'Közösségi' if pred.pricing_model == 'pool' else 'Fix szorzó' }}</span>
+                <span class="pill pill-token">{{ 'Közösségi' if pred.pricing_model == 'pool' else 'Fix nyeremény' }}</span>
                 {% if pred.is_community %}<span class="pill pill-accent">Vendég által indított</span>{% endif %}
                 {% if pred.dynamic_guest_list %}<span class="pill pill-muted">Dinamikus vendéglista</span>{% endif %}
                 <small style="color:var(--muted)">Zárás: {{ pred.closes_at|localtime }}</small>
@@ -175,8 +175,8 @@
     <div class="field">
       <label>Tipp típusa</label>
       <select name="pricing_model" data-pricing-select>
-        <option value="pool">Közösségi alap (változó szorzók)</option>
-        <option value="fixed">Fix szorzók (te adod meg)</option>
+        <option value="pool">Közösségi alap (a nyeremény a tippektől függ)</option>
+        <option value="fixed">Fix nyeremény (te adod meg a szorzót)</option>
         <option value="people_curated">Személyválasztós – megadott jelöltek (közösségi)</option>
         <option value="people_dynamic">Személyválasztós – minden QR-ral belépett vendég automatikusan</option>
       </select>
