@@ -7,7 +7,7 @@
       <strong>{{ t('recovery_hint', lang) }}</strong>
       <span class="pill pill-accent num" style="margin-left:8px;font-size:1rem;">{{ player.recovery_code|recovery }}</span>
     </div>
-    <button type="button" class="btn btn-secondary btn-sm" data-copy-text="{{ player.recovery_code|recovery }}">Másolás</button>
+    <button type="button" class="btn btn-secondary btn-sm" data-copy-text="{{ player.recovery_code|recovery }}" data-copied-label="{{ t('copied_label', lang) }}">{{ t('copy_button', lang) }}</button>
   </div>
 {% endif %}
 
@@ -28,21 +28,21 @@
     {% if predictions %}
       {% for pred in predictions %}
         <details class="prediction-card {{ 'featured' if loop.first }}" {{ 'open' if loop.index <= 2 }}>
-          <summary class="prediction-summary">
-            <div>
-              <div style="display:flex;gap:8px;align-items:center;margin-bottom:4px;flex-wrap:wrap;">
-                <span class="pill {{ 'pill-accent' if loop.first else 'pill-muted' }}">
-                  {{ t('featured_label', lang) if loop.first else (t('open_label', lang) if pred.accepting_picks else t('closed_label', lang)) }}
-                </span>
+          <summary class="prediction-summary gx-lt">
+            <span class="gx-lt-key {{ 'is-featured' if loop.first else ('is-closed' if not pred.accepting_picks) }}">
+              {{ t('featured_label', lang) if loop.first else (t('open_label', lang) if pred.accepting_picks else t('closed_label', lang)) }}
+            </span>
+            <div class="gx-lt-body">
+              <div class="gx-lt-meta">
                 <span class="pill pill-token">
                   {% if pred.outcome_display == 'dropdown' %}{{ t('pricing_people', lang) }}
                   {% elif pred.pricing_model == 'pool' %}{{ t('pricing_pool', lang) }}
                   {% else %}{{ t('pricing_fixed', lang) }}{% endif %}
                 </span>
+                <span class="gx-lt-pot num">{{ pred.tokens_in_play|tokens }} {{ t('tokens_label', lang) }}</span>
               </div>
-              <h2 style="margin:0;font-size:1.3rem;">{{ loc(pred, 'question', lang) }}</h2>
+              <h2>{{ loc(pred, 'question', lang) }}</h2>
             </div>
-            <span class="pill pill-muted num">{{ pred.tokens_in_play|tokens }} {{ t('tokens_label', lang) }}</span>
           </summary>
 
           <div class="prediction-body">
@@ -76,8 +76,8 @@
 
                 {% if pred.outcome_display == 'dropdown' %}
                   <div class="field" style="margin:12px 0;">
-                    <label>{{ t('choose_guest_label', lang) }}</label>
-                    <select name="outcome_id" required>
+                    <label for="outcome-{{ pred.id }}">{{ t('choose_guest_label', lang) }}</label>
+                    <select id="outcome-{{ pred.id }}" name="outcome_id" required>
                       <option value="">{{ t('choose_guest_placeholder', lang) }}</option>
                       {% for o in pred.outcomes %}
                         <option value="{{ o.id }}" data-odds="{{ o.odds or '' }}" data-side-pool="{{ o.pool_stake }}">
@@ -114,8 +114,8 @@
 
                 <div class="stake-bar">
                   <div class="field">
-                    <label>{{ t('stake_label', lang) }}</label>
-                    <input type="number" name="stake" min="{{ event.min_stake }}" max="{{ player.balance }}"
+                    <label for="stake-{{ pred.id }}">{{ t('stake_label', lang) }}</label>
+                    <input id="stake-{{ pred.id }}" type="number" name="stake" min="{{ event.min_stake }}" max="{{ player.balance }}"
                            step="1" value="{{ [event.min_stake, 100]|max if player.balance >= 100 else event.min_stake }}"
                            inputmode="numeric" required data-stake>
                   </div>
@@ -173,33 +173,33 @@
   <aside class="drawer" data-drawer aria-hidden="true">
     <div class="row-between" style="margin-bottom: 12px;">
       <h2>{{ t('drawer_title', lang) }}</h2>
-      <button type="button" class="btn btn-secondary btn-sm" data-drawer-close>×</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-drawer-close aria-label="{{ t('close_label', lang) }}">×</button>
     </div>
     <p style="color:var(--muted);font-size:0.9rem;">{{ t('drawer_intro', lang) }}</p>
     <form method="post" action="{{ url_for('guest.submit_community_pick', slug=event.slug) }}" class="form-stack">
       <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
       <div class="field">
-        <label>{{ t('drawer_question', lang) }}</label>
-        <input name="question" type="text" maxlength="180" required placeholder="Említi a tanú az egyetemet a beszédében?">
+        <label for="cp-question">{{ t('drawer_question', lang) }}</label>
+        <input id="cp-question" name="question" type="text" maxlength="180" required placeholder="Említi a tanú az egyetemet a beszédében?">
       </div>
       <div class="field">
-        <label>{{ t('drawer_rule', lang) }}</label>
-        <textarea name="resolution_rule" rows="2" maxlength="500" required placeholder="Írd le pontosan, mi számít és ki igazolhatja."></textarea>
+        <label for="cp-rule">{{ t('drawer_rule', lang) }}</label>
+        <textarea id="cp-rule" name="resolution_rule" rows="2" maxlength="500" required placeholder="Írd le pontosan, mi számít és ki igazolhatja."></textarea>
       </div>
       <div class="field">
-        <label>{{ t('drawer_closes', lang) }}</label>
-        <input name="closes_at" type="datetime-local" required>
+        <label for="cp-closes">{{ t('drawer_closes', lang) }}</label>
+        <input id="cp-closes" name="closes_at" type="datetime-local" required>
       </div>
-      <div class="field">
-        <label>{{ t('drawer_side', lang) }}</label>
+      <fieldset class="field gx-fieldset">
+        <legend>{{ t('drawer_side', lang) }}</legend>
         <div class="grid-2">
           <label class="outcome-option"><input type="radio" name="backing_side" value="Igen" checked><strong>{{ t('yes', lang) }}</strong></label>
           <label class="outcome-option"><input type="radio" name="backing_side" value="Nem"><strong>{{ t('no', lang) }}</strong></label>
         </div>
-      </div>
+      </fieldset>
       <div class="field">
-        <label>{{ t('drawer_stake', lang) }}</label>
-        <input name="stake" type="number" min="{{ event.min_stake }}" max="{{ player.balance }}" value="{{ [event.min_stake, 50]|max if player.balance >= 50 else event.min_stake }}" required>
+        <label for="cp-stake">{{ t('drawer_stake', lang) }}</label>
+        <input id="cp-stake" name="stake" type="number" min="{{ event.min_stake }}" max="{{ player.balance }}" value="{{ [event.min_stake, 50]|max if player.balance >= 50 else event.min_stake }}" required>
       </div>
       <button type="submit" class="btn btn-primary btn-block">{{ t('drawer_submit', lang) }}</button>
     </form>

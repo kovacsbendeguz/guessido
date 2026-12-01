@@ -66,5 +66,17 @@
   "help_button": "Segítség",
   "summary_title": "Esküvő utáni összefoglaló",
   "download_story_card": "Instagram Story kártya letöltése",
-  "open_fullscreen": "Megnyitás teljes képernyőn"
+  "open_fullscreen": "Megnyitás teljes képernyőn",
+  "live_label": "Élő",
+  "copy_button": "Másolás",
+  "copied_label": "Másolva",
+  "demo_banner_text": "Ez egy élő demó esküvő. Próbáld ki vendégként, vagy nézd meg a",
+  "demo_banner_projector": "kivetítő nézetet",
+  "demo_banner_and": "és a",
+  "demo_banner_judge": "bíró módot",
+  "demo_banner_cta": "Saját esküvő létrehozása",
+  "balance_label": "Egyenleged",
+  "guest_nav_label": "Játék menü",
+  "no_players_yet": "Még nincsenek játékosok a ranglistán.",
+  "close_label": "Bezárás"
 }

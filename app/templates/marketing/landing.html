@@ -1,134 +1,244 @@
 {% extends "base.html" %}
-{% block title %}{{ BRAND_NAME }} · Magyar esküvői tippjáték vendégeknek{% endblock %}
+{% block title %}{{ BRAND_NAME }} · Esküvői tippjáték élő ranglistával{% endblock %}
+
+{% block head_extra %}
+  <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@100..150,600..900&family=Hanken+Grotesk:wght@400..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/marketing.css') }}">
+{% endblock %}
+
+{% block body_attrs %} class="mk"{% endblock %}
+{% block main_class %}mk-main{% endblock %}
+
+{% block header %}
+<header class="mk-nav">
+  <div class="mk-wrap mk-nav-inner">
+    <a class="mk-logo" href="{{ url_for('marketing.landing') }}">{{ BRAND_NAME }}</a>
+    <nav class="mk-links" aria-label="Fő navigáció">
+      <a href="#hogyan">Hogyan működik</a>
+      <a href="{{ url_for('marketing.demo_entry') }}">Élő demó</a>
+      <a href="#arak">Árak</a>
+      <a href="{{ url_for('marketing.partners_page') }}">Partnereknek</a>
+      {% if g.organizer %}
+        <a href="{{ url_for('couple.dashboard') }}" class="mk-btn mk-btn-ghost mk-btn-sm">Esküvőim</a>
+      {% else %}
+        <a href="{{ url_for('couple.login') }}">Belépés</a>
+        <a href="{{ url_for('couple.register') }}" class="mk-btn mk-btn-live mk-btn-sm">Ingyenes indulás</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+{% endblock %}
+
 {% block content %}
-<div class="container">
-  <section class="hero">
-    <span class="pill pill-accent" style="margin-bottom: 14px;">Letöltés nélkül · Ingyenes játékzsetonokkal · {{ total_templates }}+ magyar kérdéssel</span>
-    <h1>Az esküvői játék, amin az egész násznép együtt szurkol</h1>
-    <p class="hero-lead">
-      „Elsírja magát a vőlegény?”, „Hánykor kezdődik a menyasszonytánc?”, „Ki megy haza utoljára?” —
-      a vendégek QR-kóddal, 10 másodperc alatt belépnek, ingyenes zsetonokkal tippelnek, a kivetítőn pedig élőben pörög a ranglista.
-    </p>
-    <div class="hero-cta">
-      <a href="{{ url_for('couple.register') }}" class="btn btn-primary">Ingyenes kipróbálás (20 vendégig)</a>
-      <a href="{{ url_for('marketing.demo_entry') }}" class="btn btn-secondary">Élő demó esküvő regisztráció nélkül →</a>
+{% set ticker_items = sample_questions[:6] %}
+<section class="mk-hero" aria-labelledby="mk-hero-title">
+  <div class="mk-wrap mk-hero-grid">
+    <div class="mk-hero-copy">
+      <h1 id="mk-hero-title" class="mk-display">Az esküvőtök élőben megy.</h1>
+      <p class="mk-lead">A vendégek a telefonjukon tippelnek a nap pillanataira: elsírja-e magát a vőlegény, hánykor kezdődik a menyasszonytánc. A kivetítőn közben élőben mozog a ranglista. Ingyenes játékzsetonokkal, letöltés és regisztráció nélkül.</p>
+      <div class="mk-cta">
+        <a href="{{ url_for('couple.register') }}" class="mk-btn mk-btn-live">Ingyenes kipróbálás</a>
+        <a href="{{ url_for('marketing.demo_entry') }}" class="mk-btn mk-btn-ghost">Élő demó megnyitása</a>
+      </div>
+      <p class="mk-fine">20 vendégig ingyenes. Bankkártya nem kell.</p>
     </div>
-  </section>
 
-  <section style="margin-top: 32px;">
-    <div class="grid-3">
-      <div class="card">
-        <span class="pill pill-accent">1. lépés</span>
-        <h3 style="margin-top: 10px;">5 perc alatt beállítod</h3>
-        <p style="color:var(--muted)">Válogass a {{ total_templates }} magyar (és angol) kérdésből álló bankból, válassz színsémát, és töltsd le a nyomtatható QR-kártyákat.</p>
+    <figure class="mk-screen" aria-label="Példa a kivetítő nézetre">
+      <div class="mk-screen-bar">
+        <span class="mk-live-dot" aria-hidden="true"></span>
+        <span>Élő · Anna &amp; Bence</span>
+        <span class="mk-screen-meta">42 vendég játszik</span>
       </div>
-      <div class="card">
-        <span class="pill pill-accent">2. lépés</span>
-        <h3 style="margin-top: 10px;">A vendégek QR-rel belépnek</h3>
-        <p style="color:var(--muted)">Nincs app-letöltés, nincs regisztráció — csak a nevük kell. Fix szorzós, közösségi (változó szorzós) és saját vendég-tippek is mennek.</p>
+      <ol class="mk-board">
+        <li class="is-up"><b>1</b><span>Varga Bálint</span><em>1 840</em></li>
+        <li><b>2</b><span>Kovács Marci</span><em>1 620</em></li>
+        <li><b>3</b><span>Szabó Eszter</span><em>1 455</em></li>
+        <li><b>4</b><span>Horváth Dóri</span><em>1 300</em></li>
+        <li><b>5</b><span>Nagy Gábor</span><em>1 120</em></li>
+      </ol>
+      <div class="mk-lower-third">
+        <span class="mk-lt-tag">Eredmény</span>
+        <span class="mk-lt-text">Elsírta magát a vőlegény a szertartáson? <strong>Igen</strong></span>
       </div>
-      <div class="card">
-        <span class="pill pill-accent">3. lépés</span>
-        <h3 style="margin-top: 10px;">Bíró mód + élő kivetítő</h3>
-        <p style="color:var(--muted)">A tanú vagy vőfély telefonról 1 kattintással rögzíti az eredményeket, a kivetítőn pedig azonnal frissül a dobogó.</p>
-      </div>
-    </div>
-  </section>
+      <figcaption>Példaadatok a demó esküvőből</figcaption>
+    </figure>
+  </div>
 
-  <section style="margin-top: 52px;">
-    <div class="row-between" style="margin-bottom: 18px;">
-      <div>
-        <h2>Kedvenc magyar esküvői kérdések</h2>
-        <p style="color:var(--muted);margin:0;">Magyar szokásokra szabva, külföldi vendégeknek angol fordítással.</p>
-      </div>
-      <a href="{{ url_for('marketing.demo_entry') }}" class="btn btn-secondary btn-sm">Próbáld ki élőben →</a>
+  {% if ticker_items %}
+  <div class="mk-ticker" aria-label="Példakérdések a kérdésbankból">
+    <span class="mk-ticker-key">Kérdések</span>
+    <div class="mk-ticker-track">
+      <ul class="mk-ticker-list">
+        {% for q in ticker_items %}<li>{{ q.question_hu }}</li>{% endfor %}
+      </ul>
+      <ul class="mk-ticker-list" aria-hidden="true">
+        {% for q in ticker_items %}<li>{{ q.question_hu }}</li>{% endfor %}
+      </ul>
     </div>
-    <div class="grid-2">
+  </div>
+  {% endif %}
+</section>
+
+<section id="hogyan" class="mk-section" aria-labelledby="mk-schedule-title">
+  <div class="mk-wrap mk-split">
+    <div class="mk-split-head">
+      <h2 id="mk-schedule-title" class="mk-h2">Műsorrend</h2>
+      <p class="mk-muted">Így megy az adás az első kattintástól az esküvő másnapjáig.</p>
+    </div>
+    <ol class="mk-schedule">
+      <li>
+        <span class="mk-slot">Hetekkel előtte</span>
+        <div>
+          <h3>Öt perc alatt beállítjátok</h3>
+          <p>Kiválasztjátok a kérdéseket a {{ total_templates }} magyar és angol kérdés közül, megadjátok a nap menetrendjét és a színeiteket, majd kinyomtatjátok a QR-kódos asztali kártyákat.</p>
+        </div>
+      </li>
+      <li>
+        <span class="mk-slot">Vacsoránál</span>
+        <div>
+          <h3>A vendégek beszállnak</h3>
+          <p>Beolvassák a QR-kódot, beírják a nevüket, és már tippelnek is. Nem kell appot letölteni vagy regisztrálni. Gyenge térerő mellett is működik.</p>
+        </div>
+      </li>
+      <li>
+        <span class="mk-slot">Egész este</span>
+        <div>
+          <h3>A tanú vezeti az adást</h3>
+          <p>A tanú vagy a vőfély bíró módban, a telefonjáról rögzíti az eredményeket. A kivetítőn mindenki látja a friss eredményt és a ranglistát.</p>
+        </div>
+      </li>
+      <li>
+        <span class="mk-slot">Másnap</span>
+        <div>
+          <h3>Összefoglaló a dobogóval</h3>
+          <p>Mindenki megkapja a nyerteseket, a legnagyobb meglepetéseket és egy megosztható story-kártyát.</p>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="mk-section mk-night" aria-labelledby="mk-questions-title">
+  <div class="mk-wrap">
+    <div class="mk-row">
+      <h2 id="mk-questions-title" class="mk-h2">A kérdések, amikre az egész terem figyel</h2>
+      <a href="{{ url_for('marketing.demo_entry') }}" class="mk-btn mk-btn-ghost mk-btn-sm">Kipróbálom a demóban</a>
+    </div>
+    <ul class="mk-questions">
       {% for q in sample_questions %}
-        <div class="card" style="padding: 16px 20px;">
-          <div class="row-between" style="margin-bottom: 6px;">
-            <span class="pill pill-muted">{{ q.category }}</span>
-            <span class="pill pill-token">{{ 'Közösségi alap' if q.default_pricing_model == 'pool' else 'Fix szorzó' }}</span>
-          </div>
-          <strong style="font-size: 1.03rem;">{{ q.question_hu }}</strong>
-        </div>
+        <li>
+          <span class="mk-q-cat">{{ category_labels.get(q.category, q.category) }}</span>
+          <span class="mk-q-text">{{ q.question_hu }}</span>
+        </li>
       {% endfor %}
-    </div>
-  </section>
+    </ul>
+    <p class="mk-night-note">Mind a {{ total_templates }} kérdés magyar szokásokra szabott, és angolul is megvan a külföldi vendégeknek. Saját kérdéseket is írhattok.</p>
+  </div>
+</section>
 
-  <section style="margin-top: 56px;">
-    <h2 style="text-align:center;">4 kész esküvői téma</h2>
-    <p style="text-align:center;color:var(--muted);margin-bottom: 22px;">Illeszkedik az esküvőtök hangulatához, saját fotóval is testreszabható.</p>
-    <div class="grid-2">
+<section class="mk-section" aria-labelledby="mk-themes-title">
+  <div class="mk-wrap mk-split">
+    <div class="mk-split-head">
+      <h2 id="mk-themes-title" class="mk-h2">A ti színeitekben</h2>
+      <p class="mk-muted">A vendégek telefonja és a kivetítő is az esküvőtök színeit kapja. Négy kész téma közül választhattok, és saját borítóképet is feltölthettek.</p>
+    </div>
+    <ul class="mk-themes">
       {% for key, th in themes.items() %}
-        <div class="card row-between">
-          <div>
-            <h3 style="margin-bottom: 4px;">{{ th.name_hu }}</h3>
-            <p style="margin:0;color:var(--muted);font-size:0.9rem;">{{ th.description_hu }}</p>
+        <li class="mk-theme" style="--t-paper: {{ th.paper }}; --t-accent: {{ th.accent }}; --t-ink: {{ th.ink }};">
+          <div class="mk-theme-screen" aria-hidden="true">
+            <div class="mk-ts-bar"><span class="mk-ts-live">Élő</span><span class="mk-ts-title">Anna &amp; Bence</span></div>
+            <ol class="mk-ts-board">
+              <li class="is-top"><b>1</b><span>Varga Bálint</span><em>1 840</em></li>
+              <li><b>2</b><span>Kovács Marci</span><em>1 620</em></li>
+              <li><b>3</b><span>Szabó Eszter</span><em>1 455</em></li>
+            </ol>
           </div>
-          <div class="swatch-dots">
-            <span class="swatch-dot" style="background:{{ th.paper }}"></span>
-            <span class="swatch-dot" style="background:{{ th.accent }}"></span>
-            <span class="swatch-dot" style="background:{{ th.ink }}"></span>
+          <div class="mk-theme-meta">
+            <h3>{{ th.name_hu }}</h3>
+            <p>{{ th.description_hu }}</p>
           </div>
-        </div>
+        </li>
       {% endfor %}
-    </div>
-  </section>
+    </ul>
+  </div>
+</section>
 
-  <section id="arak" style="margin-top: 60px;">
-    <h2 style="text-align:center;">Egyszerű, egyszeri díj — rejtett költség nélkül</h2>
-    <p style="text-align:center;color:var(--muted);margin-bottom: 26px;">A pár fizet a szoftverért, a vendégeknek 100%-ban ingyenes játékzsetonokkal fut.</p>
-    <div class="grid-3">
+<section id="arak" class="mk-section mk-rates" aria-labelledby="mk-rates-title">
+  <div class="mk-wrap">
+    <h2 id="mk-rates-title" class="mk-h2">Egyszeri díj, egy esküvőre</h2>
+    <p class="mk-muted mk-rates-lead">Csak ti fizettek a szoftverért. A vendégeknek minden ingyenes, és a játékban nincs valódi pénz.</p>
+    <div class="mk-rate-table">
       {% for code in ['free', 'standard', 'plus'] %}
         {% set p = plans[code] %}
-        <div class="card {{ 'card-lg' if code == 'standard' }}" style="{{ 'box-shadow: inset 0 0 0 2px var(--action), var(--shadow-md);' if code == 'standard' }}">
-          <div class="row-between">
-            <h3>{{ p.name_hu }}</h3>
-            {% if code == 'standard' %}<span class="pill pill-accent">Legnépszerűbb</span>{% endif %}
-          </div>
-          <p class="num" style="font-size: 2rem; font-weight: 800; color: var(--action); margin: 10px 0;">
-            {{ 'Ingyenes' if p.price_huf == 0 else (p.price_huf|huf) }}
-          </p>
-          <p style="color:var(--muted);font-size:0.92rem;">{{ p.tagline_hu }}</p>
-          <ul style="padding-left: 18px; color: var(--ink); font-size: 0.92rem; display: grid; gap: 6px;">
-            <li>Akár <strong>{{ p.max_guests }}</strong> vendég</li>
-            <li>90+ magyar &amp; angol kérdésbank</li>
-            <li>Fix, közösségi (pool), cashout &amp; vendég-tippek</li>
-            <li>Bíró mód + teljes képernyős kivetítő</li>
-            <li>Nyomtatható A6 asztali kártya &amp; A4 poszter PDF</li>
-            {% if p.allow_embed %}<li><strong>Esküvői weboldalba beágyazható modul (iframe)</strong></li>{% endif %}
+        <article class="mk-rate {{ 'is-featured' if code == 'standard' }}" aria-labelledby="rate-{{ code }}">
+          <header>
+            <h3 id="rate-{{ code }}">{{ p.name_hu }}</h3>
+            {% if code == 'standard' %}<span class="mk-rate-flag">Ajánlott</span>{% endif %}
+          </header>
+          <p class="mk-price">{{ 'Ingyenes' if p.price_huf == 0 else (p.price_huf|huf) }}</p>
+          <ul>
+            <li>Legfeljebb <strong>{{ p.max_guests }}</strong> vendég</li>
+            <li>{{ total_templates }} kérdéses kérdésbank, magyarul és angolul</li>
+            <li>Bíró mód és teljes képernyős kivetítő</li>
+            <li>Nyomtatható QR-kártyák és poszter</li>
+            {% if p.allow_custom_photo %}<li>Saját borítókép</li>{% endif %}
+            {% if p.allow_embed %}<li>Beágyazás az esküvői weboldalatokba</li>{% endif %}
           </ul>
-          <a href="{{ url_for('couple.register') }}" class="btn {{ 'btn-primary' if code == 'standard' else 'btn-secondary' }} btn-block" style="margin-top: 14px;">
-            Indulás ezzel →
-          </a>
-        </div>
+          <a href="{{ url_for('couple.register') }}" class="mk-btn {{ 'mk-btn-live' if code == 'standard' else 'mk-btn-outline' }}">{{ 'Kipróbálom ingyen' if p.price_huf == 0 else 'Ezt választom' }}</a>
+        </article>
       {% endfor %}
     </div>
-  </section>
+  </div>
+</section>
 
-  <section style="margin-top: 56px;">
-    <div class="card card-lg">
-      <h2>Gyakori kérdések</h2>
-      <div class="grid-2" style="margin-top: 16px;">
-        <div>
-          <h3>Kell valódi pénzzel játszani?</h3>
-          <p style="color:var(--muted)">Nem! A vendégek teljesen ingyenes, virtuális játékzsetonokat kapnak. Valódi pénz vagy nyereménykifizetés egyáltalán nincs az alkalmazásban — kizárólag közös szórakozás és dicsőség.</p>
-        </div>
-        <div>
-          <h3>Mi van, ha gyenge a térerő a helyszínen?</h3>
-          <p style="color:var(--muted)">Az oldal pehelysúlyú (nincs nehéz app-letöltés), a tippek dupla küldés ellen védettek, és ha lemerül egy vendég telefonja, a 6 karakteres kódjával másik készülékről is folytathatja.</p>
-        </div>
-        <div>
-          <h3>Mi történik a vendégek adataival az esküvő után?</h3>
-          <p style="color:var(--muted)">A vendégeknek csak egy nevet kell megadniuk (sem e-mail, sem telefonszám nem kell), és az esküvő után 90 nappal automatikusan törlődnek a személyes vendégadatok.</p>
-        </div>
-        <div>
-          <h3>Vőfély, DJ vagy esküvőszervező vagy?</h3>
-          <p style="color:var(--muted)">Ingyenes bemutató fiókot és 20% jutalékot adunk minden ajánlott pár után. <a href="{{ url_for('marketing.partners_page') }}" style="color:var(--action);font-weight:700;text-decoration:underline">Nézd meg a partnerprogramot →</a></p>
-        </div>
-      </div>
+<section class="mk-section" aria-labelledby="mk-faq-title">
+  <div class="mk-wrap mk-split">
+    <div class="mk-split-head">
+      <h2 id="mk-faq-title" class="mk-h2">Gyakori kérdések</h2>
     </div>
-  </section>
-</div>
+    <div class="mk-faq">
+      <details>
+        <summary>Kell valódi pénzzel játszani?</summary>
+        <p>Nem. A vendégek ingyenes, virtuális játékzsetonokat kapnak. Valódi pénz vagy nyeremény nincs a játékban, csak a közös szórakozás és a dicsőség.</p>
+      </details>
+      <details>
+        <summary>Mi van, ha gyenge a térerő a helyszínen?</summary>
+        <p>Az oldal könnyű, nincs mit letölteni, és a tippek dupla küldés ellen védettek. Ha lemerül egy vendég telefonja, a 6 karakteres kódjával másik készülékről folytathatja.</p>
+      </details>
+      <details>
+        <summary>Mi történik a vendégek adataival?</summary>
+        <p>A vendégeknek csak egy nevet kell megadniuk, e-mail-címet és telefonszámot nem. A személyes vendégadatok 90 nappal az esküvő után automatikusan törlődnek.</p>
+      </details>
+      <details>
+        <summary>Vőfély, DJ vagy esküvőszervező vagy?</summary>
+        <p>Ingyenes bemutató fiókot és 20% jutalékot adunk minden ajánlott pár után. <a href="{{ url_for('marketing.partners_page') }}">Nézd meg a partnerprogramot</a>.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="mk-close" aria-labelledby="mk-close-title">
+  <div class="mk-wrap mk-close-inner">
+    <h2 id="mk-close-title" class="mk-display mk-display-sm">Kezdődhet az adás.</h2>
+    <div class="mk-cta">
+      <a href="{{ url_for('couple.register') }}" class="mk-btn mk-btn-live">Ingyenes kipróbálás</a>
+      <a href="{{ url_for('marketing.demo_entry') }}" class="mk-btn mk-btn-ghost">Élő demó megnyitása</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block footer %}
+<footer class="mk-footer">
+  <div class="mk-wrap mk-footer-inner">
+    <span class="mk-logo mk-logo-sm">{{ BRAND_NAME }}</span>
+    <span>Ingyenes játékzsetonok, valódi pénz nélkül.</span>
+    <nav class="mk-footer-links" aria-label="Jogi információk">
+      <a href="{{ url_for('marketing.legal_page', doc_name='aszf') }}">ÁSZF</a>
+      <a href="{{ url_for('marketing.legal_page', doc_name='adatkezeles') }}">Adatkezelés</a>
+      <a href="{{ url_for('marketing.legal_page', doc_name='sutik') }}">Sütik</a>
+      <a href="mailto:{{ SUPPORT_EMAIL }}">{{ SUPPORT_EMAIL }}</a>
+    </nav>
+  </div>
+</footer>
 {% endblock %}

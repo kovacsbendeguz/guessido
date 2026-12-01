@@ -2,49 +2,63 @@
 <html lang="{{ lang|default('hu') }}" data-theme="{{ event.theme_key|default('terracotta') }}">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{% block title %}{{ event.title }} · {{ BRAND_NAME }}{% endblock %}</title>
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='icon.svg') }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@100..150,600..900&family=Hanken+Grotesk:wght@400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/platform.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/broadcast.css') }}">
   <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
 </head>
-<body>
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <a class="brand-link" href="{{ url_for('guest.event_home', slug=event.slug) }}">
-        <span>{{ event.title }}</span>
+<body class="gx{{ ' gx-has-tabs' if player and not embed_mode }}">
+  <header class="gx-bar">
+    <div class="container gx-bar-inner">
+      <a class="gx-title" href="{{ url_for('guest.event_home', slug=event.slug) }}">
+        <span class="gx-onair"><span class="gx-live-dot" aria-hidden="true"></span>{{ t('live_label', lang) }}</span>
+        <span class="gx-title-text">{{ event.title }}</span>
       </a>
-      <div class="nav-links">
+      <div class="gx-bar-tools">
         {% if player %}
-          <a href="{{ url_for('guest.event_home', slug=event.slug) }}" class="{{ 'active' if request.endpoint == 'guest.event_home' }}">{{ t('nav_picks', lang) }}</a>
-          <a href="{{ url_for('guest.my_picks', slug=event.slug) }}" class="{{ 'active' if request.endpoint == 'guest.my_picks' }}">{{ t('nav_my_picks', lang) }}</a>
-          <a href="{{ url_for('guest.leaderboard', slug=event.slug) }}" class="{{ 'active' if request.endpoint == 'guest.leaderboard' }}">{{ t('nav_leaderboard', lang) }}</a>
-          <a href="{{ url_for('guest.event_summary', slug=event.slug) }}" class="{{ 'active' if request.endpoint == 'guest.event_summary' }}">{{ t('nav_summary', lang) }}</a>
-          <span class="balance-pill" title="{{ t('recovery_badge', lang) }}: {{ player.recovery_code|recovery }}">
-            ◉ {{ player.balance|tokens }} {{ t('tokens_label', lang) }}
+          <span class="gx-balance" title="{{ t('recovery_badge', lang) }}: {{ player.recovery_code|recovery }}">
+            <span class="gx-sr">{{ t('balance_label', lang) }}:</span>
+            <strong>{{ player.balance|tokens }}</strong> {{ t('tokens_label', lang) }}
           </span>
         {% endif %}
-        <div class="lang-toggle" aria-label="Language">
-          <a href="?lang=hu" class="{{ 'active' if lang == 'hu' }}">HU</a>
-          <a href="?lang=en" class="{{ 'active' if lang == 'en' }}">EN</a>
-        </div>
+        <nav class="gx-lang" aria-label="Language">
+          <a href="?lang=hu" class="{{ 'active' if lang == 'hu' }}" {{ 'aria-current=true' if lang == 'hu' }}>HU</a>
+          <a href="?lang=en" class="{{ 'active' if lang == 'en' }}" {{ 'aria-current=true' if lang == 'en' }}>EN</a>
+        </nav>
         {% if embed_mode %}
           <a href="{{ url_for('guest.event_home', slug=event.slug) }}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">{{ t('open_fullscreen', lang) }} ↗</a>
         {% endif %}
       </div>
     </div>
+    {% if player %}
+      <nav class="gx-tabs" aria-label="{{ t('guest_nav_label', lang) }}">
+        <div class="container gx-tabs-inner">
+          {% set tabs = [
+            ('guest.event_home', 'nav_picks'),
+            ('guest.my_picks', 'nav_my_picks'),
+            ('guest.leaderboard', 'nav_leaderboard'),
+            ('guest.event_summary', 'nav_summary'),
+          ] %}
+          {% for endpoint, label in tabs %}
+            <a href="{{ url_for(endpoint, slug=event.slug) }}" class="gx-tab {{ 'active' if request.endpoint == endpoint }}" {{ 'aria-current=page' if request.endpoint == endpoint }}>{{ t(label, lang) }}</a>
+          {% endfor %}
+        </div>
+      </nav>
+    {% endif %}
   </header>
 
   <main class="page-main">
     <div class="container">
       {% if event.is_public_demo %}
-        <div class="card-soft row-between" style="margin-bottom: 18px;">
-          <span><strong>Élő demó esküvő</strong> — kipróbálhatod vendégként, vagy nézd meg a <a href="{{ url_for('projector.projector_view', token='demo-kivetito-2027') }}" target="_blank" style="text-decoration:underline;font-weight:700">kivetítő nézetet</a> és a <a href="{{ url_for('judge.judge_panel', token='demo-biro-2027') }}" target="_blank" style="text-decoration:underline;font-weight:700">bíró módot</a>!</span>
-          <a href="{{ url_for('couple.register') }}" class="btn btn-primary btn-sm">Saját esküvő létrehozása</a>
+        <div class="gx-demo">
+          <p>{{ t('demo_banner_text', lang) }} <a href="{{ url_for('projector.projector_view', token='demo-kivetito-2027') }}" target="_blank" rel="noopener">{{ t('demo_banner_projector', lang) }}</a> {{ t('demo_banner_and', lang) }} <a href="{{ url_for('judge.judge_panel', token='demo-biro-2027') }}" target="_blank" rel="noopener">{{ t('demo_banner_judge', lang) }}</a>.</p>
+          <a href="{{ url_for('couple.register') }}" class="btn btn-primary btn-sm">{{ t('demo_banner_cta', lang) }}</a>
         </div>
       {% endif %}
 
@@ -63,18 +77,18 @@
   </main>
 
   {% if not embed_mode %}
-    <footer class="site-footer">
-      <div class="container footer-inner">
+    <footer class="gx-footer">
+      <div class="container gx-footer-inner">
         <span>
           {{ t('viral_cta', lang) }}
-          <a href="{{ url_for('marketing.landing') }}" style="color:var(--action);font-weight:800;text-decoration:underline">{{ BRAND_DOMAIN }}</a>
+          <a href="{{ url_for('marketing.landing') }}">{{ BRAND_DOMAIN }}</a>
         </span>
-        <div class="nav-links">
+        <div class="gx-footer-tools">
           {% if player %}
-            <span class="pill pill-muted">{{ t('recovery_badge', lang) }}: <strong class="num">{{ player.recovery_code|recovery }}</strong></span>
-            <form method="post" action="{{ url_for('guest.guest_logout', slug=event.slug) }}" style="display:inline">
+            <span>{{ t('recovery_badge', lang) }}: <strong class="num">{{ player.recovery_code|recovery }}</strong></span>
+            <form method="post" action="{{ url_for('guest.guest_logout', slug=event.slug) }}">
               <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-              <button type="submit" class="nav-link-btn">{{ t('nav_logout', lang) }}</button>
+              <button type="submit" class="gx-linkbtn">{{ t('nav_logout', lang) }}</button>
             </form>
           {% endif %}
           <a href="mailto:{{ SUPPORT_EMAIL }}?subject=Seg%C3%ADts%C3%A9g%20-%20{{ event.slug }}">{{ t('help_button', lang) }}</a>

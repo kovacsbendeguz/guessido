@@ -7,3 +7,7 @@ backups/
 uploads/
 .DS_Store
 .local/
+
+# Impeccable munkafájlok (vázlatok, renderelt előnézetek)
+.impeccable/mocks/
+.impeccable/review/

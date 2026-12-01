@@ -24,7 +24,7 @@
         {% endfor %}
       </ol>
     {% else %}
-      <p style="color:var(--muted);text-align:center;">Még nincsenek játékosok a ranglistán.</p>
+      <p style="color:var(--muted);text-align:center;">{{ t('no_players_yet', lang) }}</p>
     {% endif %}
   </div>
 </div>

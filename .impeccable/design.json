@@ -1,0 +1,224 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T22:46:57.431868+00:00",
+  "title": "Design System: Guess I Do",
+  "extensions": {
+    "colorMeta": {
+      "broadcast-cobalt": {
+        "role": "primary",
+        "displayName": "Broadcast Cobalt"
+      },
+      "broadcast-cobalt-deep": {
+        "role": "primary",
+        "displayName": "Broadcast Cobalt Deep"
+      },
+      "studio-navy": {
+        "role": "secondary",
+        "displayName": "Studio Navy"
+      },
+      "studio-navy-raised": {
+        "role": "secondary",
+        "displayName": "Studio Navy Raised"
+      },
+      "on-air-coral": {
+        "role": "tertiary",
+        "displayName": "On-Air Coral"
+      },
+      "on-air-coral-hover": {
+        "role": "tertiary",
+        "displayName": "On-Air Coral Hover"
+      },
+      "rundown-paper": {
+        "role": "neutral",
+        "displayName": "Rundown Paper"
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "White"
+      },
+      "body-ink": {
+        "role": "neutral",
+        "displayName": "Body Ink"
+      },
+      "muted-ink": {
+        "role": "neutral",
+        "displayName": "Muted Ink"
+      },
+      "text-on-cobalt": {
+        "role": "neutral",
+        "displayName": "Text on Cobalt"
+      },
+      "text-on-navy": {
+        "role": "neutral",
+        "displayName": "Text on Navy"
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline"
+      },
+      "hairline-navy": {
+        "role": "neutral",
+        "displayName": "Hairline Navy"
+      },
+      "projector-ground": {
+        "role": "neutral",
+        "displayName": "Projector Ground"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hero headline and closing band; uppercase, wide."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section titles; uppercase, wide."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Questions and card titles; sentence case."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "All running copy."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "On-air keys, lower-third tags, ranks, schedule slots."
+      }
+    },
+    "shadows": [
+      {
+        "name": "screen",
+        "value": "0 2px 4px rgba(5,10,60,0.3), 0 30px 60px rgba(5,10,60,0.45)",
+        "purpose": "Hero projector mock only."
+      },
+      {
+        "name": "button-live",
+        "value": "0 2px 0 rgba(11,18,64,0.25), 0 10px 24px rgba(11,18,64,0.22)",
+        "purpose": "Primary coral button."
+      },
+      {
+        "name": "projector-banner",
+        "value": "0 30px 80px rgba(0,0,0,0.6)",
+        "purpose": "Projector result lower-third."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-broadcast",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "All transitions and the lower-third wipe."
+      },
+      {
+        "name": "state",
+        "value": "160ms",
+        "purpose": "Button and link state changes."
+      },
+      {
+        "name": "wipe",
+        "value": "700ms clip-path inset(0 100% 0 0) → inset(0)",
+        "purpose": "Lower-third entrance."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "stack",
+        "value": "960px"
+      },
+      {
+        "name": "mobile",
+        "value": "720px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Live Button",
+      "kind": "button",
+      "refersTo": "button-live",
+      "description": "The one primary action per view.",
+      "html": "<a class=\"ds-btn-live\" href=\"#\">Ingyenes indulás</a>",
+      "css": ".ds-btn-live{display:inline-flex;align-items:center;min-height:52px;padding:0 26px;border-radius:8px;background:#FF6A4D;color:#0B1240;font:700 1rem/1 'Hanken Grotesk',system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 0 rgba(11,18,64,.25),0 10px 24px rgba(11,18,64,.22);transition:background-color 160ms cubic-bezier(.16,1,.3,1),transform 160ms}.ds-btn-live:hover{background:#FF836A}.ds-btn-live:active{transform:scale(.97)}.ds-btn-live:focus-visible{outline:3px solid #FF6A4D;outline-offset:3px}"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary action on paper.",
+      "html": "<a class=\"ds-btn-outline\" href=\"#\">Árak</a>",
+      "css": ".ds-btn-outline{display:inline-flex;align-items:center;min-height:52px;padding:0 26px;border-radius:8px;color:#0B1240;box-shadow:inset 0 0 0 2px #0B1240;font:700 1rem/1 'Hanken Grotesk',system-ui,sans-serif;text-decoration:none;transition:background-color 160ms,color 160ms}.ds-btn-outline:hover{background:#0B1240;color:#fff}.ds-btn-outline:focus-visible{outline:3px solid #FF6A4D;outline-offset:3px}"
+    },
+    {
+      "name": "On-Air Key",
+      "kind": "chip",
+      "refersTo": "live-tag",
+      "description": "The 'Élő' live marker.",
+      "html": "<span class=\"ds-onair\"><span class=\"ds-dot\"></span>Élő</span>",
+      "css": ".ds-onair{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:4px;background:#FF6A4D;color:#0B1240;font:900 .74rem/1 'Anybody','Arial Narrow',sans-serif;font-stretch:120%;text-transform:uppercase;letter-spacing:.04em}.ds-dot{width:8px;height:8px;border-radius:50%;background:#0B1240}"
+    },
+    {
+      "name": "Lower-Third",
+      "kind": "custom",
+      "description": "Key block + bar; the signature device.",
+      "html": "<div class=\"ds-lt\"><span class=\"ds-lt-key\">Eredmény</span><span class=\"ds-lt-body\">Elsírja magát a vőlegény? <b>Igen</b></span></div>",
+      "css": ".ds-lt{display:flex;border-radius:8px;overflow:hidden;background:#fff;color:#0B1240;max-width:420px}.ds-lt-key{background:#FF6A4D;color:#0B1240;padding:10px 14px;font:900 .8rem/1.1 'Anybody','Arial Narrow',sans-serif;font-stretch:120%;text-transform:uppercase;display:flex;align-items:center}.ds-lt-body{padding:11px 14px;font:600 .98rem/1.3 'Hanken Grotesk',system-ui,sans-serif}"
+    },
+    {
+      "name": "Scoreboard",
+      "kind": "custom",
+      "description": "Rank / name / score rows; leader filled.",
+      "html": "<ol class=\"ds-board\"><li class=\"is-top\"><b>1</b><span>Varga Bálint</span><em>1 840</em></li><li><b>2</b><span>Kovács Marci</span><em>1 620</em></li></ol>",
+      "css": ".ds-board{list-style:none;margin:0;padding:12px;background:#0B1240;color:#fff;border-radius:12px;max-width:360px}.ds-board li{display:grid;grid-template-columns:24px 1fr auto;gap:10px;padding:8px 10px;border-radius:6px;font:700 .95rem 'Hanken Grotesk',system-ui,sans-serif}.ds-board b{font-family:'Anybody','Arial Narrow',sans-serif;font-weight:900;color:#FF6A4D}.ds-board em{font-style:normal;font-variant-numeric:tabular-nums}.ds-board li.is-top{background:#FF6A4D;color:#0B1240}.ds-board li.is-top b{color:#0B1240}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Élő adás (The Live Broadcast)",
+    "overview": "The wedding is staged as a live TV show: the couple's day is the programme, the guests are the studio audience, the projector is the main screen. The marketing world owns a cobalt/navy/coral palette; event surfaces keep the couple's theme and apply the broadcast form in those colours.",
+    "keyCharacteristics": [
+      "Wide, heavy, uppercase display type (Anybody, 120–130% width) against a calm grotesk body (Hanken Grotesk).",
+      "Broadcast devices as structure: channel bar, on-air key, lower-third, ticker, scoreboard rows.",
+      "Flat colour fields instead of decorative gradients; depth only on the \"screen\" objects.",
+      "The projector is always dark and lit by the couple's accent colour.",
+      "Numbers in tabular figures; scores and ranks are read at a glance."
+    ],
+    "rules": [
+      {
+        "name": "The On-Air Rule",
+        "section": "colors",
+        "body": "Coral means \"live / act now\". It marks the one primary action per view and the live key. It is never a decorative fill."
+      },
+      {
+        "name": "The Couple's Colours Rule",
+        "section": "colors",
+        "body": "On event surfaces the theme supplies every colour; the broadcast world supplies only form and type. Never hard-code cobalt or coral into guest or projector CSS."
+      },
+      {
+        "name": "The Wide-Is-Loud Rule",
+        "section": "typography",
+        "body": "Anybody is for short, loud strings: headlines, keys, ranks, scores. Anything longer than a line of reading (questions, answers, explanations) is set in Hanken Grotesk."
+      },
+      {
+        "name": "The Only-Screens-Float Rule",
+        "section": "elevation",
+        "body": "A shadow means \"this is a screen or the main action\". Content cards stay flat."
+      }
+    ],
+    "dos": [
+      "**Do** use coral (or the event accent) for exactly one primary action per view.",
+      "**Do** set every score, balance and rank in tabular figures.",
+      "**Do** keep questions and answers in sentence-case Hanken Grotesk, even inside lower-thirds.",
+      "**Do** keep the projector dark and derive its accent from the couple's `--action`.",
+      "**Do** honour `prefers-reduced-motion`: no ticker scroll, no wipe, no live-dot blink.",
+      "**Do** call it a game, tip or prediction with free play tokens (see AGENTS.md wording rules)."
+    ],
+    "donts": [
+      "**Don't** show odds or \"×\" multipliers on marketing or projector surfaces.",
+      "**Don't** use white text on coral; coral always carries navy.",
+      "**Don't** set long text in Anybody or stretch it past 130% width.",
+      "**Don't** hard-code the marketing palette into guest or projector CSS.",
+      "**Don't** add wedding kitsch: script fonts, florals, gold gradients, hearts.",
+      "**Don't** invent social proof (customer counts, testimonials, \"most popular\" claims)."
+    ]
+  }
+}

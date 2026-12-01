@@ -66,5 +66,17 @@
   "help_button": "Help",
   "summary_title": "Post-Wedding Recap",
   "download_story_card": "Download Story Card",
-  "open_fullscreen": "Open full screen"
+  "open_fullscreen": "Open full screen",
+  "live_label": "Live",
+  "copy_button": "Copy",
+  "copied_label": "Copied",
+  "demo_banner_text": "This is a live demo wedding. Try it as a guest, or open the",
+  "demo_banner_projector": "projector view",
+  "demo_banner_and": "and the",
+  "demo_banner_judge": "judge mode",
+  "demo_banner_cta": "Create your own wedding",
+  "balance_label": "Your balance",
+  "guest_nav_label": "Game menu",
+  "no_players_yet": "No players on the leaderboard yet.",
+  "close_label": "Close"
 }

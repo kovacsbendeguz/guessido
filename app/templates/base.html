@@ -11,8 +11,10 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/platform.css') }}">
   <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+  {% block head_extra %}{% endblock %}
 </head>
-<body>
+<body{% block body_attrs %}{% endblock %}>
+  {% block header %}
   <header class="topbar">
     <div class="container topbar-inner">
       <a class="brand-link" href="{{ url_for('marketing.landing') }}">
@@ -36,8 +38,9 @@
       </nav>
     </div>
   </header>
+  {% endblock %}
 
-  <main class="page-main">
+  <main class="{% block main_class %}page-main{% endblock %}">
     <div class="container">
       {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
@@ -52,6 +55,7 @@
     {% block content %}{% endblock %}
   </main>
 
+  {% block footer %}
   <footer class="site-footer">
     <div class="container footer-inner">
       <span>© {{ BRAND_NAME }} · 100% ingyenes játékzseton · valódi pénz nincs a játékban</span>
@@ -63,5 +67,6 @@
       </div>
     </div>
   </footer>
+  {% endblock %}
 </body>
 </html>

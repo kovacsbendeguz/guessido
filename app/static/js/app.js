@@ -71,7 +71,7 @@
       try {
         await navigator.clipboard.writeText(text);
         const orig = btn.textContent;
-        btn.textContent = "Másolva ✓";
+        btn.textContent = `${btn.dataset.copiedLabel || "Másolva"} ✓`;
         setTimeout(() => (btn.textContent = orig), 1800);
       } catch {
         window.prompt("Másold ki innen:", text);
@@ -178,9 +178,9 @@
           .map(
             (r) => `
             <li class="proj-leader-row ${r.rank <= 3 ? "top-" + r.rank : ""}">
-              <span class="proj-rank">#${r.rank}</span>
-              <span>${escapeHtml(r.name)}</span>
-              <span class="proj-balance">${Number(r.balance).toLocaleString("hu-HU")} zseton</span>
+              <span class="proj-rank">${r.rank}</span>
+              <span class="proj-name">${escapeHtml(r.name)}</span>
+              <span class="proj-balance">${Number(r.balance).toLocaleString("hu-HU")}</span>
             </li>`
           )
           .join("");
@@ -197,10 +197,10 @@
                 ${q.outcomes
                   .map(
                     (o) => `
-                    <div>
+                    <div class="proj-q-item">
                       <div class="proj-q-out">
                         <span>${escapeHtml(o.label_hu)}</span>
-                        <strong>${escapeHtml(o.odds)}× · ${o.share_pct}%</strong>
+                        <strong>${Number(o.share_pct)}%</strong>
                       </div>
                       <div class="proj-q-bar"><div style="width:${o.share_pct}%"></div></div>
                     </div>`

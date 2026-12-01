@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hu">
+<html lang="hu" data-theme="{{ event.theme_key|default('terracotta') }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,9 +7,8 @@
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='icon.svg') }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@100..150,600..900&family=Hanken+Grotesk:wght@500..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/platform.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/projector.css') }}">
   <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
 </head>
@@ -20,31 +19,31 @@
       data-last-announcement-id="{{ state.announcements[0].id if state.announcements else 0 }}">
 
   <header class="proj-header">
-    <div>
-      <span style="color:#F6C343;font-weight:800;letter-spacing:0.16em;font-size:0.88rem;">ESKÜVŐI TIPPJÁTÉK · ÉLŐ ÁLLÁS</span>
+    <div class="proj-title-wrap">
+      <span class="proj-live"><span class="proj-live-dot" aria-hidden="true"></span>Élő</span>
       <h1 class="proj-title">{{ event.title }}</h1>
     </div>
     <div class="proj-stats">
       <div class="proj-stat">
         <strong data-proj-guests>{{ state.guests_count }}</strong>
-        <span>Vendég</span>
+        <span>vendég játszik</span>
       </div>
       <div class="proj-stat">
         <strong data-proj-picks>{{ state.picks_count }}</strong>
-        <span>Leadott tipp</span>
+        <span>leadott tipp</span>
       </div>
     </div>
   </header>
 
   <section class="proj-grid">
-    <div class="proj-panel">
-      <h2>Top 10 Ranglista</h2>
+    <div class="proj-panel proj-panel-board">
+      <h2>Ranglista</h2>
       <ol class="proj-leaders" data-proj-leaders>
         {% for r in state.leaders %}
           <li class="proj-leader-row {{ 'top-' ~ r.rank if r.rank <= 3 }}">
-            <span class="proj-rank">#{{ r.rank }}</span>
-            <span>{{ r.name }}</span>
-            <span class="proj-balance">{{ r.balance|tokens }} zseton</span>
+            <span class="proj-rank">{{ r.rank }}</span>
+            <span class="proj-name">{{ r.name }}</span>
+            <span class="proj-balance">{{ r.balance|tokens }}</span>
           </li>
         {% endfor %}
       </ol>
@@ -52,17 +51,17 @@
 
     <div class="proj-right-col">
       <div class="proj-panel">
-        <h2>Nyitott tippek élőben</h2>
+        <h2>Nyitott kérdések</h2>
         <div class="proj-questions" data-proj-questions>
           {% for q in state.open_predictions %}
             <div class="proj-q-card">
               <h3>{{ q.question_hu }}</h3>
               <div class="proj-q-outcomes">
                 {% for o in q.outcomes %}
-                  <div>
+                  <div class="proj-q-item">
                     <div class="proj-q-out">
                       <span>{{ o.label_hu }}</span>
-                      <strong class="num">{{ o.odds }}× · {{ o.share_pct }}%</strong>
+                      <strong class="num">{{ o.share_pct }}%</strong>
                     </div>
                     <div class="proj-q-bar"><div style="width:{{ o.share_pct }}%"></div></div>
                   </div>
@@ -76,25 +75,28 @@
       <div class="proj-qr-card">
         <div class="proj-qr-svg">{{ qr_svg|safe }}</div>
         <div>
-          <strong style="font-size:1.35rem;display:block;margin-bottom:4px;">Csatlakozz a telefonodról!</strong>
-          <span style="display:block;font-size:0.98rem;opacity:0.85;">Olvasd be a QR-kódot · Nincs letöltés · {{ event.starting_balance|tokens }} ingyenes zseton</span>
-          <small style="display:block;margin-top:6px;font-weight:700;color:#C4502F;">{{ join_url.replace('https://', '').replace('http://', '') }}</small>
+          <strong class="proj-qr-title">Játssz te is!</strong>
+          <span class="proj-qr-sub">Olvasd be a kódot a telefonoddal. {{ event.starting_balance|tokens }} ingyenes zsetont kapsz, letöltés nélkül.</span>
+          <span class="proj-qr-url">{{ join_url.replace('https://', '').replace('http://', '') }}</span>
         </div>
       </div>
     </div>
   </section>
 
   <footer class="proj-footer">
-    <span>100% ingyenes játékzseton · valódi pénz nincs a játékban</span>
-    <span>Ti is ilyet szeretnétek? → <strong style="color:#F6C343">{{ BRAND_DOMAIN }}</strong></span>
+    <span class="proj-footer-key">{{ BRAND_NAME }}</span>
+    <span>Ingyenes játékzsetonok, valódi pénz nélkül.</span>
+    <span class="proj-footer-end">Ti is ilyet szeretnétek? <strong>{{ BRAND_DOMAIN }}</strong></span>
   </footer>
 
   <div class="proj-banner" data-proj-banner aria-live="assertive">
-    <div>
-      <span style="color:#F6C343;font-weight:800;letter-spacing:0.18em;font-size:1.1rem;">EREDMÉNY RÖGZÍTVE!</span>
-      <h2 data-banner-q></h2>
-      <div class="winner-answer" data-banner-a></div>
-      <p data-banner-meta style="font-size:1.5rem;color:#DCE3F2;"></p>
+    <div class="proj-banner-inner">
+      <span class="proj-banner-tag">Eredmény</span>
+      <div class="proj-banner-body">
+        <h2 data-banner-q></h2>
+        <div class="winner-answer" data-banner-a></div>
+        <p class="proj-banner-meta" data-banner-meta></p>
+      </div>
     </div>
   </div>
 </body>

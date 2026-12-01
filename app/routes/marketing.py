@@ -1,11 +1,24 @@
 from __future__ import annotations
 
+import json
+from functools import lru_cache
 from pathlib import Path
 from flask import Blueprint, abort, current_app, g, jsonify, redirect, render_template, send_from_directory, url_for
 
 from app.config import PLANS, THEMES
 
 marketing_bp = Blueprint("marketing", __name__)
+
+QUESTION_BANK_PATH = Path(__file__).resolve().parents[2] / "data" / "question_bank.json"
+
+
+@lru_cache(maxsize=1)
+def category_labels() -> dict[str, str]:
+    try:
+        bank = json.loads(QUESTION_BANK_PATH.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return {c["id"]: c["label_hu"] for c in bank.get("categories", [])}
 
 
 @marketing_bp.route("/health")
@@ -32,6 +45,7 @@ def landing():
         total_templates=total_templates,
         plans=PLANS,
         themes=THEMES,
+        category_labels=category_labels(),
     )
 
 
