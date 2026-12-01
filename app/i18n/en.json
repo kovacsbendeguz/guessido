@@ -20,14 +20,14 @@
   "featured_label": "Featured",
   "open_label": "Open",
   "closed_label": "Closed",
-  "pricing_fixed": "Fixed multiplier",
+  "pricing_fixed": "Fixed payout",
   "pricing_pool": "Community pool",
   "pricing_people": "Guest picker",
   "created_by": "created by",
   "closes_at": "Closes",
   "closed_msg": "Predictions closed",
   "resolution_rule": "Rule",
-  "pool_note": "Multiplier updates live as guests join the pool. Total pool:",
+  "pool_note": "Payouts depend on the community pool and update live. Total pool:",
   "choose_guest_label": "Who is your pick?",
   "choose_guest_placeholder": "Choose from the list",
   "stake_label": "Your tokens",
@@ -78,5 +78,6 @@
   "balance_label": "Your balance",
   "guest_nav_label": "Game menu",
   "no_players_yet": "No players on the leaderboard yet.",
-  "close_label": "Close"
+  "close_label": "Close",
+  "share_hint": "Share of all tokens played on this answer"
 }

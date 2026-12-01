@@ -20,14 +20,14 @@
   "featured_label": "Kiemelt tipp",
   "open_label": "Nyitott tipp",
   "closed_label": "Lezárva",
-  "pricing_fixed": "Fix szorzók",
+  "pricing_fixed": "Fix nyeremény",
   "pricing_pool": "Közösségi alap",
   "pricing_people": "Személyválasztós tipp",
   "created_by": "létrehozta",
   "closes_at": "Tippelés zárása",
   "closed_msg": "A tippelés lezárult",
   "resolution_rule": "Eldöntés",
-  "pool_note": "A szorzó élőben változik a közösségi alap alapján. Jelenlegi alap:",
+  "pool_note": "A nyeremény a közösségi alaptól függ, és élőben változik. Jelenlegi alap:",
   "choose_guest_label": "Kit tippelsz?",
   "choose_guest_placeholder": "Válassz a listából",
   "stake_label": "Feltett zseton",
@@ -78,5 +78,6 @@
   "balance_label": "Egyenleged",
   "guest_nav_label": "Játék menü",
   "no_players_yet": "Még nincsenek játékosok a ranglistán.",
-  "close_label": "Bezárás"
+  "close_label": "Bezárás",
+  "share_hint": "A feltett zsetonok ennyi százaléka van ezen a válaszon"
 }

@@ -82,8 +82,6 @@
                       {% for o in pred.outcomes %}
                         <option value="{{ o.id }}" data-odds="{{ o.odds or '' }}" data-side-pool="{{ o.pool_stake }}">
                           {{ loc(o, 'label', lang) }}
-                          {% if pred.pricing_model == 'pool' and o.pool_odds %} — {{ o.pool_odds }}×
-                          {% elif o.odds %} — {{ o.odds }}×{% endif %}
                         </option>
                       {% endfor %}
                     </select>
@@ -102,11 +100,7 @@
                             <div class="pool-bar"><div class="pool-bar-fill" style="width: {{ o.pool_share_pct }}%;"></div></div>
                           {% endif %}
                         </div>
-                        <span class="odds-badge">
-                          {% if pred.pricing_model == 'pool' and o.pool_odds %}{{ o.pool_odds }}×
-                          {% elif pred.pricing_model == 'pool' %}Új oldal
-                          {% else %}{{ o.odds }}×{% endif %}
-                        </span>
+                        <span class="odds-badge num" title="{{ t('share_hint', lang) }}">{{ o.pool_share_pct }}%</span>
                       </label>
                     {% endfor %}
                   </div>
@@ -133,7 +127,7 @@
                 {% for o in pred.outcomes %}
                   <div class="outcome-option" style="cursor:default;">
                     <strong>{{ loc(o, 'label', lang) }}</strong>
-                    <span class="odds-badge">{{ o.pool_odds or o.odds or '—' }}×</span>
+                    <span class="odds-badge num" title="{{ t('share_hint', lang) }}">{{ o.pool_share_pct }}%</span>
                   </div>
                 {% endfor %}
               </div>

@@ -112,6 +112,7 @@ def build_event_summary(db, event: dict) -> dict:
         "biggest_upset": {
             "name": biggest_upset["display_name"],
             "realized_odds": str(biggest_upset["realized_odds"]),
+            "stake": int(biggest_upset["stake"]),
             "payout": int(biggest_upset["payout"]),
             "question_hu": biggest_upset["question_hu"],
             "outcome_hu": biggest_upset["label_hu"],

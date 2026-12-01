@@ -55,7 +55,7 @@
     {% if summary.biggest_upset %}
       <div class="card">
         <span class="pill pill-accent">Legmerészebb tipp</span>
-        <h3 style="margin-top:8px;">{{ summary.biggest_upset.name }} · {{ summary.biggest_upset.realized_odds }}×</h3>
+        <h3 style="margin-top:8px;">{{ summary.biggest_upset.name }} · <span class="num">{{ summary.biggest_upset.stake|tokens }} → {{ summary.biggest_upset.payout|tokens }} zseton</span></h3>
         <p style="color:var(--muted);margin:0;">„{{ summary.biggest_upset.question_hu }}” → <strong>{{ summary.biggest_upset.outcome_hu }}</strong></p>
       </div>
     {% endif %}

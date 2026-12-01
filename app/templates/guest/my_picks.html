@@ -18,7 +18,6 @@
           <p style="margin-bottom: 10px;">
             Tipp: <strong>{{ pk.outcome_en if (lang == 'en' and pk.outcome_en) else pk.outcome_hu }}</strong>
             · <span class="num">{{ pk.stake|tokens }} {{ t('tokens_label', lang) }}</span>
-            · <span class="num">{{ pk.locked_odds }}×</span>
             {% if pk.payout is not none %}
               → <strong class="num" style="color:var(--good)">{{ pk.payout|tokens }} {{ t('tokens_label', lang) }}</strong>
             {% endif %}
