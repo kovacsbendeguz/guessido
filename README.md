@@ -52,6 +52,8 @@ make loadtest
 
 ## Dokumentáció
 
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — Éles üzemeltetés: Hetzner, Caddy, Cloudflare, automatikus deploy, teendők
+- [AGENTS.md](AGENTS.md) — Útmutató AI kódoló agenteknek
 - [docs/roadmap.md](docs/roadmap.md) — Termék roadmap és a 13 üzleti döntés
 - [docs/architecture.md](docs/architecture.md) — Technikai architektúra és stack-indoklás
 - [docs/schema.sql](docs/schema.sql) — Teljes multi-tenant PostgreSQL adatbázis-séma
