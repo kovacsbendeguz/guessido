@@ -1,0 +1,102 @@
+/* 4 beépített esküvői színséma – az alapértelmezett terrakotta a meglévő esküvői oldal esztétikáját örökli */
+
+:root,
+[data-theme="terracotta"] {
+  --paper: #FFF8EA;
+  --surface: #FFFBF3;
+  --surface-alt: #FFF1DC;
+  --ink: #4A1C10;
+  --ink-strong: #7A2E1A;
+  --muted: #8A503D;
+  --line: rgba(122, 46, 26, 0.14);
+  --action: #C4502F;
+  --action-hover: #A43F22;
+  --action-ink: #FFFDF9;
+  --accent-soft: #FFE6C4;
+  --token: #815416;
+  --token-soft: #FFE6A5;
+  --odds: #7A2E1A;
+  --odds-soft: #FFDCD8;
+  --good: #25603E;
+  --good-soft: #E4F3E8;
+  --danger: #B42318;
+  --danger-soft: #FEE4E2;
+  --shadow-sm: 0 1px 2px rgba(74, 28, 16, 0.06), 0 4px 12px rgba(74, 28, 16, 0.05);
+  --shadow-md: 0 2px 6px rgba(74, 28, 16, 0.06), 0 14px 34px rgba(74, 28, 16, 0.09);
+  --img-outline: rgba(0, 0, 0, 0.1);
+}
+
+[data-theme="botanical"] {
+  --paper: #F5F7F2;
+  --surface: #FFFFFF;
+  --surface-alt: #EBF1E5;
+  --ink: #1D3326;
+  --ink-strong: #172A1F;
+  --muted: #4E6B5A;
+  --line: rgba(29, 51, 38, 0.12);
+  --action: #336B4C;
+  --action-hover: #27543B;
+  --action-ink: #FFFFFF;
+  --accent-soft: #DCEBD9;
+  --token: #7A5912;
+  --token-soft: #FBF0C9;
+  --odds: #1D3326;
+  --odds-soft: #E0ECE4;
+  --good: #1F6E43;
+  --good-soft: #E0F5E9;
+  --danger: #B42318;
+  --danger-soft: #FEE4E2;
+  --shadow-sm: 0 1px 2px rgba(23, 42, 31, 0.06), 0 4px 12px rgba(23, 42, 31, 0.05);
+  --shadow-md: 0 2px 6px rgba(23, 42, 31, 0.06), 0 14px 34px rgba(23, 42, 31, 0.09);
+  --img-outline: rgba(0, 0, 0, 0.1);
+}
+
+[data-theme="classic"] {
+  --paper: #FAF7F2;
+  --surface: #FFFFFF;
+  --surface-alt: #F3ECE0;
+  --ink: #2B2623;
+  --ink-strong: #1C1917;
+  --muted: #6C6258;
+  --line: rgba(43, 38, 35, 0.12);
+  --action: #9A6B2F;
+  --action-hover: #7D5523;
+  --action-ink: #FFFFFF;
+  --accent-soft: #F3E4C9;
+  --token: #7C5219;
+  --token-soft: #F8ECCF;
+  --odds: #2B2623;
+  --odds-soft: #EDE6DA;
+  --good: #25603E;
+  --good-soft: #E4F3E8;
+  --danger: #B42318;
+  --danger-soft: #FEE4E2;
+  --shadow-sm: 0 1px 2px rgba(28, 25, 23, 0.06), 0 4px 12px rgba(28, 25, 23, 0.05);
+  --shadow-md: 0 2px 6px rgba(28, 25, 23, 0.06), 0 14px 34px rgba(28, 25, 23, 0.09);
+  --img-outline: rgba(0, 0, 0, 0.1);
+}
+
+[data-theme="midnight"] {
+  --paper: #101726;
+  --surface: #182236;
+  --surface-alt: #202D46;
+  --ink: #F4EFE6;
+  --ink-strong: #FFFFFF;
+  --muted: #A9B5CC;
+  --line: rgba(255, 255, 255, 0.12);
+  --action: #D8A648;
+  --action-hover: #E6B95E;
+  --action-ink: #141B2B;
+  --accent-soft: rgba(216, 166, 72, 0.2);
+  --token: #F2C96B;
+  --token-soft: rgba(242, 201, 107, 0.18);
+  --odds: #F8E5B8;
+  --odds-soft: rgba(255, 255, 255, 0.1);
+  --good: #6BE0A0;
+  --good-soft: rgba(52, 211, 153, 0.18);
+  --danger: #FF8E88;
+  --danger-soft: rgba(248, 113, 113, 0.18);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 16px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.35), 0 18px 40px rgba(0, 0, 0, 0.35);
+  --img-outline: rgba(255, 255, 255, 0.1);
+}

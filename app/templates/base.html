@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="hu" data-theme="{{ theme_key|default('terracotta') }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ BRAND_NAME }} · Esküvői tippjáték{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='icon.svg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/platform.css') }}">
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand-link" href="{{ url_for('marketing.landing') }}">
+        <span class="brand-mark">G</span>
+        <span>{{ BRAND_NAME }}</span>
+      </a>
+      <nav class="nav-links">
+        <a href="{{ url_for('marketing.demo_entry') }}">Élő demó</a>
+        <a href="{{ url_for('marketing.partners_page') }}">Vőfélyek &amp; DJ-k</a>
+        {% if g.organizer %}
+          <a href="{{ url_for('couple.dashboard') }}" class="{{ 'active' if request.endpoint == 'couple.dashboard' }}">Esküvőim</a>
+          <a href="{{ url_for('couple.wizard_step1') }}" class="btn btn-primary btn-sm">+ Új esküvő</a>
+          <form method="post" action="{{ url_for('couple.logout') }}" style="display:inline">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <button type="submit" class="nav-link-btn">Kilépés</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('couple.login') }}">Belépés</a>
+          <a href="{{ url_for('couple.register') }}" class="btn btn-primary btn-sm">Ingyenes indulás</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <div class="container">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-stack" aria-live="polite">
+            {% for cat, msg in messages %}
+              <div class="flash {{ cat }}">{{ msg }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+    </div>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© {{ BRAND_NAME }} · 100% ingyenes játékzseton · valódi pénz nincs a játékban</span>
+      <div class="nav-links">
+        <a href="{{ url_for('marketing.legal_page', doc_name='aszf') }}">ÁSZF</a>
+        <a href="{{ url_for('marketing.legal_page', doc_name='adatkezeles') }}">Adatkezelés</a>
+        <a href="{{ url_for('marketing.legal_page', doc_name='sutik') }}">Sütik</a>
+        <a href="mailto:{{ SUPPORT_EMAIL }}">Segítség: {{ SUPPORT_EMAIL }}</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}{{ BRAND_NAME }} · Magyar esküvői tippjáték vendégeknek{% endblock %}
+{% block content %}
+<div class="container">
+  <section class="hero">
+    <span class="pill pill-accent" style="margin-bottom: 14px;">Letöltés nélkül · Ingyenes játékzsetonokkal · {{ total_templates }}+ magyar kérdéssel</span>
+    <h1>Az esküvői játék, amin az egész násznép együtt szurkol</h1>
+    <p class="hero-lead">
+      „Elsírja magát a vőlegény?”, „Hánykor kezdődik a menyasszonytánc?”, „Ki megy haza utoljára?” —
+      a vendégek QR-kóddal, 10 másodperc alatt belépnek, ingyenes zsetonokkal tippelnek, a kivetítőn pedig élőben pörög a ranglista.
+    </p>
+    <div class="hero-cta">
+      <a href="{{ url_for('couple.register') }}" class="btn btn-primary">Ingyenes kipróbálás (20 vendégig)</a>
+      <a href="{{ url_for('marketing.demo_entry') }}" class="btn btn-secondary">Élő demó esküvő regisztráció nélkül →</a>
+    </div>
+  </section>
+
+  <section style="margin-top: 32px;">
+    <div class="grid-3">
+      <div class="card">
+        <span class="pill pill-accent">1. lépés</span>
+        <h3 style="margin-top: 10px;">5 perc alatt beállítod</h3>
+        <p style="color:var(--muted)">Válogass a {{ total_templates }} magyar (és angol) kérdésből álló bankból, válassz színsémát, és töltsd le a nyomtatható QR-kártyákat.</p>
+      </div>
+      <div class="card">
+        <span class="pill pill-accent">2. lépés</span>
+        <h3 style="margin-top: 10px;">A vendégek QR-rel belépnek</h3>
+        <p style="color:var(--muted)">Nincs app-letöltés, nincs regisztráció — csak a nevük kell. Fix szorzós, közösségi (változó szorzós) és saját vendég-tippek is mennek.</p>
+      </div>
+      <div class="card">
+        <span class="pill pill-accent">3. lépés</span>
+        <h3 style="margin-top: 10px;">Bíró mód + élő kivetítő</h3>
+        <p style="color:var(--muted)">A tanú vagy vőfély telefonról 1 kattintással rögzíti az eredményeket, a kivetítőn pedig azonnal frissül a dobogó.</p>
+      </div>
+    </div>
+  </section>
+
+  <section style="margin-top: 52px;">
+    <div class="row-between" style="margin-bottom: 18px;">
+      <div>
+        <h2>Kedvenc magyar esküvői kérdések</h2>
+        <p style="color:var(--muted);margin:0;">Magyar szokásokra szabva, külföldi vendégeknek angol fordítással.</p>
+      </div>
+      <a href="{{ url_for('marketing.demo_entry') }}" class="btn btn-secondary btn-sm">Próbáld ki élőben →</a>
+    </div>
+    <div class="grid-2">
+      {% for q in sample_questions %}
+        <div class="card" style="padding: 16px 20px;">
+          <div class="row-between" style="margin-bottom: 6px;">
+            <span class="pill pill-muted">{{ q.category }}</span>
+            <span class="pill pill-token">{{ 'Közösségi alap' if q.default_pricing_model == 'pool' else 'Fix szorzó' }}</span>
+          </div>
+          <strong style="font-size: 1.03rem;">{{ q.question_hu }}</strong>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section style="margin-top: 56px;">
+    <h2 style="text-align:center;">4 kész esküvői téma</h2>
+    <p style="text-align:center;color:var(--muted);margin-bottom: 22px;">Illeszkedik az esküvőtök hangulatához, saját fotóval is testreszabható.</p>
+    <div class="grid-2">
+      {% for key, th in themes.items() %}
+        <div class="card row-between">
+          <div>
+            <h3 style="margin-bottom: 4px;">{{ th.name_hu }}</h3>
+            <p style="margin:0;color:var(--muted);font-size:0.9rem;">{{ th.description_hu }}</p>
+          </div>
+          <div class="swatch-dots">
+            <span class="swatch-dot" style="background:{{ th.paper }}"></span>
+            <span class="swatch-dot" style="background:{{ th.accent }}"></span>
+            <span class="swatch-dot" style="background:{{ th.ink }}"></span>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section id="arak" style="margin-top: 60px;">
+    <h2 style="text-align:center;">Egyszerű, egyszeri díj — rejtett költség nélkül</h2>
+    <p style="text-align:center;color:var(--muted);margin-bottom: 26px;">A pár fizet a szoftverért, a vendégeknek 100%-ban ingyenes játékzsetonokkal fut.</p>
+    <div class="grid-3">
+      {% for code in ['free', 'standard', 'plus'] %}
+        {% set p = plans[code] %}
+        <div class="card {{ 'card-lg' if code == 'standard' }}" style="{{ 'box-shadow: inset 0 0 0 2px var(--action), var(--shadow-md);' if code == 'standard' }}">
+          <div class="row-between">
+            <h3>{{ p.name_hu }}</h3>
+            {% if code == 'standard' %}<span class="pill pill-accent">Legnépszerűbb</span>{% endif %}
+          </div>
+          <p class="num" style="font-size: 2rem; font-weight: 800; color: var(--action); margin: 10px 0;">
+            {{ 'Ingyenes' if p.price_huf == 0 else (p.price_huf|huf) }}
+          </p>
+          <p style="color:var(--muted);font-size:0.92rem;">{{ p.tagline_hu }}</p>
+          <ul style="padding-left: 18px; color: var(--ink); font-size: 0.92rem; display: grid; gap: 6px;">
+            <li>Akár <strong>{{ p.max_guests }}</strong> vendég</li>
+            <li>90+ magyar &amp; angol kérdésbank</li>
+            <li>Fix, közösségi (pool), cashout &amp; vendég-tippek</li>
+            <li>Bíró mód + teljes képernyős kivetítő</li>
+            <li>Nyomtatható A6 asztali kártya &amp; A4 poszter PDF</li>
+            {% if p.allow_embed %}<li><strong>Esküvői weboldalba beágyazható modul (iframe)</strong></li>{% endif %}
+          </ul>
+          <a href="{{ url_for('couple.register') }}" class="btn {{ 'btn-primary' if code == 'standard' else 'btn-secondary' }} btn-block" style="margin-top: 14px;">
+            Indulás ezzel →
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section style="margin-top: 56px;">
+    <div class="card card-lg">
+      <h2>Gyakori kérdések</h2>
+      <div class="grid-2" style="margin-top: 16px;">
+        <div>
+          <h3>Kell valódi pénzzel játszani?</h3>
+          <p style="color:var(--muted)">Nem! A vendégek teljesen ingyenes, virtuális játékzsetonokat kapnak. Valódi pénz vagy nyereménykifizetés egyáltalán nincs az alkalmazásban — kizárólag közös szórakozás és dicsőség.</p>
+        </div>
+        <div>
+          <h3>Mi van, ha gyenge a térerő a helyszínen?</h3>
+          <p style="color:var(--muted)">Az oldal pehelysúlyú (nincs nehéz app-letöltés), a tippek dupla küldés ellen védettek, és ha lemerül egy vendég telefonja, a 6 karakteres kódjával másik készülékről is folytathatja.</p>
+        </div>
+        <div>
+          <h3>Mi történik a vendégek adataival az esküvő után?</h3>
+          <p style="color:var(--muted)">A vendégeknek csak egy nevet kell megadniuk (sem e-mail, sem telefonszám nem kell), és az esküvő után 90 nappal automatikusan törlődnek a személyes vendégadatok.</p>
+        </div>
+        <div>
+          <h3>Vőfély, DJ vagy esküvőszervező vagy?</h3>
+          <p style="color:var(--muted)">Ingyenes bemutató fiókot és 20% jutalékot adunk minden ajánlott pár után. <a href="{{ url_for('marketing.partners_page') }}" style="color:var(--action);font-weight:700;text-decoration:underline">Nézd meg a partnerprogramot →</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

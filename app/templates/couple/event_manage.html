@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+{% block title %}Kezelőpult · {{ event.title }}{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="row-between" style="margin-bottom: 18px;">
+    <div>
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;flex-wrap:wrap;">
+        <span class="pill {{ 'pill-good' if event.status == 'live' else 'pill-accent' }}">{{ event.status|hu_status }}</span>
+        <span class="pill pill-muted">{{ PLANS[event.plan_tier].name_hu }} ({{ metrics.guests }}/{{ event.max_guests }} vendég)</span>
+      </div>
+      <h1>{{ event.title }}</h1>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="btn btn-primary" data-drawer-open>+ Új kérdés</button>
+      <a href="{{ url_for('couple.wizard_step2', slug=event.slug) }}" class="btn btn-secondary">Kérdésbank (90)</a>
+      <a href="{{ url_for('couple.wizard_step3', slug=event.slug) }}" class="btn btn-secondary">Megjelenés</a>
+      {% if event.plan_tier == 'free' %}
+        <a href="{{ url_for('couple.upgrade_event', slug=event.slug) }}" class="btn btn-good">Csomag bővítése →</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="metrics-strip">
+    <div class="metric-box"><strong>{{ metrics.guests }}</strong><span>csatlakozott vendég</span></div>
+    <div class="metric-box"><strong>{{ metrics.open_predictions }}</strong><span>nyitott tipp</span></div>
+    <div class="metric-box"><strong>{{ metrics.tokens_in_play|tokens }}</strong><span>zseton játékban</span></div>
+    <div class="metric-box">
+      <a href="{{ url_for('guest.event_summary', slug=event.slug) }}" target="_blank" style="color:var(--action);font-weight:700;">Összefoglaló ↗</a>
+      <span>megosztható kártyával</span>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom: 24px;">
+    <div class="card">
+      <div class="row-between">
+        <h3>QR-kód &amp; nyomtatható anyagok</h3>
+        <button type="button" class="btn btn-secondary btn-sm" data-copy-text="{{ join_url }}">Vendég link másolása</button>
+      </div>
+      <div class="row-between" style="margin-top: 12px;">
+        <img src="{{ url_for('couple.event_qr_svg', slug=event.slug) }}" alt="QR" style="width:110px;height:110px;border-radius:12px;background:#fff;padding:6px;">
+        <div style="flex:1;display:grid;gap:8px;">
+          <a href="{{ url_for('couple.download_table_cards_pdf', slug=event.slug) }}" class="btn btn-primary btn-sm">⬇ A6 asztali kártyák PDF</a>
+          <a href="{{ url_for('couple.download_poster_pdf', slug=event.slug) }}" class="btn btn-secondary btn-sm">⬇ A4 poszter PDF</a>
+          <a href="{{ url_for('guest.event_home', slug=event.slug) }}" target="_blank" class="btn btn-secondary btn-sm">Vendégfelület megnyitása ↗</a>
+        </div>
+      </div>
+      {% if event.embed_enabled %}
+        <div style="margin-top: 12px;">
+          <small style="color:var(--muted);font-weight:700;">Iframe beágyazó kód:</small>
+          <div class="code-box" style="margin-top:4px;">&lt;iframe src="{{ embed_url }}" width="100%" height="760" style="border:0;border-radius:16px;" loading="lazy"&gt;&lt;/iframe&gt;</div>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h3>Bíró mód &amp; Kivetítő linkek</h3>
+      <div class="form-stack" style="margin-top: 10px;">
+        {% for tk in tokens %}
+          {% set full_url = request.url_root.rstrip('/') + (url_for('judge.judge_panel', token=tk.token) if tk.role == 'judge' else url_for('projector.projector_view', token=tk.token)) %}
+          <div class="card-soft row-between">
+            <div>
+              <span class="pill {{ 'pill-accent' if tk.role == 'judge' else 'pill-token' }}">{{ 'Bíró' if tk.role == 'judge' else 'Kivetítő' }}</span>
+              <strong style="margin-left:6px;">{{ tk.label }}</strong>
+              {% if tk.pin_hash %}<small class="pill pill-muted">PIN védett</small>{% endif %}
+            </div>
+            <div style="display:flex;gap:6px;">
+              <a href="{{ full_url }}" target="_blank" class="btn btn-secondary btn-sm">Megnyitás ↗</a>
+              <button type="button" class="btn btn-secondary btn-sm" data-copy-text="{{ full_url }}">Másolás</button>
+              <form method="post" action="{{ url_for('couple.manage_tokens', slug=event.slug) }}" data-confirm="Biztosan visszavonod ezt a linket?">
+                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="revoke">
+                <input type="hidden" name="token_id" value="{{ tk.id }}">
+                <button type="submit" class="btn btn-danger btn-sm">×</button>
+              </form>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <form method="post" action="{{ url_for('couple.manage_tokens', slug=event.slug) }}" style="margin-top:14px;display:grid;grid-template-columns:1fr 1fr 90px auto;gap:8px;align-items:end;">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="create">
+        <select name="role" aria-label="Típus">
+          <option value="judge">Bíró link</option>
+          <option value="projector">Kivetítő link</option>
+        </select>
+        <input name="label" type="text" placeholder="pl. Tanú – Gábor">
+        <input name="pin" type="text" maxlength="6" placeholder="PIN (opc.)">
+        <button type="submit" class="btn btn-secondary btn-sm">+ Létrehoz</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom: 24px;">
+    <div class="row-between" style="margin-bottom: 14px;">
+      <h2>Kérdések ({{ predictions|length }})</h2>
+    </div>
+    {% if predictions %}
+      <div class="form-stack">
+        {% for pred in predictions %}
+          <div class="card-soft row-between">
+            <div style="flex:1;">
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px;">
+                <span class="pill {{ 'pill-good' if pred.status == 'open' else ('pill-accent' if pred.status == 'resolved' else 'pill-muted') }}">{{ pred.status|hu_status }}</span>
+                <span class="pill pill-token">{{ 'Közösségi' if pred.pricing_model == 'pool' else 'Fix szorzó' }}</span>
+                {% if pred.is_community %}<span class="pill pill-accent">Vendég által indított</span>{% endif %}
+                {% if pred.dynamic_guest_list %}<span class="pill pill-muted">Dinamikus vendéglista</span>{% endif %}
+                <small style="color:var(--muted)">Zárás: {{ pred.closes_at|localtime }}</small>
+              </div>
+              <strong>{{ pred.question_hu }}</strong>
+              <small style="display:block;color:var(--muted)">{{ pred.pick_count }} tipp · {{ pred.tokens_in_play|tokens }} zseton</small>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <a href="{{ url_for('couple.edit_prediction', slug=event.slug, prediction_id=pred.id) }}" class="btn btn-primary btn-sm">Kezelés / Kiértékelés</a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="color:var(--muted)">Még nincs kérdésed. Válassz a <a href="{{ url_for('couple.wizard_step2', slug=event.slug) }}" style="color:var(--action);font-weight:700;text-decoration:underline">90 kérdéses bankból</a> vagy hozz létre sajátot!</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Csatlakozott vendégek ({{ players|length }})</h2>
+    {% if players %}
+      <div class="form-stack" style="margin-top: 12px;">
+        {% for pl in players %}
+          <div class="card-soft row-between">
+            <div>
+              <strong>{{ pl.display_name }}</strong>
+              {% if pl.is_demo_player %}<span class="pill pill-muted">Próba</span>{% endif %}
+              {% if not pl.active %}<span class="pill pill-danger">Tiltva</span>{% endif %}
+              <small style="display:block;color:var(--muted)">Kód: <span class="num">{{ pl.recovery_code|recovery }}</span> · {{ pl.picks_count }} tipp</small>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;">
+              <span class="balance-pill">{{ pl.balance|tokens }} zseton</span>
+              <form method="post" action="{{ url_for('couple.toggle_player', slug=event.slug, player_id=pl.id) }}">
+                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-secondary btn-sm">{{ 'Letiltás' if pl.active else 'Aktiválás' }}</button>
+              </form>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="color:var(--muted)">Még nem csatlakozott vendég. Próbáld ki a QR-kódot a telefonoddal!</p>
+    {% endif %}
+  </div>
+</div>
+
+<aside class="drawer" data-drawer aria-hidden="true">
+  <div class="row-between" style="margin-bottom: 14px;">
+    <h2>Új kérdés létrehozása</h2>
+    <button type="button" class="btn btn-secondary btn-sm" data-drawer-close>×</button>
+  </div>
+  <form method="post" action="{{ url_for('couple.create_prediction', slug=event.slug) }}" class="form-stack">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div class="field">
+      <label>Kérdés (magyarul)</label>
+      <input name="question_hu" type="text" maxlength="180" required placeholder="pl. Felvágja a pár a tortát 22:30 előtt?">
+    </div>
+    <div class="field">
+      <label>Kérdés angolul (opcionális)</label>
+      <input name="question_en" type="text" maxlength="180" placeholder="Will the couple cut the cake before 22:30?">
+    </div>
+    <div class="field">
+      <label>Eldöntési szabály</label>
+      <textarea name="resolution_rule_hu" rows="2" maxlength="500" required placeholder="Írd le röviden, mi alapján dől el."></textarea>
+    </div>
+    <div class="field">
+      <label>Tippelés lezárása</label>
+      <input name="closes_at" type="datetime-local" required>
+    </div>
+    <div class="field">
+      <label>Tipp típusa</label>
+      <select name="pricing_model" data-pricing-select>
+        <option value="pool">Közösségi alap (változó szorzók)</option>
+        <option value="fixed">Fix szorzók (te adod meg)</option>
+        <option value="people_curated">Személyválasztós – megadott jelöltek (közösségi)</option>
+        <option value="people_dynamic">Személyválasztós – minden QR-ral belépett vendég automatikusan</option>
+      </select>
+    </div>
+    <div data-outcome-editor>
+      <label style="font-size:0.88rem;font-weight:700;display:block;margin-bottom:8px;">Kimenetelek</label>
+      <div data-outcome-rows>
+        <div class="row-between" style="margin-bottom:8px;">
+          <input name="outcome_label" required value="Igen" data-label-input style="flex:2">
+          <input name="outcome_odds" type="number" step="0.01" min="1.01" max="100" value="1.85" data-odds-input style="flex:1">
+        </div>
+        <div class="row-between" style="margin-bottom:8px;">
+          <input name="outcome_label" required value="Nem" data-label-input style="flex:2">
+          <input name="outcome_odds" type="number" step="0.01" min="1.01" max="100" value="2.00" data-odds-input style="flex:1">
+        </div>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" data-add-outcome>+ Kimenetel hozzáadása</button>
+    </div>
+    <button type="submit" class="btn btn-primary btn-block">Kérdés mentése</button>
+  </form>
+</aside>
+<div class="drawer-backdrop" data-drawer-backdrop data-drawer-close></div>
+{% endblock %}

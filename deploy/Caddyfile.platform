@@ -1,0 +1,11 @@
+# Másold be a Hetzner VPS Caddyfile végére
+www.guessido.com {
+    redir https://guessido.com{uri} permanent
+}
+
+guessido.com {
+    encode gzip zstd
+    reverse_proxy wedding-platform-app:8000 {
+        flush_interval -1
+    }
+}

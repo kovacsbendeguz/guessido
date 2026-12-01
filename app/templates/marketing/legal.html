@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Jogi dokumentumok · {{ BRAND_NAME }}{% endblock %}
+{% block content %}
+<div class="container-narrow">
+  <div class="card card-lg">
+    <span class="pill pill-accent" style="margin-bottom: 12px;">Tervezet · Ügyvédi jóváhagyás előtt (Roadmap 0–1. fázis)</span>
+    {% if doc_name == 'aszf' %}
+      <h1>Általános Szerződési Feltételek (ÁSZF)</h1>
+      <p>A {{ BRAND_NAME }} egy kizárólag szórakoztatási célú esküvői közösségi játék szoftverszolgáltatás (SaaS).</p>
+      <h3>1. Szerencsejáték-mentesség</h3>
+      <p>A platformon használt zsetonok kizárólag virtuális, pénzért meg nem vásárolható és pénzre vagy egyéb vagyoni értékre át nem váltható játékpontok. A szolgáltató semmilyen nyereményt nem sorsol és nem kezel; a díjazás kizárólag a szoftver-hozzáférésre vonatkozik a megrendelő (jellemzően a jegyespár) részéről.</p>
+      <h3>2. Szolgáltatás megrendelése és számlázás</h3>
+      <p>Az ingyenes csomag 20 vendégig korlátlan ideig kipróbálható. A fizetős csomagok egyszeri díjas esemény-hozzáférést biztosítanak; a sikeres fizetésről elektronikus számla készül.</p>
+    {% elif doc_name == 'adatkezeles' %}
+      <h1>Adatkezelési tájékoztató (GDPR)</h1>
+      <p>Adatkezelő: [Vállalkozás neve, székhelye, adószáma — az 5. döntés után kitöltendő].</p>
+      <h3>1. Kezelt adatok köre</h3>
+      <ul>
+        <li><strong>Szervezők (párok):</strong> e-mail cím, név, számlázási adatok (számlázási törvény szerint megőrizve).</li>
+        <li><strong>Vendégek:</strong> kizárólag az önkéntesen megadott becenév/név és a játék során leadott tippek (e-mail és telefonszám nem kerül bekérésre).</li>
+      </ul>
+      <h3>2. Automatikus törlés</h3>
+      <p>A vendégek személyes adatai az esküvő dátumát követő <strong>90 napon belül automatikusan törlésre vagy visszafordíthatatlan anonimizálásra</strong> kerülnek.</p>
+    {% else %}
+      <h1>Sütitájékoztató</h1>
+      <p>A {{ BRAND_NAME }} alapműködéséhez kizárólag technikailag szükséges munkamenet-sütiket (bejelentkezés, CSRF-védelem, nyelvválasztás, vendég-munkamenet) használunk.</p>
+      <p>Analitikai vagy marketing sütik kizárólag kifejezett hozzájárulás után aktiválódnak.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="hu" data-theme="{{ event.theme_key|default('terracotta') }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bíró mód · {{ event.title }}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='icon.svg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/platform.css') }}">
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div>
+        <span class="pill pill-accent">BÍRÓ MÓD</span>
+        <strong style="margin-left:8px;">{{ event.title }}</strong>
+      </div>
+      <span class="pill pill-muted">{{ token_row.label }}</span>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <div class="container-narrow">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-stack">
+            {% for cat, msg in messages %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <div class="metrics-strip">
+        <div class="metric-box"><strong>{{ counts.open }}</strong><span>nyitott</span></div>
+        <div class="metric-box"><strong>{{ counts.closed }}</strong><span>kiértékelésre vár</span></div>
+        <div class="metric-box"><strong>{{ counts.resolved }}</strong><span>kiértékelve</span></div>
+      </div>
+
+      <div class="form-stack">
+        {% for pred in predictions %}
+          <div class="card">
+            <div class="row-between" style="margin-bottom:8px;">
+              <span class="pill {{ 'pill-good' if pred.status == 'open' else ('pill-accent' if pred.status == 'closed' else 'pill-muted') }}">
+                {{ pred.status|hu_status }}
+              </span>
+              <span class="pill pill-token num">{{ pred.pick_count }} tipp · {{ pred.tokens_in_play|tokens }} zseton</span>
+            </div>
+            <h2 style="font-size:1.28rem;margin-bottom:4px;">{{ pred.question_hu }}</h2>
+            <p style="color:var(--muted);font-size:0.88rem;margin-bottom:12px;">{{ pred.resolution_rule_hu }}</p>
+
+            {% if pred.status in ('open', 'closed') %}
+              <div style="display:grid;gap:8px;margin-bottom:12px;">
+                {% for o in pred.outcomes %}
+                  <form method="post" data-confirm="Nyertes rögzítése: „{{ o.label_hu }}”? A zsetonok azonnal kiosztásra kerülnek.">
+                    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="resolve">
+                    <input type="hidden" name="prediction_id" value="{{ pred.id }}">
+                    <input type="hidden" name="winning_outcome_id" value="{{ o.id }}">
+                    <button type="submit" class="btn btn-primary btn-block" style="justify-content:space-between;">
+                      <span>✓ Nyertes: {{ o.label_hu }}</span>
+                      <span class="num" style="opacity:0.9;">{{ o.pick_count }} tipp</span>
+                    </button>
+                  </form>
+                {% endfor %}
+              </div>
+
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                {% if pred.status == 'open' %}
+                  <form method="post">
+                    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="close">
+                    <input type="hidden" name="prediction_id" value="{{ pred.id }}">
+                    <button type="submit" class="btn btn-secondary btn-sm">Lezárás most</button>
+                  </form>
+                {% endif %}
+                <form method="post">
+                  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                  <input type="hidden" name="action" value="extend">
+                  <input type="hidden" name="prediction_id" value="{{ pred.id }}">
+                  <button type="submit" class="btn btn-secondary btn-sm">+15 perc</button>
+                </form>
+                <form method="post" data-confirm="Érvényteleníted a kérdést? Minden feltett zseton visszajár.">
+                  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                  <input type="hidden" name="action" value="void">
+                  <input type="hidden" name="prediction_id" value="{{ pred.id }}">
+                  <button type="submit" class="btn btn-danger btn-sm">Érvénytelenítés</button>
+                </form>
+              </div>
+            {% else %}
+              <div class="row-between">
+                <small style="color:var(--muted)">Rögzítette: {{ pred.resolved_by_label or 'Pár' }}</small>
+                <form method="post" data-confirm="Visszavonod a kiértékelést?">
+                  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                  <input type="hidden" name="action" value="undo">
+                  <input type="hidden" name="prediction_id" value="{{ pred.id }}">
+                  <button type="submit" class="btn btn-danger btn-sm">↺ Visszavonás</button>
+                </form>
+              </div>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </main>
+</body>
+</html>

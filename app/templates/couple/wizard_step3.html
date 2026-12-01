@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}3. lépés · Megjelenés és szabályok · {{ event.title }}{% endblock %}
+{% block content %}
+<div class="container-narrow">
+  <div class="wizard-steps">
+    <div class="wizard-step done">1. Alapadatok ✓</div>
+    <div class="wizard-step done">2. Kérdésbank ✓</div>
+    <div class="wizard-step active">3. Megjelenés</div>
+    <div class="wizard-step">4. Próba &amp; Élesítés</div>
+  </div>
+
+  <div class="card card-lg">
+    <h1>Színséma, fotó és játékbeállítások</h1>
+    <form method="post" enctype="multipart/form-data" class="form-stack">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+
+      <h3>Válassz színsémát</h3>
+      <div class="grid-2">
+        {% for key, th in THEMES.items() %}
+          <label class="theme-swatch-card">
+            <div class="row-between">
+              <span style="display:flex;align-items:center;gap:8px;">
+                <input type="radio" name="theme_key" value="{{ key }}" {{ 'checked' if event.theme_key == key }} style="accent-color:var(--action)">
+                <strong>{{ th.name_hu }}</strong>
+              </span>
+              <span class="swatch-dots">
+                <span class="swatch-dot" style="background:{{ th.paper }}"></span>
+                <span class="swatch-dot" style="background:{{ th.accent }}"></span>
+                <span class="swatch-dot" style="background:{{ th.ink }}"></span>
+              </span>
+            </div>
+            <small style="color:var(--muted)">{{ th.description_hu }}</small>
+          </label>
+        {% endfor %}
+      </div>
+
+      <div class="field">
+        <label for="cover_image">Pár közös fotója (opcionális, JPG/PNG/WebP, max 5 MB)</label>
+        <input id="cover_image" name="cover_image" type="file" accept=".jpg,.jpeg,.png,.webp">
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="welcome_message_hu">Üdvözlő üzenet magyarul</label>
+          <input id="welcome_message_hu" name="welcome_message_hu" type="text" value="{{ event.welcome_message_hu }}" placeholder="Örülünk, hogy velünk ünnepeltek! Tippeljetek bátran!">
+        </div>
+        <div class="field">
+          <label for="welcome_message_en">Üdvözlő üzenet angolul (külföldi vendégeknek)</label>
+          <input id="welcome_message_en" name="welcome_message_en" type="text" value="{{ event.welcome_message_en }}" placeholder="So glad you're celebrating with us! Lock in your picks!">
+        </div>
+      </div>
+
+      <hr style="border:0;border-top:1px solid var(--line);margin:8px 0;">
+      <h3>Játékmechanikák (alapból minden aktív)</h3>
+      <div class="grid-2">
+        <div class="field">
+          <label for="starting_balance">Kezdő ingyenes zseton vendégenként</label>
+          <input id="starting_balance" name="starting_balance" type="number" min="100" max="100000" value="{{ event.starting_balance }}">
+        </div>
+        <div class="field">
+          <label for="min_stake">Minimum tét (zseton)</label>
+          <input id="min_stake" name="min_stake" type="number" min="1" max="10000" value="{{ event.min_stake }}">
+        </div>
+      </div>
+
+      <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+        <input type="checkbox" name="allow_community_picks" value="1" {{ 'checked' if event.allow_community_picks }} style="width:20px;height:20px;accent-color:var(--action)">
+        <span><strong>Közösségi vendég-tippek engedélyezése</strong> — a vendégek is indíthatnak saját Igen/Nem tippet kezdőtéttel</span>
+      </label>
+      <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+        <input type="checkbox" name="allow_cashout" value="1" {{ 'checked' if event.allow_cashout }} style="width:20px;height:20px;accent-color:var(--action)">
+        <span><strong>Korai kiszállás (cashout) engedélyezése</strong> — zárás előtt dinamikus értéken kiszállhatnak</span>
+      </label>
+      <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+        <input type="checkbox" name="embed_enabled" value="1" {{ 'checked' if event.embed_enabled }} style="width:20px;height:20px;accent-color:var(--action)">
+        <span><strong>Esküvői weboldalba beágyazható modul (iframe)</strong> engedélyezése</span>
+      </label>
+
+      <div class="row-between" style="margin-top: 10px;">
+        <a href="{{ url_for('couple.wizard_step2', slug=event.slug) }}" class="btn btn-secondary">← Vissza a kérdésekhez</a>
+        <button type="submit" class="btn btn-primary">Mentés és tovább a próbamódhoz →</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

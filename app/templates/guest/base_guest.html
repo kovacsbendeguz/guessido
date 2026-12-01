@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="{{ lang|default('hu') }}" data-theme="{{ event.theme_key|default('terracotta') }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ event.title }} · {{ BRAND_NAME }}{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='icon.svg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/platform.css') }}">
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand-link" href="{{ url_for('guest.event_home', slug=event.slug) }}">
+        <span>{{ event.title }}</span>
+      </a>
+      <div class="nav-links">
+        {% if player %}
+          <a href="{{ url_for('guest.event_home', slug=event.slug) }}" class="{{ 'active' if request.endpoint == 'guest.event_home' }}">{{ t('nav_picks', lang) }}</a>
+          <a href="{{ url_for('guest.my_picks', slug=event.slug) }}" class="{{ 'active' if request.endpoint == 'guest.my_picks' }}">{{ t('nav_my_picks', lang) }}</a>
+          <a href="{{ url_for('guest.leaderboard', slug=event.slug) }}" class="{{ 'active' if request.endpoint == 'guest.leaderboard' }}">{{ t('nav_leaderboard', lang) }}</a>
+          <a href="{{ url_for('guest.event_summary', slug=event.slug) }}" class="{{ 'active' if request.endpoint == 'guest.event_summary' }}">{{ t('nav_summary', lang) }}</a>
+          <span class="balance-pill" title="{{ t('recovery_badge', lang) }}: {{ player.recovery_code|recovery }}">
+            ◉ {{ player.balance|tokens }} {{ t('tokens_label', lang) }}
+          </span>
+        {% endif %}
+        <div class="lang-toggle" aria-label="Language">
+          <a href="?lang=hu" class="{{ 'active' if lang == 'hu' }}">HU</a>
+          <a href="?lang=en" class="{{ 'active' if lang == 'en' }}">EN</a>
+        </div>
+        {% if embed_mode %}
+          <a href="{{ url_for('guest.event_home', slug=event.slug) }}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">{{ t('open_fullscreen', lang) }} ↗</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <div class="container">
+      {% if event.is_public_demo %}
+        <div class="card-soft row-between" style="margin-bottom: 18px;">
+          <span><strong>Élő demó esküvő</strong> — kipróbálhatod vendégként, vagy nézd meg a <a href="{{ url_for('projector.projector_view', token='demo-kivetito-2027') }}" target="_blank" style="text-decoration:underline;font-weight:700">kivetítő nézetet</a> és a <a href="{{ url_for('judge.judge_panel', token='demo-biro-2027') }}" target="_blank" style="text-decoration:underline;font-weight:700">bíró módot</a>!</span>
+          <a href="{{ url_for('couple.register') }}" class="btn btn-primary btn-sm">Saját esküvő létrehozása</a>
+        </div>
+      {% endif %}
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-stack" aria-live="polite">
+            {% for cat, msg in messages %}
+              <div class="flash {{ cat }}">{{ msg }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {% block guest_content %}{% endblock %}
+    </div>
+  </main>
+
+  {% if not embed_mode %}
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>
+          {{ t('viral_cta', lang) }}
+          <a href="{{ url_for('marketing.landing') }}" style="color:var(--action);font-weight:800;text-decoration:underline">{{ BRAND_DOMAIN }}</a>
+        </span>
+        <div class="nav-links">
+          {% if player %}
+            <span class="pill pill-muted">{{ t('recovery_badge', lang) }}: <strong class="num">{{ player.recovery_code|recovery }}</strong></span>
+            <form method="post" action="{{ url_for('guest.guest_logout', slug=event.slug) }}" style="display:inline">
+              <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+              <button type="submit" class="nav-link-btn">{{ t('nav_logout', lang) }}</button>
+            </form>
+          {% endif %}
+          <a href="mailto:{{ SUPPORT_EMAIL }}?subject=Seg%C3%ADts%C3%A9g%20-%20{{ event.slug }}">{{ t('help_button', lang) }}</a>
+        </div>
+      </div>
+    </footer>
+  {% endif %}
+</body>
+</html>

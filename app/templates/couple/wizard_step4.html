@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}4. lépés · Próba és élesítés · {{ event.title }}{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="wizard-steps">
+    <div class="wizard-step done">1. Alapadatok ✓</div>
+    <div class="wizard-step done">2. Kérdésbank ✓</div>
+    <div class="wizard-step done">3. Megjelenés ✓</div>
+    <div class="wizard-step active">4. Próba &amp; Élesítés</div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card card-lg">
+      <span class="pill pill-good">{{ pred_count }} kérdés kész</span>
+      <h1 style="margin-top: 10px;">Próbáld ki vendégként, mielőtt élesíted!</h1>
+      <p style="color:var(--muted)">Lépj be próbamódban, tegyél meg pár tippet, nézd meg a bírói felületet és a kivetítőt — utána 1 kattintással nullázhatod a próbaadatokat.</p>
+
+      <div style="display:grid;gap:10px;margin-top:18px;">
+        <form method="post" action="{{ url_for('couple.enter_preview_as_guest', slug=event.slug) }}">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-secondary btn-block">▶ Kipróbálom vendégként most</button>
+        </form>
+
+        {% if demo_count > 0 %}
+          <form method="post">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="reset_preview">
+            <button type="submit" class="btn btn-danger btn-block">Próbajátékosok ({{ demo_count }}) törlése élesítés előtt</button>
+          </form>
+        {% endif %}
+
+        <form method="post">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="go_live">
+          <button type="submit" class="btn btn-primary btn-block">✓ Játék élesítése és tovább a kezelőpultra</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card card-lg">
+      <h2>QR-kód, nyomtatható PDF-ek és linkek</h2>
+      <div class="row-between" style="margin: 14px 0;">
+        <img src="{{ url_for('couple.event_qr_svg', slug=event.slug) }}" alt="QR kód" style="width: 140px; height: 140px; border-radius: 12px; background: #fff; padding: 8px;">
+        <div style="flex:1;display:grid;gap:8px;">
+          <a href="{{ url_for('couple.download_table_cards_pdf', slug=event.slug) }}" class="btn btn-primary btn-sm">⬇ A6 asztali kártyák (PDF)</a>
+          <a href="{{ url_for('couple.download_poster_pdf', slug=event.slug) }}" class="btn btn-secondary btn-sm">⬇ A4 bejárati poszter (PDF)</a>
+          <button type="button" class="btn btn-secondary btn-sm" data-copy-text="{{ join_url }}">Vendég link másolása</button>
+        </div>
+      </div>
+
+      <h3 style="margin-top: 16px;">Bíró és Kivetítő linkek</h3>
+      <div class="form-stack">
+        {% for tk in tokens %}
+          {% set full_url = request.url_root.rstrip('/') + (url_for('judge.judge_panel', token=tk.token) if tk.role == 'judge' else url_for('projector.projector_view', token=tk.token)) %}
+          <div class="card-soft row-between">
+            <div>
+              <span class="pill {{ 'pill-accent' if tk.role == 'judge' else 'pill-token' }}">{{ 'Bíró mód' if tk.role == 'judge' else 'Kivetítő' }}</span>
+              <strong style="margin-left: 6px;">{{ tk.label }}</strong>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <a href="{{ full_url }}" target="_blank" class="btn btn-secondary btn-sm">Megnyitás ↗</a>
+              <button type="button" class="btn btn-secondary btn-sm" data-copy-text="{{ full_url }}">Másolás</button>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      {% if event.embed_enabled %}
+        <h3 style="margin-top: 16px;">Beágyazó kód esküvői weboldalba</h3>
+        <div class="code-box">&lt;iframe src="{{ embed_url }}" width="100%" height="760" style="border:0;border-radius:16px;" loading="lazy"&gt;&lt;/iframe&gt;</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

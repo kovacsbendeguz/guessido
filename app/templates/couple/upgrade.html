@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Csomag bővítése · {{ event.title }}{% endblock %}
+{% block content %}
+<div class="container-narrow">
+  <a href="{{ url_for('couple.event_manage', slug=event.slug) }}" style="color:var(--muted);font-weight:700;">← Vissza a kezelőpultra</a>
+  <div class="card card-lg" style="margin-top: 12px;">
+    <h1>Csomag bővítése — {{ event.title }}</h1>
+    <p style="color:var(--muted)">Jelenlegi csomag: <strong>{{ PLANS[event.plan_tier].name_hu }}</strong> (max {{ event.max_guests }} vendég). Egyszeri díj, nincs havi előfizetés.</p>
+
+    <form method="post" class="form-stack" style="margin-top: 18px;">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="grid-2">
+        {% for code in ['standard', 'plus'] %}
+          {% set p = PLANS[code] %}
+          <label class="theme-swatch-card">
+            <div class="row-between">
+              <span style="display:flex;align-items:center;gap:8px;">
+                <input type="radio" name="plan_tier" value="{{ code }}" {{ 'checked' if code == 'standard' }} style="accent-color:var(--action)">
+                <strong>{{ p.name_hu }}</strong>
+              </span>
+              <strong class="num" style="color:var(--action)">{{ p.price_huf|huf }}</strong>
+            </div>
+            <small style="color:var(--muted)">{{ p.tagline_hu }}</small>
+          </label>
+        {% endfor %}
+      </div>
+
+      <div class="field">
+        <label for="coupon_code">Partner vagy ajánló kuponkód (opcionális)</label>
+        <input id="coupon_code" name="coupon_code" type="text" value="{{ form.get('coupon_code', '') }}" placeholder="pl. PARTNER15">
+      </div>
+
+      <hr style="border:0;border-top:1px solid var(--line);margin:6px 0;">
+      <h3>Számlázási adatok (elektronikus számlához)</h3>
+      <div class="field">
+        <label>Név / cégnév</label>
+        <input name="billing_name" type="text" required value="{{ form.get('billing_name', g.organizer.display_name) }}">
+      </div>
+      <div class="grid-3">
+        <div class="field">
+          <label>Irányítószám</label>
+          <input name="billing_zip" type="text" required value="{{ form.get('billing_zip', '') }}" placeholder="1051">
+        </div>
+        <div class="field">
+          <label>Város</label>
+          <input name="billing_city" type="text" required value="{{ form.get('billing_city', '') }}" placeholder="Budapest">
+        </div>
+        <div class="field">
+          <label>Adószám (cég esetén)</label>
+          <input name="billing_tax_number" type="text" value="{{ form.get('billing_tax_number', '') }}" placeholder="opcionális">
+        </div>
+      </div>
+      <div class="field">
+        <label>Utca, házszám</label>
+        <input name="billing_address" type="text" required value="{{ form.get('billing_address', '') }}" placeholder="Példa utca 12.">
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Megrendelés és aktiválás →</button>
+    </form>
+
+    {% if orders %}
+      <hr style="border:0;border-top:1px solid var(--line);margin:22px 0;">
+      <h3>Korábbi megrendelések</h3>
+      <ul style="padding-left:18px;">
+        {% for o in orders %}
+          <li>{{ o.created_at|localtime }} · {{ PLANS[o.plan_tier].name_hu }} · <strong>{{ o.total_amount|huf }}</strong> ({{ o.status }})</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Belépés · {{ BRAND_NAME }}{% endblock %}
+{% block content %}
+<div class="container-narrow">
+  <div class="grid-2">
+    <div class="card card-lg">
+      <h2>Belépés jelszóval</h2>
+      <form method="post" class="form-stack">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="mode" value="password">
+        <div class="field">
+          <label for="email">E-mail cím</label>
+          <input id="email" name="email" type="email" required value="{{ email|default('') }}" placeholder="anna@pelda.hu">
+        </div>
+        <div class="field">
+          <label for="password">Jelszó</label>
+          <input id="password" name="password" type="password" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Belépés</button>
+      </form>
+      <p style="margin-top: 14px; font-size: 0.9rem; color: var(--muted);">
+        Még nincs fiókod? <a href="{{ url_for('couple.register') }}" style="color:var(--action);font-weight:700;text-decoration:underline">Regisztrálj ingyen</a>
+      </p>
+    </div>
+
+    <div class="card card-lg">
+      <h2>Belépés e-mail linkkel</h2>
+      <p style="color:var(--muted); font-size:0.92rem;">Elfelejtetted a jelszavad, vagy csak egy kattintással lépnél be? Küldünk egy egyszer használatos linket.</p>
+      <form method="post" class="form-stack">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="mode" value="magic">
+        <div class="field">
+          <label for="magic_email">E-mail cím</label>
+          <input id="magic_email" name="email" type="email" required placeholder="anna@pelda.hu">
+        </div>
+        <button type="submit" class="btn btn-secondary btn-block">Belépési link küldése</button>
+      </form>
+      {% if dev_magic_url %}
+        <div class="card-soft" style="margin-top: 14px; font-size: 0.86rem;">
+          <strong>Fejlesztői mód (console mail):</strong><br>
+          <a href="{{ dev_magic_url }}" style="color:var(--action);text-decoration:underline;word-break:break-all">{{ dev_magic_url }}</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

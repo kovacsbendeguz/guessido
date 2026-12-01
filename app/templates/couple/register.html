@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Ingyenes regisztráció · {{ BRAND_NAME }}{% endblock %}
+{% block content %}
+<div class="container-narrow">
+  <div class="card card-lg">
+    <h1>Kezdjük el az esküvői játékot!</h1>
+    <p style="color:var(--muted)">20 vendégig teljesen ingyenes, bankkártya nélkül. Bármikor bővíthető az esküvő napjáig.</p>
+    <form method="post" class="form-stack">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="field">
+        <label for="account_type">Fiók típusa</label>
+        <select id="account_type" name="account_type">
+          <option value="couple" {{ 'selected' if request.args.get('type') != 'partner' }}>Jegyespár / tanú (esküvőt szervezek)</option>
+          <option value="partner" {{ 'selected' if request.args.get('type') == 'partner' }}>Partner (vőfély, DJ, esküvőszervező — 20% jutalék)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="display_name">Neved (vagy a pár neve)</label>
+        <input id="display_name" name="display_name" type="text" required value="{{ form.get('display_name', '') }}" placeholder="pl. Anna & Bence">
+      </div>
+      <div class="field">
+        <label for="email">E-mail cím</label>
+        <input id="email" name="email" type="email" required value="{{ form.get('email', '') }}" placeholder="anna@pelda.hu">
+      </div>
+      <div class="field">
+        <label for="password">Jelszó (legalább 8 karakter)</label>
+        <input id="password" name="password" type="password" minlength="8" required>
+      </div>
+      {% if request.args.get('type') == 'partner' %}
+        <div class="field">
+          <label for="company_name">Márkanév / vállalkozás (partnereknek)</label>
+          <input id="company_name" name="company_name" type="text" placeholder="pl. DJ Gábor Esküvők">
+        </div>
+        <div class="field">
+          <label for="partner_role">Szerepkör</label>
+          <select id="partner_role" name="partner_role">
+            <option value="vofely">Vőfély / Ceremóniamester</option>
+            <option value="dj">DJ / Zenekar</option>
+            <option value="planner">Esküvőszervező</option>
+            <option value="venue">Helyszín</option>
+          </select>
+        </div>
+      {% endif %}
+      <button type="submit" class="btn btn-primary btn-block">Fiók létrehozása és varázsló indítása →</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

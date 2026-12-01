@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Partnerprogram vőfélyeknek, DJ-knek és szervezőknek · {{ BRAND_NAME }}{% endblock %}
+{% block content %}
+<div class="container">
+  <section class="hero" style="padding-top: 32px;">
+    <span class="pill pill-accent" style="margin-bottom: 12px;">Vőfélyek · Ceremóniamesterek · DJ-k · Esküvőszervezők</span>
+    <h1>Adj a párjaidnak egy modern, emlékezetes játékot — és keress 20% jutalékot</h1>
+    <p class="hero-lead">
+      Minden partner ingyenes bemutató fiókot kap korlátlan kipróbálással, saját 15%-os kedvezménykuponnal a párjainak, és 20% jutalékkal minden vásárlás után.
+    </p>
+    <div class="hero-cta">
+      <a href="{{ url_for('couple.register') }}?type=partner" class="btn btn-primary">Ingyenes partner fiók létrehozása</a>
+      <a href="{{ url_for('marketing.demo_entry') }}" class="btn btn-secondary">Demó kipróbálása</a>
+    </div>
+  </section>
+
+  <div class="grid-3" style="margin-top: 24px;">
+    <div class="card">
+      <h3>1. Beépíthető a műsorba</h3>
+      <p style="color:var(--muted)">A telefonos <strong>Bíró módból</strong> 1 kattintással rögzítheted a nyertes válaszokat, a kivetítő pedig animálva mutatja a teremnek.</p>
+    </div>
+    <div class="card">
+      <h3>2. Saját kuponkód</h3>
+      <p style="color:var(--muted)">A párjaid 15% kedvezményt kapnak a kódoddal, te pedig a partner-felületeden élőben látod a beváltásokat és a jutalékodat.</p>
+    </div>
+    <div class="card">
+      <h3>3. Nulla technikai macera</h3>
+      <p style="color:var(--muted)">A pár magának állítja be 5 perc alatt a varázslóban, a QR-kártyákat PDF-ben letölti, szombatonként pedig élő támogatást adunk.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,209 @@
+{% extends "guest/base_guest.html" %}
+{% block title %}{{ t('nav_picks', lang) }} · {{ event.title }}{% endblock %}
+{% block guest_content %}
+{% if just_joined %}
+  <div class="card-soft row-between" style="margin-bottom: 18px; box-shadow: inset 0 0 0 1.5px var(--action);">
+    <div>
+      <strong>{{ t('recovery_hint', lang) }}</strong>
+      <span class="pill pill-accent num" style="margin-left:8px;font-size:1rem;">{{ player.recovery_code|recovery }}</span>
+    </div>
+    <button type="button" class="btn btn-secondary btn-sm" data-copy-text="{{ player.recovery_code|recovery }}">Másolás</button>
+  </div>
+{% endif %}
+
+<div class="guest-layout">
+  <section>
+    <div class="row-between" style="margin-bottom: 18px;">
+      <div>
+        <h1>{{ t('greeting_prefix', lang) }}, {{ player.display_name }}!</h1>
+        <p style="color:var(--muted);margin:0;">{{ t('guest_subtitle', lang) }}</p>
+      </div>
+      {% if event.allow_community_picks %}
+        <button type="button" class="btn btn-secondary" data-drawer-open {{ 'disabled' if player.balance < event.min_stake }}>
+          {{ t('new_community_pick', lang) }}
+        </button>
+      {% endif %}
+    </div>
+
+    {% if predictions %}
+      {% for pred in predictions %}
+        <details class="prediction-card {{ 'featured' if loop.first }}" {{ 'open' if loop.index <= 2 }}>
+          <summary class="prediction-summary">
+            <div>
+              <div style="display:flex;gap:8px;align-items:center;margin-bottom:4px;flex-wrap:wrap;">
+                <span class="pill {{ 'pill-accent' if loop.first else 'pill-muted' }}">
+                  {{ t('featured_label', lang) if loop.first else (t('open_label', lang) if pred.accepting_picks else t('closed_label', lang)) }}
+                </span>
+                <span class="pill pill-token">
+                  {% if pred.outcome_display == 'dropdown' %}{{ t('pricing_people', lang) }}
+                  {% elif pred.pricing_model == 'pool' %}{{ t('pricing_pool', lang) }}
+                  {% else %}{{ t('pricing_fixed', lang) }}{% endif %}
+                </span>
+              </div>
+              <h2 style="margin:0;font-size:1.3rem;">{{ loc(pred, 'question', lang) }}</h2>
+            </div>
+            <span class="pill pill-muted num">{{ pred.tokens_in_play|tokens }} {{ t('tokens_label', lang) }}</span>
+          </summary>
+
+          <div class="prediction-body">
+            <div class="row-between" style="font-size:0.86rem;color:var(--muted);margin-bottom:8px;">
+              <span>{{ t('created_by', lang) }}: <strong>{{ pred.creator_name }}</strong></span>
+              <span>
+                {% if pred.accepting_picks %}
+                  {{ t('closes_at', lang) }}: <strong class="num">{{ pred.closes_at|localtime }}</strong>
+                {% else %}
+                  <strong>{{ t('closed_msg', lang) }}</strong>
+                {% endif %}
+              </span>
+            </div>
+            <p style="font-size:0.93rem;"><strong>{{ t('resolution_rule', lang) }}:</strong> {{ loc(pred, 'resolution_rule', lang) }}</p>
+
+            {% if pred.pricing_model == 'pool' %}
+              <p style="font-size:0.86rem;color:var(--muted);">
+                {{ t('pool_note', lang) }} <strong class="num">{{ pred.total_pool|tokens }} {{ t('tokens_label', lang) }}</strong>
+              </p>
+            {% endif %}
+
+            {% if pred.accepting_picks %}
+              <form method="post" action="{{ url_for('guest.submit_pick', slug=event.slug) }}"
+                    data-pick-form
+                    data-pricing-model="{{ pred.pricing_model }}"
+                    data-total-pool="{{ pred.total_pool }}"
+                    data-token-unit="{{ t('tokens_label', lang) }}">
+                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                <input type="hidden" name="prediction_id" value="{{ pred.id }}">
+                <input type="hidden" name="client_request_id" value="" data-client-req-id>
+
+                {% if pred.outcome_display == 'dropdown' %}
+                  <div class="field" style="margin:12px 0;">
+                    <label>{{ t('choose_guest_label', lang) }}</label>
+                    <select name="outcome_id" required>
+                      <option value="">{{ t('choose_guest_placeholder', lang) }}</option>
+                      {% for o in pred.outcomes %}
+                        <option value="{{ o.id }}" data-odds="{{ o.odds or '' }}" data-side-pool="{{ o.pool_stake }}">
+                          {{ loc(o, 'label', lang) }}
+                          {% if pred.pricing_model == 'pool' and o.pool_odds %} — {{ o.pool_odds }}×
+                          {% elif o.odds %} — {{ o.odds }}×{% endif %}
+                        </option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                {% else %}
+                  <div class="outcomes-grid">
+                    {% for o in pred.outcomes %}
+                      <label class="outcome-option">
+                        <div style="flex:1;">
+                          <div class="outcome-main">
+                            <input type="radio" name="outcome_id" value="{{ o.id }}"
+                                   data-odds="{{ o.odds or '' }}" data-side-pool="{{ o.pool_stake }}" required>
+                            <strong>{{ loc(o, 'label', lang) }}</strong>
+                          </div>
+                          {% if pred.pricing_model == 'pool' %}
+                            <div class="pool-bar"><div class="pool-bar-fill" style="width: {{ o.pool_share_pct }}%;"></div></div>
+                          {% endif %}
+                        </div>
+                        <span class="odds-badge">
+                          {% if pred.pricing_model == 'pool' and o.pool_odds %}{{ o.pool_odds }}×
+                          {% elif pred.pricing_model == 'pool' %}Új oldal
+                          {% else %}{{ o.odds }}×{% endif %}
+                        </span>
+                      </label>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+
+                <div class="stake-bar">
+                  <div class="field">
+                    <label>{{ t('stake_label', lang) }}</label>
+                    <input type="number" name="stake" min="{{ event.min_stake }}" max="{{ player.balance }}"
+                           step="1" value="{{ [event.min_stake, 100]|max if player.balance >= 100 else event.min_stake }}"
+                           inputmode="numeric" required data-stake>
+                  </div>
+                  <div class="return-preview">
+                    <span>{{ t('expected_return_pool', lang) if pred.pricing_model == 'pool' else t('expected_return_fixed', lang) }}</span>
+                    <strong data-return>—</strong>
+                  </div>
+                  <button type="submit" class="btn btn-primary" {{ 'disabled' if player.balance < event.min_stake }}>
+                    {{ t('submit_pick', lang) }}
+                  </button>
+                </div>
+              </form>
+            {% else %}
+              <div class="outcomes-grid">
+                {% for o in pred.outcomes %}
+                  <div class="outcome-option" style="cursor:default;">
+                    <strong>{{ loc(o, 'label', lang) }}</strong>
+                    <span class="odds-badge">{{ o.pool_odds or o.odds or '—' }}×</span>
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+        </details>
+      {% endfor %}
+    {% else %}
+      <div class="card card-lg" style="text-align:center;">
+        <h2>{{ t('empty_picks_title', lang) }}</h2>
+        <p style="color:var(--muted)">{{ t('empty_picks_body', lang) }}</p>
+      </div>
+    {% endif %}
+  </section>
+
+  <aside class="card" style="position:sticky;top:88px;">
+    <div class="row-between" style="margin-bottom: 12px;">
+      <h3 style="margin:0;">{{ t('leaderboard_title', lang) }}</h3>
+      <span class="pill pill-accent num">{{ t('your_rank', lang) }}: #{{ position or '—' }}</span>
+    </div>
+    <ol class="leader-list">
+      {% for leader in leaders %}
+        <li class="leader-row {{ 'you' if leader.id == player.id }}">
+          <span class="rank-badge {{ 'top-' ~ leader.rank if leader.rank <= 3 }}">{{ leader.rank }}</span>
+          <span style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ leader.display_name }}</span>
+          <strong class="num">{{ leader.balance|tokens }}</strong>
+        </li>
+      {% endfor %}
+    </ol>
+    <a href="{{ url_for('guest.leaderboard', slug=event.slug) }}" class="btn btn-secondary btn-sm btn-block" style="margin-top: 12px;">
+      {{ t('full_leaderboard', lang) }} →
+    </a>
+  </aside>
+</div>
+
+{% if event.allow_community_picks %}
+  <aside class="drawer" data-drawer aria-hidden="true">
+    <div class="row-between" style="margin-bottom: 12px;">
+      <h2>{{ t('drawer_title', lang) }}</h2>
+      <button type="button" class="btn btn-secondary btn-sm" data-drawer-close>×</button>
+    </div>
+    <p style="color:var(--muted);font-size:0.9rem;">{{ t('drawer_intro', lang) }}</p>
+    <form method="post" action="{{ url_for('guest.submit_community_pick', slug=event.slug) }}" class="form-stack">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="field">
+        <label>{{ t('drawer_question', lang) }}</label>
+        <input name="question" type="text" maxlength="180" required placeholder="Említi a tanú az egyetemet a beszédében?">
+      </div>
+      <div class="field">
+        <label>{{ t('drawer_rule', lang) }}</label>
+        <textarea name="resolution_rule" rows="2" maxlength="500" required placeholder="Írd le pontosan, mi számít és ki igazolhatja."></textarea>
+      </div>
+      <div class="field">
+        <label>{{ t('drawer_closes', lang) }}</label>
+        <input name="closes_at" type="datetime-local" required>
+      </div>
+      <div class="field">
+        <label>{{ t('drawer_side', lang) }}</label>
+        <div class="grid-2">
+          <label class="outcome-option"><input type="radio" name="backing_side" value="Igen" checked><strong>{{ t('yes', lang) }}</strong></label>
+          <label class="outcome-option"><input type="radio" name="backing_side" value="Nem"><strong>{{ t('no', lang) }}</strong></label>
+        </div>
+      </div>
+      <div class="field">
+        <label>{{ t('drawer_stake', lang) }}</label>
+        <input name="stake" type="number" min="{{ event.min_stake }}" max="{{ player.balance }}" value="{{ [event.min_stake, 50]|max if player.balance >= 50 else event.min_stake }}" required>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">{{ t('drawer_submit', lang) }}</button>
+    </form>
+  </aside>
+  <div class="drawer-backdrop" data-drawer-backdrop data-drawer-close></div>
+{% endif %}
+{% endblock %}

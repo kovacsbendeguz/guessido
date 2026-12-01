@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="hu" data-theme="{{ event.theme_key|default('terracotta') }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bíró belépés · {{ event.title }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/platform.css') }}">
+</head>
+<body>
+  <main class="page-main">
+    <div class="container-narrow" style="max-width:420px;margin-top:48px;">
+      <div class="card card-lg" style="text-align:center;">
+        <span class="pill pill-accent">Bíró mód · {{ event.title }}</span>
+        <h1 style="margin-top:10px;font-size:1.8rem;">{{ token_row.label }}</h1>
+        <p style="color:var(--muted)">Add meg a bírói PIN-kódot a kiértékelő felület megnyitásához.</p>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% for cat, msg in messages %}<div class="flash {{ cat }}" style="margin-bottom:12px;">{{ msg }}</div>{% endfor %}
+        {% endwith %}
+        <form method="post" class="form-stack">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="unlock">
+          <input name="pin" type="password" inputmode="numeric" maxlength="6" required autofocus placeholder="PIN-kód" style="text-align:center;font-size:1.4rem;letter-spacing:0.25em;">
+          <button type="submit" class="btn btn-primary btn-block">Megnyitás</button>
+        </form>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

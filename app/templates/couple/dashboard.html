@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Esküvőim · {{ BRAND_NAME }}{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="row-between" style="margin-bottom: 22px;">
+    <div>
+      <h1>Szia, {{ g.organizer.display_name }}!</h1>
+      <p style="color:var(--muted);margin:0;">Kezeld az esküvői játékaidat, QR-kártyákat és a bírói/kivetítő linkeket.</p>
+    </div>
+    <a href="{{ url_for('couple.wizard_step1') }}" class="btn btn-primary">+ Új esküvői játék</a>
+  </div>
+
+  {% if partner_info %}
+    <div class="card" style="margin-bottom: 24px; box-shadow: inset 0 0 0 2px var(--action), var(--shadow-sm);">
+      <div class="row-between">
+        <div>
+          <span class="pill pill-accent">Partner fiók · {{ (partner_info.commission_bps / 100)|int }}% jutalék</span>
+          <h2 style="margin-top: 8px;">{{ partner_info.company_or_brand }}</h2>
+        </div>
+        {% for c in partner_coupons %}
+          <div class="card-soft">
+            <small style="color:var(--muted)">Ajánló kuponkódod (15% kedvezmény a pároknak)</small>
+            <div class="row-between" style="margin-top: 4px;">
+              <strong class="num" style="font-size: 1.3rem; color: var(--action);">{{ c.code }}</strong>
+              <button type="button" class="btn btn-secondary btn-sm" data-copy-text="{{ c.code }}">Másolás</button>
+            </div>
+            <small>Beváltások: <strong>{{ c.redemptions_count }}</strong></small>
+          </div>
+        {% endfor %}
+      </div>
+      {% if partner_commissions %}
+        <div style="margin-top: 14px;">
+          <strong>Eddigi jutalékok:</strong>
+          <ul style="margin: 6px 0 0; padding-left: 18px;">
+            {% for pc in partner_commissions %}
+              <li>{{ pc.order_date|localtime }} · {{ pc.plan_tier }} csomag → <strong>{{ pc.commission_amount|huf }}</strong> ({{ pc.status }})</li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  {% if events %}
+    <div class="grid-2">
+      {% for ev in events %}
+        <div class="card">
+          <div class="row-between" style="margin-bottom: 10px;">
+            <span class="pill {{ 'pill-good' if ev.status == 'live' else 'pill-accent' }}">{{ ev.status|hu_status }}</span>
+            <span class="pill pill-muted">{{ PLANS[ev.plan_tier].name_hu }} ({{ ev.guest_count }}/{{ ev.max_guests }} fő)</span>
+          </div>
+          <h2>{{ ev.title }}</h2>
+          <p style="color:var(--muted); font-size:0.9rem;">
+            {{ ev.event_date or 'Dátum nincs megadva' }} {% if ev.venue_name %}· {{ ev.venue_name }}{% endif %}
+          </p>
+          <div class="metrics-strip" style="margin: 14px 0;">
+            <div class="metric-box"><strong>{{ ev.prediction_count }}</strong><span>kérdés</span></div>
+            <div class="metric-box"><strong>{{ ev.guest_count }}</strong><span>vendég</span></div>
+            <div class="metric-box"><strong>{{ ev.pick_count }}</strong><span>tipp</span></div>
+          </div>
+          <div class="row-between">
+            <a href="{{ url_for('couple.event_manage', slug=ev.slug) }}" class="btn btn-primary btn-sm">Kezelőpult</a>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <a href="{{ url_for('couple.wizard_step2', slug=ev.slug) }}" class="btn btn-secondary btn-sm">Kérdésbank</a>
+              <a href="{{ url_for('guest.event_home', slug=ev.slug) }}" target="_blank" class="btn btn-secondary btn-sm">Vendég nézet ↗</a>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card card-lg" style="text-align:center;">
+      <h2>Még nincs létrehozott esküvőd</h2>
+      <p style="color:var(--muted)">A 4 lépéses varázslóval 5 perc alatt összeállíthatod a játékot a 90 magyar kérdésből.</p>
+      <a href="{{ url_for('couple.wizard_step1') }}" class="btn btn-primary">Első esküvő létrehozása →</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

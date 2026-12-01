@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}1. lépés · Alapadatok · {{ BRAND_NAME }}{% endblock %}
+{% block content %}
+<div class="container-narrow">
+  <div class="wizard-steps">
+    <div class="wizard-step active">1. Alapadatok</div>
+    <div class="wizard-step">2. Kérdésbank</div>
+    <div class="wizard-step">3. Megjelenés</div>
+    <div class="wizard-step">4. Próba &amp; Élesítés</div>
+  </div>
+
+  <div class="card card-lg">
+    <h1>Az esküvő adatai és menetrendje</h1>
+    <p style="color:var(--muted)">A menetrend alapján a kérdésbankból választott tippek zárási idejét automatikusan kitöltjük (később bármikor átírhatod).</p>
+
+    <form method="post" class="form-stack">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="grid-2">
+        <div class="field">
+          <label for="partner_a_name">Menyasszony / 1. fél keresztneve</label>
+          <input id="partner_a_name" name="partner_a_name" type="text" required value="{{ form.get('partner_a_name', '') }}" placeholder="pl. Anna">
+        </div>
+        <div class="field">
+          <label for="partner_b_name">Vőlegény / 2. fél keresztneve</label>
+          <input id="partner_b_name" name="partner_b_name" type="text" required value="{{ form.get('partner_b_name', '') }}" placeholder="pl. Bence">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="event_date">Esküvő dátuma</label>
+          <input id="event_date" name="event_date" type="date" required value="{{ form.get('event_date', '') }}">
+        </div>
+        <div class="field">
+          <label for="expected_guests">Várható vendéglétszám</label>
+          <input id="expected_guests" name="expected_guests" type="number" min="5" max="1000" value="{{ form.get('expected_guests', '90') }}">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="venue_name">Helyszín (opcionális)</label>
+        <input id="venue_name" name="venue_name" type="text" value="{{ form.get('venue_name', '') }}" placeholder="pl. Napfény Pajta, Balatonfelvidék">
+      </div>
+
+      <hr style="border:0;border-top:1px solid var(--line);margin:8px 0;">
+      <h3>Tervezett menetrend (kérdések zárási idejéhez)</h3>
+      <div class="grid-3">
+        {% for key, label_hu, _, default_hhmm in SCHEDULE_PHASES %}
+          <div class="field">
+            <label for="sch_{{ key }}">{{ label_hu }}</label>
+            <input id="sch_{{ key }}" name="schedule_{{ key }}" type="time" value="{{ form.get('schedule_' + key, default_hhmm) }}">
+          </div>
+        {% endfor %}
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block" style="margin-top: 8px;">Tovább a 90 kérdéses bankhoz →</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

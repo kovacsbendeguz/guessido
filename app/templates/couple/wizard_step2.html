@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}2. lépés · Kérdésbank · {{ event.title }}{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="wizard-steps">
+    <div class="wizard-step done">1. Alapadatok ✓</div>
+    <div class="wizard-step active">2. Kérdésbank</div>
+    <div class="wizard-step">3. Megjelenés</div>
+    <div class="wizard-step">4. Próba &amp; Élesítés</div>
+  </div>
+
+  <form method="post">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div class="card" style="margin-bottom: 18px;">
+      <div class="row-between">
+        <div>
+          <h1 style="font-size: 1.85rem;">Válaszd ki a kérdéseket ({{ templates|length }} magyar + angol kérdés)</h1>
+          <p style="color:var(--muted);margin:0;">Tapasztalat szerint <strong>10–15 kérdés</strong> az ideális egy esküvőre. A zárási idők automatikusan igazodnak a menetrendedhez.</p>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" data-select-favorites>★ Ajánlott 12 közönségkedvenc kijelölése</button>
+          <span class="pill pill-accent">Kiválasztva: <strong class="num" data-selected-count>0</strong></span>
+          <button type="submit" class="btn btn-primary">Mentés és tovább →</button>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;">
+        <button type="button" class="btn btn-secondary btn-primary btn-sm" data-cat-filter="all">Mind ({{ templates|length }})</button>
+        {% for cat in categories %}
+          <button type="button" class="btn btn-secondary btn-sm" data-cat-filter="{{ cat.id }}">{{ cat.label_hu }}</button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="grid-2" data-question-bank>
+      {% for tpl in templates %}
+        {% set already = tpl.id in existing_template_ids %}
+        <label class="card" data-template-card data-category="{{ tpl.category }}" data-favorite="{{ '1' if 'crowd_favorite' in tpl.tags else '0' }}" style="cursor:pointer;display:grid;gap:8px;{{ 'opacity:0.65;' if already }}">
+          <div class="row-between">
+            <span style="display:flex;align-items:center;gap:10px;">
+              <input type="checkbox" name="template_ids" value="{{ tpl.id }}" {{ 'checked disabled' if already }} style="width:20px;height:20px;accent-color:var(--action)">
+              <span class="pill pill-muted">{{ tpl.category }}</span>
+              {% if 'crowd_favorite' in tpl.tags %}<span class="pill pill-accent">★ Kedvenc</span>{% endif %}
+            </span>
+            <span class="pill pill-token">{{ 'Közösségi' if tpl.default_pricing_model == 'pool' else 'Fix szorzó' }}</span>
+          </div>
+          <strong style="font-size:1.02rem;">{{ tpl.question_hu }}</strong>
+          <small style="color:var(--muted)">{{ tpl.resolution_rule_hu }}</small>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            {% for o in tpl.default_outcomes_json[:4] %}
+              <span class="pill pill-muted" style="font-weight:600;">{{ o.label_hu }}{% if tpl.default_pricing_model == 'fixed' %} ({{ o.odds }}×){% endif %}</span>
+            {% endfor %}
+          </div>
+        </label>
+      {% endfor %}
+    </div>
+
+    <div class="card" style="margin-top: 22px;">
+      <h3>Saját belsős kérdés hozzáadása (opcionális)</h3>
+      <div class="grid-2" style="margin-top: 10px;">
+        <div class="field">
+          <label for="custom_question">Saját Igen/Nem kérdés</label>
+          <input id="custom_question" name="custom_question" type="text" maxlength="180" placeholder="pl. Megemlíti a tanú a balatoni nyaralást?">
+        </div>
+        <div class="field">
+          <label for="custom_rule">Eldöntési szabály</label>
+          <input id="custom_rule" name="custom_rule" type="text" maxlength="500" placeholder="pl. Ha a beszédben elhangzik, Igen.">
+        </div>
+      </div>
+      <div class="row-between" style="margin-top: 16px;">
+        <a href="{{ url_for('couple.wizard_step3', slug=event.slug) }}" class="btn btn-secondary">Kihagyás / Tovább a 3. lépésre</a>
+        <button type="submit" class="btn btn-primary">Kijelölt kérdések mentése és tovább →</button>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

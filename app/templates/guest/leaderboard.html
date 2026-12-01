@@ -1,0 +1,31 @@
+{% extends "guest/base_guest.html" %}
+{% block title %}{{ t('leaderboard_title', lang) }} · {{ event.title }}{% endblock %}
+{% block guest_content %}
+<div class="container-narrow">
+  <div class="row-between" style="margin-bottom: 18px;">
+    <h1>{{ t('leaderboard_title', lang) }}</h1>
+    {% if position %}
+      <span class="pill pill-accent num" style="font-size:1rem;">{{ t('your_rank', lang) }}: #{{ position }}</span>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    {% if leaders %}
+      <ol class="leader-list">
+        {% for row in leaders %}
+          <li class="leader-row {{ 'you' if player and row.id == player.id }}">
+            <span class="rank-badge {{ 'top-' ~ row.rank if row.rank <= 3 }}">{{ row.rank }}</span>
+            <div>
+              <strong>{{ row.display_name }}</strong>
+              <small style="display:block;color:var(--muted)">{{ row.wins }} találat · {{ row.total_picks }} tipp{% if row.in_play %} · {{ row.in_play|tokens }} játékban{% endif %}</small>
+            </div>
+            <strong class="balance-pill">{{ row.balance|tokens }} {{ t('tokens_label', lang) }}</strong>
+          </li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <p style="color:var(--muted);text-align:center;">Még nincsenek játékosok a ranglistán.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

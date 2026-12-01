@@ -1,0 +1,47 @@
+{% extends "guest/base_guest.html" %}
+{% block title %}{{ event.title }} · {{ t('join_title', lang) }}{% endblock %}
+{% block guest_content %}
+<div class="container-narrow">
+  <div class="card card-lg" style="text-align:center;">
+    {% if event.cover_image_url %}
+      <img src="{{ event.cover_image_url }}" alt="{{ event.title }}" style="width:128px;height:128px;object-fit:cover;border-radius:999px;margin:0 auto 16px;">
+    {% endif %}
+    <span class="pill pill-accent" style="margin-bottom:10px;">{{ event.title }}</span>
+    <h1>{{ t('join_title', lang) }}</h1>
+    <p style="color:var(--muted);max-width:480px;margin:0 auto 22px;">
+      {% if lang == 'en' and event.welcome_message_en %}
+        {{ event.welcome_message_en }}
+      {% elif lang == 'hu' and event.welcome_message_hu %}
+        {{ event.welcome_message_hu }}
+      {% else %}
+        {{ t('join_subtitle', lang) }}
+      {% endif %}
+    </p>
+
+    <form method="post" action="{{ url_for('guest.event_home', slug=event.slug) }}" class="form-stack" style="max-width:420px;margin:0 auto;text-align:left;">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="join">
+      <div class="field">
+        <label for="display_name">{{ t('join_name_label', lang) }}</label>
+        <input id="display_name" name="display_name" type="text" required minlength="2" maxlength="50" autofocus value="{{ display_name|default('') }}" placeholder="{{ t('join_name_placeholder', lang) }}">
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">{{ t('join_button', lang) }} ({{ event.starting_balance|tokens }} {{ t('tokens_label', lang) }})</button>
+    </form>
+
+    <p style="color:var(--muted);font-size:0.84rem;margin-top:14px;">{{ t('join_free_note', lang) }}</p>
+
+    <details style="max-width:420px;margin:22px auto 0;text-align:left;" {{ 'open' if show_resume }}>
+      <summary style="cursor:pointer;font-weight:700;color:var(--action);text-align:center;">{{ t('resume_tab', lang) }}</summary>
+      <form method="post" action="{{ url_for('guest.event_home', slug=event.slug) }}" class="form-stack" style="margin-top:12px;">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="resume">
+        <div class="field">
+          <label for="recovery_code">{{ t('resume_code_label', lang) }}</label>
+          <input id="recovery_code" name="recovery_code" type="text" required maxlength="8" placeholder="pl. K7M-4P2" style="text-transform:uppercase;letter-spacing:0.12em;">
+        </div>
+        <button type="submit" class="btn btn-secondary btn-block">{{ t('resume_button', lang) }}</button>
+      </form>
+    </details>
+  </div>
+</div>
+{% endblock %}
