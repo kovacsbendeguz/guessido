@@ -86,19 +86,28 @@ body.mk h1, body.mk h2, body.mk h3 { color: inherit; font-family: var(--mk-text-
 .mk-btn-outline:hover { background: var(--mk-ink); color: var(--mk-white); }
 
 /* ---------- Hero ---------- */
-.mk-hero { background: var(--mk-cobalt); color: var(--mk-white); overflow: hidden; }
+/* A hero + hírszalag együtt kitölti az első képernyőt, így a szalag nyitáskor is látszik. */
+.mk-hero {
+  background: var(--mk-cobalt);
+  color: var(--mk-white);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - 76px);
+}
 .mk-hero-grid {
+  flex: 1;
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
   gap: 56px;
   align-items: center;
-  padding: 40px 0 64px;
+  padding: clamp(16px, 4vh, 40px) 0 clamp(20px, 6vh, 64px);
 }
 .mk-display {
   font-family: var(--mk-display) !important;
   font-weight: 900;
   font-stretch: 122%;
-  font-size: clamp(2.6rem, 5.4vw, 5rem);
+  font-size: clamp(2.4rem, min(5.4vw, 8.4vh), 5rem);
   line-height: 0.92;
   letter-spacing: -0.01em;
   text-transform: uppercase;
@@ -358,7 +367,9 @@ body.mk h1, body.mk h2, body.mk h3 { color: inherit; font-family: var(--mk-text-
 
 /* ---------- Reszponzív ---------- */
 @media (max-width: 960px) {
-  .mk-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 40px; padding-top: 24px; }
+  .mk-hero { min-height: 0; }
+  .mk-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 40px; padding: 28px 0 56px; }
+  .mk-ticker { order: -1; }
   .mk-split { grid-template-columns: 1fr; gap: 32px; }
   .mk-split-head { position: static; }
   .mk-rate-table { grid-template-columns: 1fr; }
@@ -373,6 +384,8 @@ body.mk h1, body.mk h2, body.mk h3 { color: inherit; font-family: var(--mk-text-
   .mk-schedule h3 { font-size: 1.15rem; }
   .mk-screen { aspect-ratio: auto; }
   .mk-display { font-stretch: 112%; font-size: clamp(2.3rem, 11.6vw, 3.4rem); }
+  .mk-ticker { font-size: 0.9rem; }
+  .mk-ticker-list li { padding: 12px 18px; }
   .mk-display-sm { font-size: clamp(2rem, 10vw, 3rem); }
   .mk-screen-meta { display: none; }
   .mk-board li { font-size: 0.96rem; padding: 7px 8px; }
