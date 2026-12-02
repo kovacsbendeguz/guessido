@@ -42,10 +42,13 @@
         {% for pred in predictions %}
           <div class="card">
             <div class="row-between" style="margin-bottom:8px;">
-              <span class="pill {{ 'pill-good' if pred.status == 'open' else ('pill-accent' if pred.status == 'closed' else 'pill-muted') }}">
-                {{ pred.status|hu_status }}
+              <span style="display:flex;gap:6px;align-items:center;">
+                <span class="pill {{ 'pill-good' if pred.status == 'open' else ('pill-accent' if pred.status == 'closed' else 'pill-muted') }}">
+                  {{ pred.status|hu_status }}
+                </span>
+                <span class="pill pill-token">{{ pred.points_per_token|stars }}</span>
               </span>
-              <span class="pill pill-token num">{{ pred.pick_count }} tipp · {{ pred.tokens_in_play|tokens }} zseton</span>
+              <span class="pill pill-muted num">{{ pred.pick_count }} tipp · {{ pred.tokens_in_play }} zseton</span>
             </div>
             <h2 style="font-size:1.28rem;margin-bottom:4px;">{{ pred.question_hu }}</h2>
             <p style="color:var(--muted);font-size:0.88rem;margin-bottom:12px;">{{ pred.resolution_rule_hu }}</p>
@@ -53,7 +56,7 @@
             {% if pred.status in ('open', 'closed') %}
               <div style="display:grid;gap:8px;margin-bottom:12px;">
                 {% for o in pred.outcomes %}
-                  <form method="post" data-confirm="Nyertes rögzítése: „{{ o.label_hu }}”? A zsetonok azonnal kiosztásra kerülnek.">
+                  <form method="post" data-confirm="Nyertes rögzítése: „{{ o.label_hu }}”? A pontok azonnal jóváírásra kerülnek.">
                     <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
                     <input type="hidden" name="action" value="resolve">
                     <input type="hidden" name="prediction_id" value="{{ pred.id }}">
@@ -81,7 +84,7 @@
                   <input type="hidden" name="prediction_id" value="{{ pred.id }}">
                   <button type="submit" class="btn btn-secondary btn-sm">+15 perc</button>
                 </form>
-                <form method="post" data-confirm="Érvényteleníted a kérdést? Minden feltett zseton visszajár.">
+                <form method="post" data-confirm="Érvényteleníted a kérdést? Minden feltett zseton visszakerül a vendégek keretébe.">
                   <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
                   <input type="hidden" name="action" value="void">
                   <input type="hidden" name="prediction_id" value="{{ pred.id }}">

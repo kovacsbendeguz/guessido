@@ -2,27 +2,54 @@
 {% block title %}{{ t('leaderboard_title', lang) }} · {{ event.title }}{% endblock %}
 {% block guest_content %}
 <div class="container-narrow">
-  <div class="row-between" style="margin-bottom: 18px;">
+  <div class="row-between" style="margin-bottom: 6px;">
     <h1>{{ t('leaderboard_title', lang) }}</h1>
     {% if position %}
       <span class="pill pill-accent num" style="font-size:1rem;">{{ t('your_rank', lang) }}: #{{ position }}</span>
     {% endif %}
   </div>
+  <p style="color:var(--muted);margin:0 0 18px;">{{ t('leaderboard_hint', lang) }}</p>
 
   <div class="card">
     {% if leaders %}
-      <ol class="leader-list">
+      <div class="gx-story-board">
         {% for row in leaders %}
-          <li class="leader-row {{ 'you' if player and row.id == player.id }}">
-            <span class="rank-badge {{ 'top-' ~ row.rank if row.rank <= 3 }}">{{ row.rank }}</span>
-            <div>
-              <strong>{{ row.display_name }}</strong>
-              <small style="display:block;color:var(--muted)">{{ row.wins }} találat · {{ row.total_picks }} tipp{% if row.in_play %} · {{ row.in_play|tokens }} játékban{% endif %}</small>
+          <details class="gx-story-row {{ 'you' if player and row.id == player.id }}" {{ 'open' if player and row.id == player.id and row.breakdown }}>
+            <summary class="leader-row {{ 'you' if player and row.id == player.id }}">
+              <span class="rank-badge {{ 'top-' ~ row.rank if row.rank <= 3 }}">{{ row.rank }}</span>
+              <div>
+                <strong>{{ row.display_name }}</strong>
+                <small style="display:block;color:var(--muted)">{{ row.wins }} {{ t('wins_label', lang) }} · {{ row.total_picks }} {{ t('picks_count_label', lang) }}</small>
+              </div>
+              <strong class="balance-pill num">{{ row.points }} {{ t('points_short', lang) }}</strong>
+            </summary>
+            <div class="gx-breakdown">
+              {% if row.breakdown %}
+                {% for item in row.breakdown %}
+                  <div class="gx-bd-item is-{{ item.result }}">
+                    <span class="gx-bd-mark" aria-hidden="true">
+                      {% if item.result == 'won' %}✓{% elif item.result == 'lost' %}✗{% else %}⏳{% endif %}
+                    </span>
+                    <div class="gx-bd-text">
+                      <strong>{{ loc(item, 'question', lang) }}</strong>
+                      <small>
+                        {{ item.outcome_en if (lang == 'en' and item.outcome_en) else item.outcome_hu }}
+                        · {{ item.tokens }} {{ t('tokens_label', lang) }} × {{ item.points_per_token|stars }}
+                        {% if item.result == 'pending' %} ({{ t('closed_waiting_label', lang) }}){% endif %}
+                      </small>
+                    </div>
+                    <strong class="gx-bd-pts num">
+                      {% if item.result == 'won' %}+{{ item.points_awarded }} {{ t('points_short', lang) }}{% elif item.result == 'lost' %}0{% else %}—{% endif %}
+                    </strong>
+                  </div>
+                {% endfor %}
+              {% else %}
+                <p class="gx-bd-empty">{{ t('breakdown_empty', lang) }}</p>
+              {% endif %}
             </div>
-            <strong class="balance-pill">{{ row.balance|tokens }} {{ t('tokens_label', lang) }}</strong>
-          </li>
+          </details>
         {% endfor %}
-      </ol>
+      </div>
     {% else %}
       <p style="color:var(--muted);text-align:center;">{{ t('no_players_yet', lang) }}</p>
     {% endif %}

@@ -6,7 +6,8 @@ import time
 from flask import Blueprint, Response, abort, current_app, g, jsonify, render_template, stream_with_context, url_for
 
 from app.db import connect
-from app.game.settlement import leaderboard_rows, load_event_predictions
+from app.game.logic import difficulty_stars
+from app.game.settlement import get_event_token_budget, leaderboard_rows, load_event_predictions
 from app.services.pdf_cards import generate_qr_svg
 
 projector_bp = Blueprint("projector", __name__)
@@ -27,7 +28,7 @@ def _projector_event_or_404(token: str) -> tuple[dict, dict]:
 
 def _build_projector_state(db, event: dict) -> dict:
     leaders = leaderboard_rows(db, event["id"], limit=10)
-    preds = load_event_predictions(db, event["id"], include_finished=False)
+    preds = load_event_predictions(db, event["id"], include_finished=False, include_closed_picks=False)
     open_preds = [p for p in preds if p["accepting_picks"]][:4]
     recent_ann = db.execute(
         """
@@ -43,7 +44,7 @@ def _build_projector_state(db, event: dict) -> dict:
         """
         SELECT
             (SELECT count(*) FROM players WHERE event_id = %s AND active = TRUE) AS guests_count,
-            (SELECT count(*) FROM picks WHERE event_id = %s AND result NOT IN ('cancelled', 'cashed_out')) AS picks_count
+            (SELECT count(*) FROM picks WHERE event_id = %s AND result != 'void') AS picks_count
         """,
         (event["id"], event["id"]),
     ).fetchone()
@@ -51,13 +52,14 @@ def _build_projector_state(db, event: dict) -> dict:
     return {
         "live_version": int(event["live_version"]),
         "event_title": event["title"],
+        "token_budget": get_event_token_budget(db, event),
         "guests_count": int(totals["guests_count"]),
         "picks_count": int(totals["picks_count"]),
         "leaders": [
             {
                 "rank": int(r["rank"]),
                 "name": r["display_name"],
-                "balance": int(r["balance"]),
+                "points": int(r["points"]),
                 "wins": int(r["wins"]),
             }
             for r in leaders
@@ -66,14 +68,11 @@ def _build_projector_state(db, event: dict) -> dict:
             {
                 "id": str(p["id"]),
                 "question_hu": p["question_hu"],
-                "pricing_model": p["pricing_model"],
-                "tokens_in_play": int(p["tokens_in_play"]),
+                "points_per_token": int(p["points_per_token"]),
+                "stars": difficulty_stars(int(p["points_per_token"])),
+                "pick_count": int(p["pick_count"]),
                 "outcomes": [
-                    {
-                        "label_hu": o["label_hu"],
-                        "odds": str(o["pool_odds"] or o["odds"] or "—"),
-                        "share_pct": int(o["pool_share_pct"]),
-                    }
+                    {"label_hu": o["label_hu"]}
                     for o in p["outcomes"][:4]
                 ],
             }
@@ -126,8 +125,6 @@ def projector_sse(token: str):
     @stream_with_context
     def generate():
         last_version = -1
-        # Keep SSE stream alive for 25s bursts so Gunicorn worker threads recycle cleanly;
-        # EventSource reconnects automatically in the browser.
         deadline = time.monotonic() + 25.0
         with connect(db_url) as db:
             while time.monotonic() < deadline:

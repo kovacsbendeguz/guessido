@@ -1,11 +1,11 @@
 -- =============================================================================
--- Esküvői Tippjáték Platform – Multi-tenant PostgreSQL séma (v1)
+-- Esküvői Tippjáték Platform – Multi-tenant PostgreSQL séma
 -- =============================================================================
 -- Tervezési elvek:
 --   1. Minden játékadat event_id-hoz kötött (szigorú tenant-izoláció).
---   2. Zsetonkönyvelés egész számokkal (BIGINT) + immutable token_ledger napló
---      a hibakereséshez és a visszavonások (undo) auditálhatóságához.
---   3. Valódi pénz SOHA nem keveredik a zsetonokkal: a fizetés az orders táblán
+--   2. Egyszerű, fejszámolható játékmodell: fix zsetonkeret az estére,
+--      kérdésenként 1–3 zseton, és 1–3 pont/zseton nehézségi szintek.
+--   3. Valódi pénz SOHA nem keveredik a játékkal: a fizetés az orders táblán
 --      keresztül történik, esemény-csomag szinten.
 --   4. GDPR: minden eseményhez tartozik purge_after határidő.
 -- =============================================================================
@@ -104,15 +104,12 @@ CREATE TABLE events (
     welcome_message_hu      TEXT NOT NULL DEFAULT '',
     welcome_message_en      TEXT NOT NULL DEFAULT '',
 
-    -- Játékbeállítások (minden meglévő mechanika alapból aktív!)
-    starting_balance        BIGINT NOT NULL DEFAULT 1000 CHECK (starting_balance >= 100),
-    min_stake               BIGINT NOT NULL DEFAULT 10 CHECK (min_stake >= 1),
-    allow_community_picks   BOOLEAN NOT NULL DEFAULT TRUE,
-    allow_cashout           BOOLEAN NOT NULL DEFAULT TRUE,
-    cancel_window_seconds   INTEGER NOT NULL DEFAULT 120 CHECK (cancel_window_seconds >= 0),
+    -- Játékbeállítások (NULL token_budget = automatikus ceil(kérdések * 1.5))
+    token_budget            INTEGER CHECK (token_budget IS NULL OR token_budget BETWEEN 3 AND 200),
+    max_tokens_per_pick     SMALLINT NOT NULL DEFAULT 3 CHECK (max_tokens_per_pick BETWEEN 1 AND 5),
     guest_languages         TEXT[] NOT NULL DEFAULT ARRAY['hu', 'en'],
 
-    -- Beágyazás (3. fázis / prémium)
+    -- Beágyazás (iframe)
     embed_enabled           BOOLEAN NOT NULL DEFAULT FALSE,
     embed_allowed_origins   TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[],
 
@@ -124,7 +121,7 @@ CREATE TABLE events (
     max_guests              INTEGER NOT NULL DEFAULT 20 CHECK (max_guests > 0),
     is_public_demo          BOOLEAN NOT NULL DEFAULT FALSE,
 
-    -- Élő frissítés verziószám (kivetítő ETag / polling optimalizálás)
+    -- Élő frissítés verziószám (kivetítő SSE / ETag optimalizálás)
     live_version            BIGINT NOT NULL DEFAULT 1,
 
     -- GDPR automatikus törlés
@@ -165,7 +162,7 @@ CREATE TABLE players (
     recovery_code       TEXT NOT NULL,          -- rövid, olvasható kód pl. "K7M4P2"
     recovery_token_hash TEXT NOT NULL UNIQUE,   -- visszatérési linkhez és cookie-hoz
     preferred_lang      TEXT NOT NULL DEFAULT 'hu' CHECK (preferred_lang IN ('hu', 'en')),
-    balance             BIGINT NOT NULL,
+    points              INTEGER NOT NULL DEFAULT 0,
     is_demo_player      BOOLEAN NOT NULL DEFAULT FALSE,
     active              BOOLEAN NOT NULL DEFAULT TRUE,
     joined_at           TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -176,7 +173,7 @@ CREATE TABLE players (
 CREATE UNIQUE INDEX players_event_name_lower_uidx
     ON players (event_id, (lower(display_name)));
 CREATE INDEX players_event_leaderboard_idx
-    ON players (event_id, active, balance DESC);
+    ON players (event_id, active, points DESC);
 
 -- -----------------------------------------------------------------------------
 -- 5. Magyar + angol kérdésbank sablonok (globális törzsadat)
@@ -192,8 +189,8 @@ CREATE TABLE question_templates (
                             )),
     question_type           TEXT NOT NULL
                             CHECK (question_type IN ('yes_no', 'time', 'number', 'choice', 'guest_name')),
-    default_pricing_model   TEXT NOT NULL DEFAULT 'pool'
-                            CHECK (default_pricing_model IN ('fixed', 'pool')),
+    points_per_token        SMALLINT NOT NULL DEFAULT 1
+                            CHECK (points_per_token IN (1, 2, 3)),
     default_outcome_display TEXT NOT NULL DEFAULT 'cards'
                             CHECK (default_outcome_display IN ('cards', 'dropdown')),
     suggested_close_phase   TEXT NOT NULL DEFAULT 'ceremony_start',
@@ -201,7 +198,7 @@ CREATE TABLE question_templates (
     question_en             TEXT NOT NULL,
     resolution_rule_hu      TEXT NOT NULL,
     resolution_rule_en      TEXT NOT NULL,
-    default_outcomes_json   JSONB NOT NULL,     -- [{"label_hu":"Igen","label_en":"Yes","odds":"1.85"}, ...]
+    default_outcomes_json   JSONB NOT NULL,     -- [{"label_hu":"Igen","label_en":"Yes"}, ...]
     tags                    TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[],
     sort_order              INTEGER NOT NULL DEFAULT 100,
     active                  BOOLEAN NOT NULL DEFAULT TRUE
@@ -225,8 +222,8 @@ CREATE TABLE predictions (
     resolution_rule_hu  TEXT NOT NULL,
     resolution_rule_en  TEXT NOT NULL DEFAULT '',
 
-    pricing_model       TEXT NOT NULL DEFAULT 'pool'
-                        CHECK (pricing_model IN ('fixed', 'pool')),
+    points_per_token    SMALLINT NOT NULL DEFAULT 1
+                        CHECK (points_per_token IN (1, 2, 3)),
     outcome_display     TEXT NOT NULL DEFAULT 'cards'
                         CHECK (outcome_display IN ('cards', 'dropdown')),
     dynamic_guest_list  BOOLEAN NOT NULL DEFAULT FALSE, -- TRUE: csatlakozott vendégek a válaszopciók
@@ -238,8 +235,6 @@ CREATE TABLE predictions (
     resolved_at         TIMESTAMPTZ,
     resolved_by_label   TEXT NOT NULL DEFAULT '',       -- pl. "Pár" vagy "Bíró: Gábor"
 
-    is_community        BOOLEAN NOT NULL DEFAULT FALSE,
-    created_by_player_id UUID REFERENCES players(id) ON DELETE SET NULL,
     featured            BOOLEAN NOT NULL DEFAULT FALSE,
     sort_order          INTEGER NOT NULL DEFAULT 100,
 
@@ -255,7 +250,6 @@ CREATE TABLE outcomes (
     prediction_id   UUID NOT NULL REFERENCES predictions(id) ON DELETE CASCADE,
     label_hu        TEXT NOT NULL,
     label_en        TEXT NOT NULL DEFAULT '',
-    odds            NUMERIC(8, 2) CHECK (odds IS NULL OR (odds >= 1.01 AND odds <= 100)),
     linked_player_id UUID REFERENCES players(id) ON DELETE SET NULL, -- dinamikus vendég-választásnál
     sort_order      INTEGER NOT NULL,
     UNIQUE (prediction_id, label_hu),
@@ -274,16 +268,15 @@ CREATE TABLE picks (
     player_id           UUID NOT NULL REFERENCES players(id) ON DELETE CASCADE,
     prediction_id       UUID NOT NULL REFERENCES predictions(id) ON DELETE CASCADE,
     outcome_id          UUID NOT NULL REFERENCES outcomes(id) ON DELETE CASCADE,
-    stake               BIGINT NOT NULL CHECK (stake > 0),
-    locked_odds         NUMERIC(8, 2) NOT NULL,         -- fixed: tényleges; pool: beküldéskori becslés
+    tokens              SMALLINT NOT NULL CHECK (tokens BETWEEN 1 AND 5),
     result              TEXT NOT NULL DEFAULT 'pending'
-                        CHECK (result IN (
-                            'pending', 'won', 'lost', 'refunded', 'cancelled', 'cashed_out'
-                        )),
-    payout              BIGINT,
+                        CHECK (result IN ('pending', 'won', 'lost', 'void')),
+    points_awarded      SMALLINT,
     client_request_id   UUID,                           -- idempotencia gyenge mobilnethez
     created_at          TIMESTAMPTZ NOT NULL DEFAULT now(),
-    settled_at          TIMESTAMPTZ
+    updated_at          TIMESTAMPTZ NOT NULL DEFAULT now(),
+    settled_at          TIMESTAMPTZ,
+    UNIQUE (player_id, prediction_id)
 );
 
 CREATE INDEX picks_event_player_idx ON picks (event_id, player_id, created_at DESC);
@@ -292,26 +285,6 @@ CREATE UNIQUE INDEX picks_idempotency_uidx
     ON picks (event_id, player_id, client_request_id)
     WHERE client_request_id IS NOT NULL;
 
--- Zseton főkönyv (audit napló minden egyenlegváltozásról: kezdő, tét, kifizetés, cashout, undo)
-CREATE TABLE token_ledger (
-    id              BIGSERIAL PRIMARY KEY,
-    event_id        UUID NOT NULL REFERENCES events(id) ON DELETE CASCADE,
-    player_id       UUID NOT NULL REFERENCES players(id) ON DELETE CASCADE,
-    pick_id         UUID REFERENCES picks(id) ON DELETE SET NULL,
-    delta           BIGINT NOT NULL,
-    reason          TEXT NOT NULL
-                    CHECK (reason IN (
-                        'initial_grant', 'pick_placed', 'pick_cancelled',
-                        'pick_cashed_out', 'pick_won', 'pick_refunded',
-                        'result_undone', 'admin_adjustment'
-                    )),
-    balance_after   BIGINT NOT NULL,
-    actor_label     TEXT NOT NULL DEFAULT '',
-    created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-
-CREATE INDEX token_ledger_event_player_idx ON token_ledger (event_id, player_id, id DESC);
-
 -- -----------------------------------------------------------------------------
 -- 7. Kivetítő eseményfolyam (friss eredmény animációkhoz)
 -- -----------------------------------------------------------------------------
@@ -319,7 +292,7 @@ CREATE INDEX token_ledger_event_player_idx ON token_ledger (event_id, player_id,
 CREATE TABLE projector_announcements (
     id              BIGSERIAL PRIMARY KEY,
     event_id        UUID NOT NULL REFERENCES events(id) ON DELETE CASCADE,
-    kind            TEXT NOT NULL CHECK (kind IN ('resolved', 'new_pick', 'milestone')),
+    kind            TEXT NOT NULL CHECK (kind IN ('resolved', 'milestone')),
     payload_json    JSONB NOT NULL,
     created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -382,7 +355,7 @@ CREATE INDEX partner_commissions_partner_idx ON partner_commissions (partner_id,
 
 CREATE TABLE event_summaries (
     event_id            UUID PRIMARY KEY REFERENCES events(id) ON DELETE CASCADE,
-    summary_json        JSONB NOT NULL,     -- dobogó, statisztikák, legnagyobb meglepetés
+    summary_json        JSONB NOT NULL,     -- dobogó, statisztikák, legnagyobb találat
     share_card_url      TEXT,
     emailed_at          TIMESTAMPTZ,
     couple_rating       SMALLINT CHECK (couple_rating BETWEEN 1 AND 5),

@@ -2,41 +2,48 @@
 {% block title %}{{ t('my_picks_title', lang) }} · {{ event.title }}{% endblock %}
 {% block guest_content %}
 <div class="container-narrow">
-  <h1>{{ t('my_picks_title', lang) }}</h1>
+  <h1 style="margin-bottom:14px;">{{ t('my_picks_title', lang) }}</h1>
+
+  <div class="metrics-strip" style="margin-bottom: 20px;">
+    <div class="metric-box"><strong>{{ player.points }}</strong><span>{{ t('points_label', lang) }}</span></div>
+    <div class="metric-box"><strong>{{ token_stats.remaining }}/{{ token_stats.budget }}</strong><span>{{ t('tokens_remaining_label', lang) }}</span></div>
+    <div class="metric-box"><strong>{{ picks|length }}</strong><span>{{ t('picks_count_label', lang) }}</span></div>
+  </div>
 
   {% if picks %}
     <div class="form-stack">
       {% for pk in picks %}
         <div class="card">
           <div class="row-between" style="margin-bottom: 6px;">
-            <span class="pill {{ 'pill-good' if pk.result == 'won' else ('pill-danger' if pk.result == 'lost' else 'pill-muted') }}">
-              {{ t('status_' ~ pk.result, lang) }}
+            <span style="display:flex;gap:6px;align-items:center;">
+              <span class="pill {{ 'pill-good' if pk.result == 'won' else ('pill-danger' if pk.result == 'lost' else 'pill-muted') }}">
+                {{ t('status_' ~ pk.result, lang) }}
+              </span>
+              <span class="pill pill-token">{{ pk.points_per_token|stars }}</span>
             </span>
-            <small class="num" style="color:var(--muted)">{{ pk.created_at|localtime }}</small>
+            {% if pk.result == 'won' and pk.points_awarded %}
+              <strong class="num" style="color:var(--good);font-size:1.05rem;">+{{ pk.points_awarded }} {{ t('points_short', lang) }}</strong>
+            {% else %}
+              <small class="num" style="color:var(--muted)">{{ pk.tokens }} {{ t('tokens_label', lang) }}</small>
+            {% endif %}
           </div>
           <h3 style="margin-bottom: 4px;">{{ loc(pk, 'question', lang) }}</h3>
-          <p style="margin-bottom: 10px;">
-            Tipp: <strong>{{ pk.outcome_en if (lang == 'en' and pk.outcome_en) else pk.outcome_hu }}</strong>
-            · <span class="num">{{ pk.stake|tokens }} {{ t('tokens_label', lang) }}</span>
-            {% if pk.payout is not none %}
-              → <strong class="num" style="color:var(--good)">{{ pk.payout|tokens }} {{ t('tokens_label', lang) }}</strong>
+          <p style="margin-bottom: 10px;color:var(--muted);">
+            {{ t('your_pick_prefix', lang) }}: <strong style="color:var(--ink-strong);">{{ pk.outcome_en if (lang == 'en' and pk.outcome_en) else pk.outcome_hu }}</strong>
+            · <span class="num">{{ pk.tokens }} {{ t('tokens_label', lang) }}</span>
+            {% if pk.result == 'pending' %}
+              · {{ t('if_right_label', lang) }}: <strong class="num">+{{ pk.tokens * pk.points_per_token }} {{ t('points_short', lang) }}</strong>
             {% endif %}
           </p>
 
-          {% if pk.can_cancel or pk.cashout_amount %}
-            <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              {% if pk.can_cancel %}
-                <form method="post" action="{{ url_for('guest.cancel_my_pick', slug=event.slug, pick_id=pk.id) }}">
-                  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-                  <button type="submit" class="btn btn-secondary btn-sm">{{ t('cancel_pick', lang) }} (+{{ pk.stake|tokens }})</button>
-                </form>
-              {% endif %}
-              {% if pk.cashout_amount %}
-                <form method="post" action="{{ url_for('guest.cashout_my_pick', slug=event.slug, pick_id=pk.id) }}" data-confirm="Biztosan kiszállsz ebből a tippből {{ pk.cashout_amount }} zsetonért?">
-                  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-                  <button type="submit" class="btn btn-good btn-sm">{{ t('cashout_pick', lang) }} (+{{ pk.cashout_amount|tokens }})</button>
-                </form>
-              {% endif %}
+          {% if pk.can_edit %}
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+              <a href="{{ url_for('guest.event_home', slug=event.slug) }}#pred-{{ pk.prediction_id }}" class="btn btn-secondary btn-sm">{{ t('edit_pick_link', lang) }}</a>
+              <form method="post" action="{{ url_for('guest.delete_pick', slug=event.slug) }}">
+                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                <input type="hidden" name="prediction_id" value="{{ pk.prediction_id }}">
+                <button type="submit" class="btn btn-secondary btn-sm">{{ t('remove_pick', lang) }} (+{{ pk.tokens }})</button>
+              </form>
             </div>
           {% endif %}
         </div>

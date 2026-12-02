@@ -99,9 +99,19 @@ Az első induláskor mind a négy ellenőrzés zöld volt, és a landing, `/demo
 Élesítés előtt, az első valódi ügyfél előtt:
 
 - [ ] **E-mail küldés:** Resend fiók + domain ellenőrzés (DNS rekordok a Cloudflare-be), majd a szerver `.env`-ben `MAIL_PROVIDER=resend`, `RESEND_API_KEY=...`.
-- [ ] **Fizetés:** Stripe vagy Barion döntés és valódi checkout + webhook bekötése; addig a `BILLING_PROVIDER` ne legyen `manual` élesben.
-- [ ] **Számlázás:** Számlázz.hu Agent kulcs (`SZAMLAZZ_AGENT_KEY`).
-- [ ] **Jogi szövegek:** ÁSZF, adatkezelési és süti tájékoztató ügyvédi véglegesítése.
+- [ ] **Fizetés (Barion):** Teszt és éles Barion fiók + elfogadóhely, majd a szerver `.env`-ben:
+  - `BILLING_PROVIDER=barion`
+  - `BARION_ENV=test` (teszteléshez) → `live` (jóváhagyás után)
+  - `BARION_POS_KEY=...`
+  - `BARION_PAYEE_EMAIL=...` (a Barion üzleti tárcád e-mail címe)
+  - `BARION_PIXEL_ID=BP-...` (kötelező Base Barion Pixel)
+  - Tipp: ha a Barion auditálója kéri, az `app/static/barion-payments.svg` fájlt lecserélheted a Barion hivatalos arculati csomagjából letöltött kártyalogó sávra.
+- [ ] **Számlázás (Számlázz.hu):** Számla Agent kulcs a szerver `.env`-ben:
+  - `SZAMLAZZ_AGENT_KEY=...`
+  - `SZAMLAZZ_ESZAMLA=1` (`1` = e-számla `#start` csomagtól, `0` = PDF számla)
+  - `SZAMLAZZ_VAT_KEY=AAM` (alanyi adómentes EV; ÁFA-körösként `27`)
+  - `SZAMLAZZ_PREFIX=` (opcionális, üresen a fiók alapértelmezett előtagját használja)
+- [ ] **Jogi szövegek:** Impresszum EV adatok kitöltése, ÁSZF, adatkezelési és süti tájékoztató véglegesítése (VirtualJog / ügyvéd).
 - [ ] **Backup cron:** `scripts/backup.sh` naponta (+ Cloudflare R2 off-site `rclone`-nal). Figyelem: a szkript a `POSTGRES_USER`/`POSTGRES_DB` környezeti változókat várja, különben `wedding_platform` alapértéket használ — élesben ezek `guessido`, tehát a cron sorban exportálni kell őket, vagy a szkriptet javítani.
 - [ ] **GDPR törlés cron:** `make purge` (lejárt események) naponta.
 - [ ] **Uptime figyelés:** UptimeRobot / Better Stack a `https://guessido.com/health` végpontra.

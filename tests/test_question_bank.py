@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from collections import Counter
-from decimal import Decimal
 import json
 import unittest
 
@@ -25,11 +24,13 @@ class QuestionBankTests(unittest.TestCase):
         types = {q["question_type"] for q in self.questions}
         self.assertEqual(types, {"yes_no", "time", "number", "choice", "guest_name"})
 
-    def test_each_question_is_valid_bilingual_and_has_valid_odds(self):
+    def test_each_question_is_valid_bilingual_and_has_valid_point_level(self):
         ids = set()
         for q in self.questions:
             self.assertNotIn(q["id"], ids)
             ids.add(q["id"])
+            self.assertNotIn("default_pricing_model", q)
+            self.assertIn(q["points_per_token"], (1, 2, 3), q["id"])
             self.assertTrue(q["question_hu"].strip())
             self.assertTrue(q["question_en"].strip())
             self.assertTrue(q["resolution_rule_hu"].strip())
@@ -41,9 +42,7 @@ class QuestionBankTests(unittest.TestCase):
             for o in outcomes:
                 self.assertTrue(o["label_hu"].strip())
                 self.assertTrue(o["label_en"].strip())
-                d = Decimal(str(o["odds"]))
-                self.assertGreaterEqual(d, Decimal("1.01"))
-                self.assertLessEqual(d, Decimal("100.00"))
+                self.assertNotIn("odds", o)
 
 
 if __name__ == "__main__":

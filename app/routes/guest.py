@@ -1,8 +1,5 @@
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
-from zoneinfo import ZoneInfo
-
 from flask import (
     Blueprint,
     Response,
@@ -19,14 +16,13 @@ from flask import (
 
 from app.game.settlement import (
     GameError,
-    cancel_pick,
-    cashout_pick,
-    compute_cashout_amount,
-    create_community_prediction,
+    get_event_token_budget,
+    get_player_token_stats,
     leaderboard_rows,
     load_event_predictions,
-    place_pick,
     player_position,
+    remove_pick,
+    save_pick,
     sync_dynamic_guest_outcomes,
 )
 from app.game.summary import build_event_summary, render_share_card_png
@@ -72,6 +68,7 @@ def event_home(slug: str):
     event = _event_or_404(slug)
     player = current_event_player(g.db, event["id"])
     lang = _guest_lang(event, player)
+    token_budget = get_event_token_budget(g.db, event)
 
     if request.method == "POST":
         ip = request.remote_addr or "unknown"
@@ -89,7 +86,13 @@ def event_home(slug: str):
                     "Nem találtunk játékost ezzel a kóddal." if lang == "hu" else "No player found with that code.",
                     "error",
                 )
-                return render_template("guest/join.html", event=event, lang=lang, show_resume=True), 404
+                return render_template(
+                    "guest/join.html",
+                    event=event,
+                    lang=lang,
+                    token_budget=token_budget,
+                    show_resume=True,
+                ), 404
             pl, raw_token = resumed
             bind_player_session(event["id"], raw_token)
             flash(
@@ -107,15 +110,41 @@ def event_home(slug: str):
             return redirect(url_for("guest.event_home", slug=slug))
         except PermissionError:
             flash(translate("guest_limit_reached", lang), "error")
-            return render_template("guest/join.html", event=event, lang=lang, limit_reached=True), 403
+            return render_template(
+                "guest/join.html",
+                event=event,
+                lang=lang,
+                token_budget=token_budget,
+                limit_reached=True,
+            ), 403
         except ValueError as exc:
             flash(str(exc), "error")
-            return render_template("guest/join.html", event=event, lang=lang, display_name=display_name), 400
+            return render_template(
+                "guest/join.html",
+                event=event,
+                lang=lang,
+                token_budget=token_budget,
+                display_name=display_name,
+            ), 400
 
     if not player:
-        return render_template("guest/join.html", event=event, lang=lang)
+        return render_template(
+            "guest/join.html",
+            event=event,
+            lang=lang,
+            token_budget=token_budget,
+        )
 
-    predictions = load_event_predictions(g.db, event["id"], include_finished=False)
+    token_stats = get_player_token_stats(g.db, event, player["id"])
+    all_predictions = load_event_predictions(
+        g.db,
+        event["id"],
+        include_finished=True,
+        player_id=player["id"],
+        include_closed_picks=True,
+    )
+    active_predictions = [p for p in all_predictions if p["status"] in ("open", "closed")]
+    resolved_predictions = [p for p in all_predictions if p["status"] == "resolved"]
     leaders = leaderboard_rows(g.db, event["id"], limit=6)
     position = player_position(g.db, event["id"], player["id"])
     just_joined = bool(session.pop(f"just_joined_{event['id']}", False))
@@ -124,8 +153,10 @@ def event_home(slug: str):
         "guest/predictions.html",
         event=event,
         player=player,
+        token_stats=token_stats,
         lang=lang,
-        predictions=predictions,
+        predictions=active_predictions,
+        resolved_predictions=resolved_predictions,
         leaders=leaders,
         position=position,
         just_joined=just_joined,
@@ -145,15 +176,23 @@ def submit_pick(slug: str):
     outcome_id = request.form.get("outcome_id", "")
     client_request_id = request.form.get("client_request_id", "")
     try:
-        stake = int(request.form.get("stake", "0"))
+        tokens = int(request.form.get("tokens", "0"))
     except ValueError:
-        flash("Érvényes zseton mennyiséget adj meg." if lang == "hu" else "Please enter a valid token amount.", "error")
+        flash("Válassz 1, 2 vagy 3 zsetont." if lang == "hu" else "Please choose 1, 2, or 3 tokens.", "error")
         return redirect(request.referrer or url_for("guest.event_home", slug=slug))
 
     try:
-        place_pick(g.db, event, player["id"], prediction_id, outcome_id, stake, client_request_id=client_request_id)
+        save_pick(
+            g.db,
+            event,
+            player["id"],
+            prediction_id,
+            outcome_id,
+            tokens,
+            client_request_id=client_request_id,
+        )
         flash(
-            f"Tipp rögzítve ({stake} zseton)!" if lang == "hu" else f"Pick locked in ({stake} tokens)!",
+            f"Tipp elmentve ({tokens} zseton)!" if lang == "hu" else f"Pick saved ({tokens} tokens)!",
             "success",
         )
     except GameError as exc:
@@ -162,27 +201,24 @@ def submit_pick(slug: str):
     return redirect(request.referrer or url_for("guest.event_home", slug=slug))
 
 
-@guest_bp.route("/e/<slug>/kozossegi-tipp", methods=["POST"])
-def submit_community_pick(slug: str):
+@guest_bp.route("/e/<slug>/tipp/torles", methods=["POST"])
+def delete_pick(slug: str):
     event = _event_or_404(slug)
     player = current_event_player(g.db, event["id"])
     if not player:
         return redirect(url_for("guest.event_home", slug=slug))
+    lang = _guest_lang(event, player)
 
-    question = request.form.get("question", "")
-    rule = request.form.get("resolution_rule", "")
-    backing_side = request.form.get("backing_side", "Igen")
-    raw_close = request.form.get("closes_at", "")
-    tz = ZoneInfo(event.get("timezone") or "Europe/Budapest")
+    prediction_id = request.form.get("prediction_id", "")
     try:
-        stake = int(request.form.get("stake", "0"))
-        dt = datetime.fromisoformat(raw_close.strip())
-        if dt.tzinfo is None:
-            dt = dt.replace(tzinfo=tz)
-        closes_at = dt.astimezone(timezone.utc)
-        create_community_prediction(g.db, event, player["id"], question, rule, closes_at, backing_side, stake)
-        flash("Közösségi tipp létrehozva és elindítva!", "success")
-    except (GameError, ValueError) as exc:
+        freed = remove_pick(g.db, event, player["id"], prediction_id)
+        flash(
+            f"Tipp törölve — +{freed} zseton visszakerült a keretedbe."
+            if lang == "hu"
+            else f"Pick removed — +{freed} tokens returned to your stash.",
+            "success",
+        )
+    except GameError as exc:
         flash(str(exc), "error")
 
     return redirect(request.referrer or url_for("guest.event_home", slug=slug))
@@ -195,67 +231,38 @@ def my_picks(slug: str):
     if not player:
         return redirect(url_for("guest.event_home", slug=slug))
     lang = _guest_lang(event, player)
+    token_stats = get_player_token_stats(g.db, event, player["id"])
 
     rows = g.db.execute(
         """
         SELECT pk.*,
-               p.question_hu, p.question_en, p.status AS pred_status, p.closes_at, p.pricing_model,
-               o.label_hu AS outcome_hu, o.label_en AS outcome_en, o.odds AS current_outcome_odds
+               p.question_hu, p.question_en, p.status AS pred_status, p.closes_at, p.points_per_token,
+               o.label_hu AS outcome_hu, o.label_en AS outcome_en
         FROM picks pk
         JOIN predictions p ON p.id = pk.prediction_id
         JOIN outcomes o ON o.id = pk.outcome_id
         WHERE pk.event_id = %s AND pk.player_id = %s
-        ORDER BY pk.created_at DESC
+        ORDER BY
+            CASE pk.result WHEN 'pending' THEN 0 WHEN 'won' THEN 1 WHEN 'lost' THEN 2 ELSE 3 END,
+            pk.updated_at DESC
         """,
         (event["id"], player["id"]),
     ).fetchall()
 
+    from datetime import datetime, timezone
+
     now = datetime.now(timezone.utc)
-    cancel_window = timedelta(seconds=int(event["cancel_window_seconds"]))
     for r in rows:
-        is_open = r["result"] == "pending" and r["pred_status"] == "open" and r["closes_at"] > now
-        r["can_cancel"] = is_open and (now - r["created_at"] <= cancel_window)
-        r["cashout_amount"] = (
-            compute_cashout_amount(g.db, r)
-            if (is_open and event["allow_cashout"] and not r["can_cancel"])
-            else None
-        )
+        r["can_edit"] = r["result"] == "pending" and r["pred_status"] == "open" and r["closes_at"] > now
 
     return render_template(
         "guest/my_picks.html",
         event=event,
         player=player,
+        token_stats=token_stats,
         lang=lang,
         picks=rows,
     )
-
-
-@guest_bp.route("/e/<slug>/tippjeim/<pick_id>/cancel", methods=["POST"])
-def cancel_my_pick(slug: str, pick_id: str):
-    event = _event_or_404(slug)
-    player = current_event_player(g.db, event["id"])
-    if not player:
-        return redirect(url_for("guest.event_home", slug=slug))
-    try:
-        refunded = cancel_pick(g.db, event, player["id"], pick_id)
-        flash(f"Tipp visszavonva — {refunded} zseton visszakerült az egyenlegedre.", "success")
-    except GameError as exc:
-        flash(str(exc), "error")
-    return redirect(url_for("guest.my_picks", slug=slug))
-
-
-@guest_bp.route("/e/<slug>/tippjeim/<pick_id>/cashout", methods=["POST"])
-def cashout_my_pick(slug: str, pick_id: str):
-    event = _event_or_404(slug)
-    player = current_event_player(g.db, event["id"])
-    if not player:
-        return redirect(url_for("guest.event_home", slug=slug))
-    try:
-        amount = cashout_pick(g.db, event, player["id"], pick_id)
-        flash(f"Sikeres kiszállás — {amount} zseton jóváírva!", "success")
-    except GameError as exc:
-        flash(str(exc), "error")
-    return redirect(url_for("guest.my_picks", slug=slug))
 
 
 @guest_bp.route("/e/<slug>/ranglista")
@@ -263,12 +270,14 @@ def leaderboard(slug: str):
     event = _event_or_404(slug)
     player = current_event_player(g.db, event["id"])
     lang = _guest_lang(event, player)
-    leaders = leaderboard_rows(g.db, event["id"])
+    token_stats = get_player_token_stats(g.db, event, player["id"]) if player else None
+    leaders = leaderboard_rows(g.db, event["id"], include_breakdown=True)
     position = player_position(g.db, event["id"], player["id"]) if player else None
     return render_template(
         "guest/leaderboard.html",
         event=event,
         player=player,
+        token_stats=token_stats,
         lang=lang,
         leaders=leaders,
         position=position,
@@ -287,11 +296,13 @@ def event_summary(slug: str):
     event = _event_or_404(slug)
     player = current_event_player(g.db, event["id"])
     lang = _guest_lang(event, player)
+    token_stats = get_player_token_stats(g.db, event, player["id"]) if player else None
     summary = build_event_summary(g.db, event)
     return render_template(
         "guest/summary.html",
         event=event,
         player=player,
+        token_stats=token_stats,
         lang=lang,
         summary=summary,
     )

@@ -25,7 +25,7 @@
         <label for="display_name">{{ t('join_name_label', lang) }}</label>
         <input id="display_name" name="display_name" type="text" required minlength="2" maxlength="50" autofocus value="{{ display_name|default('') }}" placeholder="{{ t('join_name_placeholder', lang) }}">
       </div>
-      <button type="submit" class="btn btn-primary btn-block">{{ t('join_button', lang) }} ({{ event.starting_balance|tokens }} {{ t('tokens_label', lang) }})</button>
+      <button type="submit" class="btn btn-primary btn-block">{{ t('join_button', lang) }} ({{ token_budget }} {{ t('tokens_label', lang) }})</button>
     </form>
 
     <p style="color:var(--muted);font-size:0.84rem;margin-top:14px;">{{ t('join_free_note', lang) }}</p>

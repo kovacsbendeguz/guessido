@@ -31,7 +31,7 @@ def health():
 def landing():
     sample_questions = g.db.execute(
         """
-        SELECT id, category, question_hu, question_type, default_pricing_model
+        SELECT id, category, question_hu, question_type, points_per_token
         FROM question_templates
         WHERE 'crowd_favorite' = ANY(tags)
         ORDER BY sort_order ASC
@@ -64,7 +64,7 @@ def partners_page():
 
 @marketing_bp.route("/jogi/<doc_name>")
 def legal_page(doc_name: str):
-    if doc_name not in ("aszf", "adatkezeles", "sutik"):
+    if doc_name not in ("aszf", "adatkezeles", "sutik", "impresszum"):
         abort(404)
     return render_template("marketing/legal.html", doc_name=doc_name)
 

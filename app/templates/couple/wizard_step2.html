@@ -42,7 +42,7 @@
               <span class="pill pill-muted">{{ tpl.category }}</span>
               {% if 'crowd_favorite' in tpl.tags %}<span class="pill pill-accent">Kedvenc</span>{% endif %}
             </span>
-            <span class="pill pill-token">{{ 'Közösségi' if tpl.default_pricing_model == 'pool' else 'Fix nyeremény' }}</span>
+            <span class="pill pill-token">{{ tpl.points_per_token|stars }} · {{ tpl.points_per_token }} pt/zseton</span>
           </div>
           <strong style="font-size:1.02rem;">{{ tpl.question_hu }}</strong>
           <small style="color:var(--muted)">{{ tpl.resolution_rule_hu }}</small>
@@ -63,9 +63,17 @@
           <input id="custom_question" name="custom_question" type="text" maxlength="180" placeholder="pl. Megemlíti a tanú a balatoni nyaralást?">
         </div>
         <div class="field">
-          <label for="custom_rule">Eldöntési szabály</label>
-          <input id="custom_rule" name="custom_rule" type="text" maxlength="500" placeholder="pl. Ha a beszédben elhangzik, Igen.">
+          <label for="custom_points_per_token">Nehézségi szint</label>
+          <select id="custom_points_per_token" name="custom_points_per_token">
+            <option value="1" selected>★ 1 pont / zseton (Alap · Igen/Nem)</option>
+            <option value="2">★★ 2 pont / zseton (Közepes)</option>
+            <option value="3">★★★ 3 pont / zseton (Jackpot)</option>
+          </select>
         </div>
+      </div>
+      <div class="field" style="margin-top: 10px;">
+        <label for="custom_rule">Eldöntési szabály (opcionális)</label>
+        <input id="custom_rule" name="custom_rule" type="text" maxlength="500" placeholder="pl. Ha a beszédben elhangzik, Igen.">
       </div>
       <div class="row-between" style="margin-top: 16px;">
         <a href="{{ url_for('couple.wizard_step3', slug=event.slug) }}" class="btn btn-secondary">Kihagyás / Tovább a 3. lépésre</a>

@@ -47,7 +47,7 @@ def simulate_guest(base_url: str, slug: str, idx: int) -> tuple[bool, float, str
                     "_csrf": csrf2.group(1),
                     "prediction_id": pred.group(1),
                     "outcome_id": out.group(1),
-                    "stake": "50",
+                    "tokens": "2",
                     "client_request_id": str(uuid4()),
                 }
             ).encode()

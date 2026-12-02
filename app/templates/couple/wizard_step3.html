@@ -51,26 +51,14 @@
       </div>
 
       <hr style="border:0;border-top:1px solid var(--line);margin:8px 0;">
-      <h3>Játékmechanikák (alapból minden aktív)</h3>
-      <div class="grid-2">
-        <div class="field">
-          <label for="starting_balance">Kezdő ingyenes zseton vendégenként</label>
-          <input id="starting_balance" name="starting_balance" type="number" min="100" max="100000" value="{{ event.starting_balance }}">
-        </div>
-        <div class="field">
-          <label for="min_stake">Minimum tét (zseton)</label>
-          <input id="min_stake" name="min_stake" type="number" min="1" max="10000" value="{{ event.min_stake }}">
-        </div>
+      <h3>Játékszabály</h3>
+      <p style="color:var(--muted);margin:0;">Minden vendég kérdésenként <strong>1, 2 vagy 3 zsetont</strong> rakhat fel. A jó tippek a kérdés szintje (★ / ★★ / ★★★) szerint érnek pontot, és zárásig bármikor módosíthatók.</p>
+      <div class="field">
+        <label for="token_budget">Zsetonkeret vendégenként az egész estére (hagyd üresen az automatikushoz)</label>
+        <input id="token_budget" name="token_budget" type="number" min="3" max="200" value="{{ event.token_budget if event.token_budget is not none else '' }}" placeholder="Automatikus: {{ auto_budget }} zseton ({{ pred_count }} kérdéshez)">
+        <small style="color:var(--muted)">Ajánlott arány: a kérdések számának másfélszerese (most {{ pred_count }} kérdéshez {{ auto_budget }} zseton), így minden kérdésre jut, és marad extra a biztos tippekre.</small>
       </div>
 
-      <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
-        <input type="checkbox" name="allow_community_picks" value="1" {{ 'checked' if event.allow_community_picks }} style="width:20px;height:20px;accent-color:var(--action)">
-        <span><strong>Közösségi vendég-tippek engedélyezése</strong> — a vendégek is indíthatnak saját Igen/Nem tippet kezdőtéttel</span>
-      </label>
-      <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
-        <input type="checkbox" name="allow_cashout" value="1" {{ 'checked' if event.allow_cashout }} style="width:20px;height:20px;accent-color:var(--action)">
-        <span><strong>Korai kiszállás (cashout) engedélyezése</strong> — zárás előtt dinamikus értéken kiszállhatnak</span>
-      </label>
       <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
         <input type="checkbox" name="embed_enabled" value="1" {{ 'checked' if event.embed_enabled }} style="width:20px;height:20px;accent-color:var(--action)">
         <span><strong>Esküvői weboldalba beágyazható modul (iframe)</strong> engedélyezése</span>

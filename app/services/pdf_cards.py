@@ -39,7 +39,7 @@ def _qr_png_reader(url: str, fill_color: str = "#1A1A1A", back_color: str = "#FF
     return ImageReader(buf)
 
 
-def _draw_table_card(c: canvas.Canvas, x: float, y: float, w: float, h: float, event: dict, join_url: str, brand_domain: str) -> None:
+def _draw_table_card(c: canvas.Canvas, x: float, y: float, w: float, h: float, event: dict, join_url: str, brand_domain: str, token_budget: int = 18) -> None:
     theme = THEMES.get(event.get("theme_key") or "terracotta", THEMES["terracotta"])
     bg = colors.HexColor(theme["paper"] if theme["key"] != "midnight" else "#FAF7F2")
     accent = colors.HexColor(theme["accent"])
@@ -79,7 +79,7 @@ def _draw_table_card(c: canvas.Canvas, x: float, y: float, w: float, h: float, e
 
     c.setFillColor(accent)
     c.setFont("Helvetica-Bold", 9.5)
-    c.drawCentredString(cx, y + 29 * mm, f"{event.get('starting_balance', 1000)} ingyenes jatekzseton · letoltes nelkul")
+    c.drawCentredString(cx, y + 29 * mm, f"{token_budget} ingyen zseton · 1-3 zseton/kerdes · letoltes nelkul")
 
     # URL + viral footer
     c.setFillColor(ink)
@@ -90,7 +90,7 @@ def _draw_table_card(c: canvas.Canvas, x: float, y: float, w: float, h: float, e
     c.drawCentredString(cx, y + 9 * mm, f"Powered by {brand_domain}")
 
 
-def build_a6_table_cards_pdf(event: dict, join_url: str, brand_domain: str = "guessido.com") -> bytes:
+def build_a6_table_cards_pdf(event: dict, join_url: str, brand_domain: str = "guessido.com", token_budget: int = 18) -> bytes:
     """Two A6 table cards per A4 page with subtle crop marks for easy cutting."""
     buf = BytesIO()
     c = canvas.Canvas(buf, pagesize=A4)
@@ -103,8 +103,8 @@ def build_a6_table_cards_pdf(event: dict, join_url: str, brand_domain: str = "gu
     start_y = (page_h - (2 * card_h + gap_y)) / 2
 
     # Draw 2 cards vertically centered
-    _draw_table_card(c, margin_x, start_y, card_w, card_h, event, join_url, brand_domain)
-    _draw_table_card(c, margin_x, start_y + card_h + gap_y, card_w, card_h, event, join_url, brand_domain)
+    _draw_table_card(c, margin_x, start_y, card_w, card_h, event, join_url, brand_domain, token_budget=token_budget)
+    _draw_table_card(c, margin_x, start_y + card_h + gap_y, card_w, card_h, event, join_url, brand_domain, token_budget=token_budget)
 
     # Dashed cut line between cards
     c.setStrokeColor(colors.Color(0.5, 0.5, 0.5, alpha=0.4))
@@ -117,7 +117,7 @@ def build_a6_table_cards_pdf(event: dict, join_url: str, brand_domain: str = "gu
     return buf.getvalue()
 
 
-def build_a4_poster_pdf(event: dict, join_url: str, brand_domain: str = "guessido.com") -> bytes:
+def build_a4_poster_pdf(event: dict, join_url: str, brand_domain: str = "guessido.com", token_budget: int = 18) -> bytes:
     """Full-page A4 welcome poster for reception entrance or bar counter."""
     buf = BytesIO()
     c = canvas.Canvas(buf, pagesize=A4)
@@ -157,7 +157,7 @@ def build_a4_poster_pdf(event: dict, join_url: str, brand_domain: str = "guessid
 
     c.setFillColor(accent)
     c.setFont("Helvetica-Bold", 14)
-    c.drawCentredString(cx, 56 * mm, f"{event.get('starting_balance', 1000)} ingyenes jatekzseton minden vendegnek")
+    c.drawCentredString(cx, 56 * mm, f"{token_budget} ingyenes jatekzseton · 1-3 zseton kerdesenkent")
 
     c.setFillColor(ink)
     c.setFont("Helvetica", 12)

@@ -1,9 +1,8 @@
-// Kliensoldali interakciók: élő zseton-kalkulátor, idempotencia UUID, drawer, szűrő, kivetítő SSE
+// Kliensoldali interakciók: élő pont-kalkulátor, idempotencia UUID, drawer, szűrő, kivetítő SSE
 
 (() => {
-  // 1. Live return calculator + idempotency key for pick forms
+  // 1. Live points preview + idempotency key for pick forms
   document.querySelectorAll("[data-pick-form]").forEach((form) => {
-    const stakeInput = form.querySelector("[data-stake]");
     const returnEl = form.querySelector("[data-return]");
     const reqIdInput = form.querySelector("[data-client-req-id]");
 
@@ -12,26 +11,16 @@
     }
 
     const update = () => {
-      const selected = form.querySelector(
-        "input[name=outcome_id]:checked, select[name=outcome_id] option:checked"
-      );
-      const stake = Number(stakeInput?.value || 0);
-      if (!selected?.value || stake <= 0 || !returnEl) {
-        if (returnEl) returnEl.textContent = "—";
+      const checkedTok = form.querySelector("input[name=tokens]:checked");
+      const tokens = Number(checkedTok?.value || 0);
+      const ppt = Number(form.dataset.pointsPerToken || 1);
+      const unit = form.dataset.pointsUnit || "pt";
+      if (!returnEl) return;
+      if (tokens <= 0) {
+        returnEl.textContent = "—";
         return;
       }
-      const model = form.dataset.pricingModel;
-      let odds = 1;
-      if (model === "pool") {
-        const total = Number(form.dataset.totalPool || 0);
-        const side = Number(selected.dataset.sidePool || 0);
-        odds = (total + stake) / (side + stake);
-      } else {
-        odds = Number(selected.dataset.odds || 1);
-      }
-      const est = Math.floor(stake * odds);
-      const unit = form.dataset.tokenUnit || "zseton";
-      returnEl.textContent = `${est.toLocaleString("hu-HU")} ${unit}`;
+      returnEl.textContent = `+${tokens * ppt} ${unit}`;
     };
 
     form.addEventListener("input", update);
@@ -124,31 +113,24 @@
   }
 
   // 6. Couple Event Manager: dynamic outcome editor
-  const pricingSelect = document.querySelector("[data-pricing-select]");
-  if (pricingSelect) {
+  const answerModeSelect = document.querySelector("[data-answer-mode-select]");
+  if (answerModeSelect) {
     const rowsWrap = document.querySelector("[data-outcome-rows]");
     const editorBlock = document.querySelector("[data-outcome-editor]");
     const syncMode = () => {
-      const val = pricingSelect.value;
-      const isDynamic = val === "people_dynamic";
-      const isFixed = val === "fixed";
+      const isDynamic = answerModeSelect.value === "people_dynamic";
       if (editorBlock) editorBlock.hidden = isDynamic;
-      rowsWrap?.querySelectorAll("[data-odds-input]").forEach((inp) => {
-        inp.hidden = !isFixed;
-        inp.disabled = !isFixed || isDynamic;
-      });
       rowsWrap?.querySelectorAll("[data-label-input]").forEach((inp) => {
         inp.disabled = isDynamic;
       });
     };
-    pricingSelect.addEventListener("change", syncMode);
+    answerModeSelect.addEventListener("change", syncMode);
     document.querySelector("[data-add-outcome]")?.addEventListener("click", () => {
       const row = document.createElement("div");
       row.className = "row-between";
       row.style.marginBottom = "8px";
       row.innerHTML = `
-        <input name="outcome_label" required placeholder="Kimenetel" data-label-input style="flex:2">
-        <input name="outcome_odds" type="number" step="0.01" min="1.01" max="100" value="2.00" data-odds-input style="flex:1">
+        <input name="outcome_label" required placeholder="Válaszlehetőség" data-label-input style="flex:1">
         <button type="button" class="btn btn-danger btn-sm" data-remove-row>×</button>
       `;
       row.querySelector("[data-remove-row]").addEventListener("click", () => row.remove());
@@ -166,6 +148,26 @@
     let lastAnnId = Number(projRoot.dataset.lastAnnouncementId || 0);
     let bannerTimer = null;
 
+    const escapeHtml = (str) =>
+      String(str ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;");
+
+    const showBanner = (payload) => {
+      const banner = document.querySelector("[data-proj-banner]");
+      if (!banner) return;
+      banner.querySelector("[data-banner-q]").textContent = payload.question_hu || "";
+      banner.querySelector("[data-banner-a]").textContent = payload.winning_label_hu || "";
+      const meta = payload.top_winner_name
+        ? `${payload.winners_count} telitalálat · Legnagyobb: ${payload.top_winner_name} (+${Number(payload.top_points)} pont)`
+        : `${payload.winners_count} telitalálat rögzítve!`;
+      banner.querySelector("[data-banner-meta]").textContent = meta;
+      banner.classList.add("visible");
+      clearTimeout(bannerTimer);
+      bannerTimer = setTimeout(() => banner.classList.remove("visible"), 11000);
+    };
+
     const renderState = (state) => {
       const gCount = document.querySelector("[data-proj-guests]");
       const pCount = document.querySelector("[data-proj-picks]");
@@ -180,7 +182,7 @@
             <li class="proj-leader-row ${r.rank <= 3 ? "top-" + r.rank : ""}">
               <span class="proj-rank">${r.rank}</span>
               <span class="proj-name">${escapeHtml(r.name)}</span>
-              <span class="proj-balance">${Number(r.balance).toLocaleString("hu-HU")}</span>
+              <span class="proj-balance">${Number(r.points)} pt</span>
             </li>`
           )
           .join("");
@@ -192,6 +194,10 @@
           .map(
             (q) => `
             <div class="proj-q-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;font-size:0.86rem;opacity:0.82;">
+                <strong>${escapeHtml(q.stars)} · ${Number(q.points_per_token)} pt/zseton</strong>
+                <span class="num">${Number(q.pick_count)} tipp</span>
+              </div>
               <h3>${escapeHtml(q.question_hu)}</h3>
               <div class="proj-q-outcomes">
                 ${q.outcomes
@@ -200,9 +206,7 @@
                     <div class="proj-q-item">
                       <div class="proj-q-out">
                         <span>${escapeHtml(o.label_hu)}</span>
-                        <strong>${Number(o.share_pct)}%</strong>
                       </div>
-                      <div class="proj-q-bar"><div style="width:${o.share_pct}%"></div></div>
                     </div>`
                   )
                   .join("")}
@@ -218,26 +222,6 @@
         showBanner(newest.payload);
       }
     };
-
-    const showBanner = (payload) => {
-      const banner = document.querySelector("[data-proj-banner]");
-      if (!banner) return;
-      banner.querySelector("[data-banner-q]").textContent = payload.question_hu || "";
-      banner.querySelector("[data-banner-a]").textContent = payload.winning_label_hu || "";
-      const meta = payload.top_winner_name
-        ? `${payload.winners_count} vendég eltalálta · Legnagyobb találat: ${payload.top_winner_name} (+${Number(payload.top_payout).toLocaleString("hu-HU")} zseton)`
-        : `${payload.winners_count} nyertes tipp kiértékelve!`;
-      banner.querySelector("[data-banner-meta]").textContent = meta;
-      banner.classList.add("visible");
-      clearTimeout(bannerTimer);
-      bannerTimer = setTimeout(() => banner.classList.remove("visible"), 11000);
-    };
-
-    const escapeHtml = (str) =>
-      String(str ?? "")
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;");
 
     if (window.EventSource && streamUrl) {
       const connectSse = () => {
@@ -255,7 +239,6 @@
       connectSse();
     }
 
-    // Gentle polling fallback every 8s
     if (stateUrl) {
       setInterval(async () => {
         try {

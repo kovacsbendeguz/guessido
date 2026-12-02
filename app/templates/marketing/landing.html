@@ -50,11 +50,11 @@
         <span class="mk-screen-meta">42 vendég játszik</span>
       </div>
       <ol class="mk-board">
-        <li class="is-up"><b>1</b><span>Varga Bálint</span><em>1 840</em></li>
-        <li><b>2</b><span>Kovács Marci</span><em>1 620</em></li>
-        <li><b>3</b><span>Szabó Eszter</span><em>1 455</em></li>
-        <li><b>4</b><span>Horváth Dóri</span><em>1 300</em></li>
-        <li><b>5</b><span>Nagy Gábor</span><em>1 120</em></li>
+        <li class="is-up"><b>1</b><span>Varga Bálint</span><em>18 pt</em></li>
+        <li><b>2</b><span>Kovács Marci</span><em>15 pt</em></li>
+        <li><b>3</b><span>Szabó Eszter</span><em>14 pt</em></li>
+        <li><b>4</b><span>Horváth Dóri</span><em>11 pt</em></li>
+        <li><b>5</b><span>Nagy Gábor</span><em>9 pt</em></li>
       </ol>
       <div class="mk-lower-third">
         <span class="mk-lt-tag">Eredmény</span>
@@ -148,9 +148,9 @@
           <div class="mk-theme-screen" aria-hidden="true">
             <div class="mk-ts-bar"><span class="mk-ts-live">Élő</span><span class="mk-ts-title">Anna &amp; Bence</span></div>
             <ol class="mk-ts-board">
-              <li class="is-top"><b>1</b><span>Varga Bálint</span><em>1 840</em></li>
-              <li><b>2</b><span>Kovács Marci</span><em>1 620</em></li>
-              <li><b>3</b><span>Szabó Eszter</span><em>1 455</em></li>
+              <li class="is-top"><b>1</b><span>Varga Bálint</span><em>18 pt</em></li>
+              <li><b>2</b><span>Kovács Marci</span><em>15 pt</em></li>
+              <li><b>3</b><span>Szabó Eszter</span><em>14 pt</em></li>
             </ol>
           </div>
           <div class="mk-theme-meta">
@@ -231,9 +231,15 @@
 {% block footer %}
 <footer class="mk-footer">
   <div class="mk-wrap mk-footer-inner">
-    <span class="mk-logo mk-logo-sm">{{ BRAND_NAME }}</span>
-    <span>Ingyenes játékzsetonok, valódi pénz nélkül.</span>
+    <div class="footer-brand-block">
+      <span class="mk-logo mk-logo-sm">{{ BRAND_NAME }}</span>
+      <span>Ingyenes játékzsetonok, valódi pénz nélkül.</span>
+      <div class="payment-badge-bar" style="margin-top:8px;">
+        <img class="no-outline" src="{{ url_for('static', filename='barion-payments.svg') }}" alt="Barion, Visa, Mastercard, Apple Pay, Google Pay" height="28">
+      </div>
+    </div>
     <nav class="mk-footer-links" aria-label="Jogi információk">
+      <a href="{{ url_for('marketing.legal_page', doc_name='impresszum') }}">Impresszum</a>
       <a href="{{ url_for('marketing.legal_page', doc_name='aszf') }}">ÁSZF</a>
       <a href="{{ url_for('marketing.legal_page', doc_name='adatkezeles') }}">Adatkezelés</a>
       <a href="{{ url_for('marketing.legal_page', doc_name='sutik') }}">Sütik</a>

@@ -5,16 +5,19 @@
   <a href="{{ url_for('couple.event_manage', slug=event.slug) }}" class="st-back">← Vissza a kezelőpultra</a>
   <div class="card card-lg" style="margin-top: 12px;">
     <div class="row-between" style="margin-bottom: 10px;">
-      <span class="pill pill-accent">{{ prediction.status|hu_status }}</span>
-      <span class="pill pill-token">{{ prediction.pick_count }} tipp · {{ prediction.tokens_in_play|tokens }} zseton</span>
+      <span style="display:flex;gap:8px;align-items:center;">
+        <span class="pill pill-accent">{{ prediction.status|hu_status }}</span>
+        <span class="pill pill-token">{{ prediction.points_per_token|stars }} · {{ prediction.points_per_token }} pt/zseton</span>
+      </span>
+      <span class="pill pill-muted num">{{ prediction.pick_count }} tipp · {{ prediction.tokens_in_play }} zseton</span>
     </div>
     <h1>{{ prediction.question_hu }}</h1>
     <p style="color:var(--muted)"><strong>Eldöntés:</strong> {{ prediction.resolution_rule_hu }}</p>
 
     {% if prediction.status in ('open', 'closed') %}
       <div class="card-soft" style="margin: 18px 0;">
-        <h3>Eredmény rögzítése és automatikus kiértékelés</h3>
-        <form method="post" class="form-stack" data-confirm="Biztosan rögzíted ezt a nyertes kimenetelt? A kifizetés azonnal megtörténik.">
+        <h3>Eredmény rögzítése és automatikus pontozás</h3>
+        <form method="post" class="form-stack" data-confirm="Biztosan rögzíted ezt a nyertes választ? A pontok azonnal jóváírásra kerülnek.">
           <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
           <input type="hidden" name="action" value="resolve">
           <div class="outcomes-grid">
@@ -24,11 +27,11 @@
                   <input type="radio" name="winning_outcome_id" value="{{ o.id }}" required>
                   <strong>{{ o.label_hu }}</strong>
                 </span>
-                <span class="odds-badge">{{ o.pool_stake|tokens }} zseton ({{ o.pick_count }} tipp)</span>
+                <span class="odds-badge num">{{ o.pick_count }} tipp · {{ o.tokens_total }} zseton</span>
               </label>
             {% endfor %}
           </div>
-          <button type="submit" class="btn btn-primary btn-block">Nyertes rögzítése és kifizetés</button>
+          <button type="submit" class="btn btn-primary btn-block">Nyertes rögzítése és pontok jóváírása</button>
         </form>
       </div>
 
@@ -45,16 +48,16 @@
           <input type="hidden" name="action" value="extend">
           <button type="submit" class="btn btn-secondary btn-sm">+15 perc hosszabbítás</button>
         </form>
-        <form method="post" data-confirm="Érvényteleníted a kérdést? Minden feltett zseton visszajár a vendégeknek.">
+        <form method="post" data-confirm="Érvényteleníted a kérdést? Minden feltett zseton visszakerül a vendégek keretébe.">
           <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
           <input type="hidden" name="action" value="void">
-          <button type="submit" class="btn btn-danger btn-sm">Érvénytelenítés (teljes visszatérítés)</button>
+          <button type="submit" class="btn btn-danger btn-sm">Érvénytelenítés (zsetonok felszabadítása)</button>
         </form>
       </div>
     {% else %}
       <div class="card-soft" style="margin: 18px 0;">
         <p>Ez a kérdés már lezárult (<strong>{{ prediction.status|hu_status }}</strong>, rögzítette: {{ prediction.resolved_by_label or 'Pár' }}).</p>
-        <form method="post" data-confirm="Visszavonod a kiértékelést? Minden jóváírt zseton visszagördül.">
+        <form method="post" data-confirm="Visszavonod a kiértékelést? A jóváírt pontok törlődnek, és újra kiértékelheted.">
           <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
           <input type="hidden" name="action" value="undo">
           <button type="submit" class="btn btn-danger btn-sm">Eredmény visszavonása és javítása</button>
@@ -75,9 +78,19 @@
         <label>Eldöntési szabály</label>
         <textarea name="resolution_rule_hu" rows="2" required>{{ prediction.resolution_rule_hu }}</textarea>
       </div>
-      <div class="field">
-        <label>Tippelés lezárása</label>
-        <input name="closes_at" type="datetime-local" required value="{{ prediction.closes_at|datetime_input }}">
+      <div class="grid-2">
+        <div class="field">
+          <label>Nehézségi szint</label>
+          <select name="points_per_token">
+            <option value="1" {{ 'selected' if prediction.points_per_token == 1 }}>★ 1 pont / zseton (Alap)</option>
+            <option value="2" {{ 'selected' if prediction.points_per_token == 2 }}>★★ 2 pont / zseton (Közepes)</option>
+            <option value="3" {{ 'selected' if prediction.points_per_token == 3 }}>★★★ 3 pont / zseton (Jackpot)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Tippelés lezárása</label>
+          <input name="closes_at" type="datetime-local" required value="{{ prediction.closes_at|datetime_input }}">
+        </div>
       </div>
       <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
         <input type="checkbox" name="featured" value="1" {{ 'checked' if prediction.featured }} style="width:18px;height:18px;accent-color:var(--action)">

@@ -74,20 +74,25 @@ def register_security(app) -> None:
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "same-origin"
 
+        barion_pixel_enabled = bool(app.config.get("BARION_PIXEL_ID"))
+        script_src = "script-src 'self' 'unsafe-inline' https://pixel.barion.com" if barion_pixel_enabled else "script-src 'self' 'unsafe-inline'"
+        img_src = "img-src 'self' data: blob: https://pixel.barion.com" if barion_pixel_enabled else "img-src 'self' data: blob:"
+        connect_src = "; connect-src 'self' https://pixel.barion.com" if barion_pixel_enabled else ""
+
         embed_origins = getattr(g, "embed_frame_ancestors", None)
         if embed_origins:
             ancestors = " ".join(embed_origins)
             response.headers["Content-Security-Policy"] = (
                 "default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-                "font-src 'self' https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; "
-                f"img-src 'self' data: blob:; form-action 'self'; frame-ancestors {ancestors}"
+                f"font-src 'self' https://fonts.gstatic.com; {script_src}; "
+                f"{img_src}{connect_src}; form-action 'self'; frame-ancestors {ancestors}"
             )
         else:
             response.headers["X-Frame-Options"] = "DENY"
             response.headers["Content-Security-Policy"] = (
                 "default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-                "font-src 'self' https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; "
-                "img-src 'self' data: blob:; form-action 'self'; frame-ancestors 'none'"
+                f"font-src 'self' https://fonts.gstatic.com; {script_src}; "
+                f"{img_src}{connect_src}; form-action 'self'; frame-ancestors 'none'"
             )
         return response
 
@@ -229,7 +234,7 @@ def join_event_as_guest(
     with db.transaction():
         # Lock event row to safely enforce guest limit
         locked_event = db.execute(
-            "SELECT id, max_guests, starting_balance, is_public_demo FROM events WHERE id = %s FOR UPDATE",
+            "SELECT id, max_guests, is_public_demo FROM events WHERE id = %s FOR UPDATE",
             (event["id"],),
         ).fetchone()
         existing = db.execute(
@@ -264,9 +269,9 @@ def join_event_as_guest(
             """
             INSERT INTO players (
                 event_id, display_name, recovery_code, recovery_token_hash,
-                preferred_lang, balance, is_demo_player
+                preferred_lang, points, is_demo_player
             )
-            VALUES (%s, %s, %s, %s, %s, %s, %s)
+            VALUES (%s, %s, %s, %s, %s, 0, %s)
             RETURNING *
             """,
             (
@@ -275,17 +280,9 @@ def join_event_as_guest(
                 rec_code,
                 token_hash,
                 "en" if lang == "en" else "hu",
-                locked_event["starting_balance"],
                 is_demo_player,
             ),
         ).fetchone()
-        db.execute(
-            """
-            INSERT INTO token_ledger (event_id, player_id, delta, reason, balance_after, actor_label)
-            VALUES (%s, %s, %s, 'initial_grant', %s, %s)
-            """,
-            (event["id"], player["id"], locked_event["starting_balance"], locked_event["starting_balance"], clean_name),
-        )
         return player, raw_token
 
 

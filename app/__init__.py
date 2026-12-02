@@ -4,7 +4,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 from app.config import PLANS, SCHEDULE_PHASES, THEMES, load_config
-from app.game.logic import format_recovery_code
+from app.game.logic import difficulty_stars, format_recovery_code
 from app.services.i18n import localized, translate
 
 
@@ -68,6 +68,10 @@ def register_template_helpers(app, csrf_token_fn) -> None:
     def fmt_recovery(value) -> str:
         return format_recovery_code(str(value or ""))
 
+    @app.template_filter("stars")
+    def fmt_stars(value) -> str:
+        return difficulty_stars(int(value or 1))
+
     @app.template_filter("hu_status")
     def hu_status(value: str) -> str:
         return {
@@ -80,6 +84,10 @@ def register_template_helpers(app, csrf_token_fn) -> None:
             "live": "Éles",
             "finished": "Lezárult",
             "archived": "Archivált",
+            "pending": "Folyamatban",
+            "paid": "Fizetve",
+            "failed": "Sikertelen",
+            "refunded": "Visszatérítve",
         }.get(value, value)
 
     @app.template_filter("localtime")
@@ -109,4 +117,6 @@ def register_template_helpers(app, csrf_token_fn) -> None:
             "BRAND_DOMAIN": app.config["BRAND_DOMAIN"],
             "SUPPORT_EMAIL": app.config["SUPPORT_EMAIL"],
             "SUPPORT_PHONE": app.config["SUPPORT_PHONE"],
+            "BILLING_PROVIDER": app.config["BILLING_PROVIDER"],
+            "BARION_PIXEL_ID": app.config["BARION_PIXEL_ID"],
         }

@@ -34,8 +34,8 @@ def purge_expired_events(database_url: str | None = None) -> int:
             summary = build_event_summary(db, ev)
             # Anonimizáljuk a neveket a megőrzött aggregált összefoglalóban is
             summary["podium"] = []
-            summary["biggest_win"] = None
-            summary["biggest_upset"] = None
+            summary["biggest_hit"] = None
+            summary["most_accurate"] = None
             summary["most_active"] = None
 
             with db.transaction():

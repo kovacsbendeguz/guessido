@@ -22,8 +22,9 @@
 
   <div class="metrics-strip">
     <div class="metric-box"><strong>{{ metrics.guests }}</strong><span>csatlakozott vendég</span></div>
-    <div class="metric-box"><strong>{{ metrics.open_predictions }}</strong><span>nyitott tipp</span></div>
-    <div class="metric-box"><strong>{{ metrics.tokens_in_play|tokens }}</strong><span>zseton játékban</span></div>
+    <div class="metric-box"><strong>{{ metrics.open_predictions }}</strong><span>nyitott kérdés</span></div>
+    <div class="metric-box"><strong>{{ metrics.total_picks }}</strong><span>leadott tipp</span></div>
+    <div class="metric-box"><strong>{{ metrics.token_budget }}</strong><span>zseton / vendég</span></div>
     <div class="metric-box">
       <a href="{{ url_for('guest.event_summary', slug=event.slug) }}" target="_blank" style="color:var(--action);font-weight:700;">Összefoglaló ↗</a>
       <span>megosztható kártyával</span>
@@ -102,13 +103,12 @@
             <div style="flex:1;">
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px;">
                 <span class="pill {{ 'pill-good' if pred.status == 'open' else ('pill-accent' if pred.status == 'resolved' else 'pill-muted') }}">{{ pred.status|hu_status }}</span>
-                <span class="pill pill-token">{{ 'Közösségi' if pred.pricing_model == 'pool' else 'Fix nyeremény' }}</span>
-                {% if pred.is_community %}<span class="pill pill-accent">Vendég által indított</span>{% endif %}
+                <span class="pill pill-token">{{ pred.points_per_token|stars }} · {{ pred.points_per_token }} pt/zseton</span>
                 {% if pred.dynamic_guest_list %}<span class="pill pill-muted">Dinamikus vendéglista</span>{% endif %}
                 <small style="color:var(--muted)">Zárás: {{ pred.closes_at|localtime }}</small>
               </div>
               <strong>{{ pred.question_hu }}</strong>
-              <small style="display:block;color:var(--muted)">{{ pred.pick_count }} tipp · {{ pred.tokens_in_play|tokens }} zseton</small>
+              <small style="display:block;color:var(--muted)">{{ pred.pick_count }} tipp · {{ pred.tokens_in_play }} zseton</small>
             </div>
             <div style="display:flex;gap:8px;">
               <a href="{{ url_for('couple.edit_prediction', slug=event.slug, prediction_id=pred.id) }}" class="btn btn-primary btn-sm">Kezelés / Kiértékelés</a>
@@ -134,7 +134,7 @@
               <small style="display:block;color:var(--muted)">Kód: <span class="num">{{ pl.recovery_code|recovery }}</span> · {{ pl.picks_count }} tipp</small>
             </div>
             <div style="display:flex;gap:10px;align-items:center;">
-              <span class="balance-pill">{{ pl.balance|tokens }} zseton</span>
+              <span class="balance-pill num">{{ pl.points }} pont</span>
               <form method="post" action="{{ url_for('couple.toggle_player', slug=event.slug, player_id=pl.id) }}">
                 <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
                 <button type="submit" class="btn btn-secondary btn-sm">{{ 'Letiltás' if pl.active else 'Aktiválás' }}</button>
@@ -165,35 +165,40 @@
       <input name="question_en" type="text" maxlength="180" placeholder="Will the couple cut the cake before 22:30?">
     </div>
     <div class="field">
-      <label>Eldöntési szabály</label>
-      <textarea name="resolution_rule_hu" rows="2" maxlength="500" required placeholder="Írd le röviden, mi alapján dől el."></textarea>
+      <label>Eldöntési szabály (opcionális)</label>
+      <textarea name="resolution_rule_hu" rows="2" maxlength="500" placeholder="Írd le röviden, mi alapján dől el."></textarea>
     </div>
     <div class="field">
       <label>Tippelés lezárása</label>
       <input name="closes_at" type="datetime-local" required>
     </div>
     <div class="field">
-      <label>Tipp típusa</label>
-      <select name="pricing_model" data-pricing-select>
-        <option value="pool">Közösségi alap (a nyeremény a tippektől függ)</option>
-        <option value="fixed">Fix nyeremény (te adod meg a szorzót)</option>
-        <option value="people_curated">Személyválasztós – megadott jelöltek (közösségi)</option>
+      <label>Nehézségi szint (pont / zseton)</label>
+      <select name="points_per_token">
+        <option value="1">★ 1 pont / zseton (Könnyű · pl. Igen/Nem)</option>
+        <option value="2">★★ 2 pont / zseton (Közepes · 3–5 válasz)</option>
+        <option value="3">★★★ 3 pont / zseton (Jackpot · Ki lesz az?)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Válaszok típusa</label>
+      <select name="answer_mode" data-answer-mode-select>
+        <option value="options">Megadott válaszlehetőségek (kártyák)</option>
+        <option value="people_curated">Személyválasztós – megadott névsor (lista)</option>
         <option value="people_dynamic">Személyválasztós – minden QR-ral belépett vendég automatikusan</option>
       </select>
     </div>
     <div data-outcome-editor>
-      <label style="font-size:0.88rem;font-weight:700;display:block;margin-bottom:8px;">Kimenetelek</label>
+      <label style="font-size:0.88rem;font-weight:700;display:block;margin-bottom:8px;">Válaszlehetőségek</label>
       <div data-outcome-rows>
         <div class="row-between" style="margin-bottom:8px;">
-          <input name="outcome_label" required value="Igen" data-label-input style="flex:2">
-          <input name="outcome_odds" type="number" step="0.01" min="1.01" max="100" value="1.85" data-odds-input style="flex:1">
+          <input name="outcome_label" required value="Igen" data-label-input style="flex:1">
         </div>
         <div class="row-between" style="margin-bottom:8px;">
-          <input name="outcome_label" required value="Nem" data-label-input style="flex:2">
-          <input name="outcome_odds" type="number" step="0.01" min="1.01" max="100" value="2.00" data-odds-input style="flex:1">
+          <input name="outcome_label" required value="Nem" data-label-input style="flex:1">
         </div>
       </div>
-      <button type="button" class="btn btn-secondary btn-sm" data-add-outcome>+ Kimenetel hozzáadása</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-add-outcome>+ Válasz hozzáadása</button>
     </div>
     <button type="submit" class="btn btn-primary btn-block">Kérdés mentése</button>
   </form>

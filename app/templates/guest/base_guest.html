@@ -22,9 +22,12 @@
       </a>
       <div class="gx-bar-tools">
         {% if player %}
-          <span class="gx-balance" title="{{ t('recovery_badge', lang) }}: {{ player.recovery_code|recovery }}">
-            <span class="gx-sr">{{ t('balance_label', lang) }}:</span>
-            <strong>{{ player.balance|tokens }}</strong> {{ t('tokens_label', lang) }}
+          <span class="gx-balance" title="{{ t('score_label', lang) }}">
+            <strong>{{ player.points }}</strong> {{ t('points_short', lang) }}
+            {% if token_stats %}
+              <span class="gx-bal-sep">·</span>
+              <strong>{{ token_stats.remaining }}/{{ token_stats.budget }}</strong> {{ t('tokens_label', lang) }}
+            {% endif %}
           </span>
         {% endif %}
         <nav class="gx-lang" aria-label="Language">

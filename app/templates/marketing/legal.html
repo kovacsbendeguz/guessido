@@ -4,13 +4,34 @@
 <div class="container-narrow">
   <div class="card card-lg">
     <span class="pill pill-accent" style="margin-bottom: 12px;">Tervezet · Ügyvédi jóváhagyás előtt (Roadmap 0–1. fázis)</span>
-    {% if doc_name == 'aszf' %}
+    {% if doc_name == 'impresszum' %}
+      <h1>Impresszum</h1>
+      <h3>Szolgáltató (üzemeltető) adatai</h3>
+      <ul>
+        <li><strong>Szolgáltató neve:</strong> [Egyéni vállalkozó neve — kitöltendő]</li>
+        <li><strong>Székhely:</strong> [Székhely címe — kitöltendő]</li>
+        <li><strong>EV nyilvántartási szám:</strong> [Nyilvántartási szám — kitöltendő]</li>
+        <li><strong>Adószám:</strong> [Adószám — kitöltendő]</li>
+        <li><strong>Kapcsolattartó e-mail:</strong> <a href="mailto:{{ SUPPORT_EMAIL }}">{{ SUPPORT_EMAIL }}</a></li>
+        <li><strong>Telefonszám:</strong> {{ SUPPORT_PHONE }}</li>
+      </ul>
+      <h3>Tárhelyszolgáltató</h3>
+      <ul>
+        <li><strong>Név:</strong> Hetzner Online GmbH</li>
+        <li><strong>Cím:</strong> Industriestr. 25, 91710 Gunzenhausen, Németország</li>
+        <li><strong>Weboldal:</strong> https://www.hetzner.com</li>
+      </ul>
+    {% elif doc_name == 'aszf' %}
       <h1>Általános Szerződési Feltételek (ÁSZF)</h1>
       <p>A {{ BRAND_NAME }} egy kizárólag szórakoztatási célú esküvői közösségi játék szoftverszolgáltatás (SaaS).</p>
       <h3>1. Szerencsejáték-mentesség</h3>
       <p>A platformon használt zsetonok kizárólag virtuális, pénzért meg nem vásárolható és pénzre vagy egyéb vagyoni értékre át nem váltható játékpontok. A szolgáltató semmilyen nyereményt nem sorsol és nem kezel; a díjazás kizárólag a szoftver-hozzáférésre vonatkozik a megrendelő (jellemzően a jegyespár) részéről.</p>
-      <h3>2. Szolgáltatás megrendelése és számlázás</h3>
-      <p>Az ingyenes csomag 20 vendégig korlátlan ideig kipróbálható. A fizetős csomagok egyszeri díjas esemény-hozzáférést biztosítanak; a sikeres fizetésről elektronikus számla készül.</p>
+      <h3>2. Szolgáltatás megrendelése, teljesítés és számlázás</h3>
+      <p>Az ingyenes csomag 20 vendégig korlátlan ideig kipróbálható. A fizetős csomagok egyszeri díjas esemény-hozzáférést biztosítanak; sikeres fizetés esetén a bővítés azonnal, automatikusan aktiválódik, és a megrendelésről a Számlázz.hu rendszerén keresztül elektronikus számla készül.</p>
+      <h3>3. Online fizetés (Barion)</h3>
+      <p>Az online bankkártyás és egyéb fizetési módok a Barion rendszerén keresztül valósulnak meg. A bankkártya, illetve egyéb fizetéssel kapcsolatos adatok a kereskedőhöz nem jutnak el. A szolgáltatást nyújtó Barion Payment Zrt. a Magyar Nemzeti Bank felügyelete alatt álló intézmény, engedélyének száma: H-EN-I-1064/2013.</p>
+      <h3>4. Elállási jog (digitális szolgáltatás)</h3>
+      <p>A megrendelő a fizetés megkezdése előtt kifejezetten nyilatkozik arról, hogy kéri a digitális szolgáltatás azonnali teljesítését, és tudomásul veszi, hogy a teljesítés megkezdésével a 45/2014. (II. 26.) Korm. rendelet 29. § (1) bekezdés m) pontja alapján elveszíti a 14 napos elállási jogát.</p>
     {% elif doc_name == 'adatkezeles' %}
       <h1>Adatkezelési tájékoztató (GDPR)</h1>
       <p>Adatkezelő: [Vállalkozás neve, székhelye, adószáma — az 5. döntés után kitöltendő].</p>

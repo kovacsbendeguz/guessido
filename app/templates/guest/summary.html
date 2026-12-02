@@ -12,7 +12,7 @@
     <div class="metrics-strip" style="margin-top:20px;">
       <div class="metric-box"><strong>{{ summary.guests_count }}</strong><span>vendég játszott</span></div>
       <div class="metric-box"><strong>{{ summary.total_picks }}</strong><span>leadott tipp</span></div>
-      <div class="metric-box"><strong>{{ summary.total_tokens_wagered|tokens }}</strong><span>feltett zseton</span></div>
+      <div class="metric-box"><strong>{{ summary.total_tokens_played }}</strong><span>feltett zseton</span></div>
       <div class="metric-box"><strong>{{ summary.resolved_count }}/{{ summary.predictions_count }}</strong><span>kiértékelt kérdés</span></div>
     </div>
 
@@ -35,9 +35,9 @@
             <span class="rank-badge {{ 'top-' ~ row.rank if row.rank <= 3 }}">{{ row.rank }}</span>
             <div>
               <strong>{{ row.name }}</strong>
-              <small style="display:block;color:var(--muted)">{{ row.wins }} nyertes tipp / {{ row.total_picks }} összesen</small>
+              <small style="display:block;color:var(--muted)">{{ row.wins }} telitalálat / {{ row.total_picks }} tipp</small>
             </div>
-            <strong class="balance-pill">{{ row.balance|tokens }} {{ t('tokens_label', lang) }}</strong>
+            <strong class="balance-pill num">{{ row.points }} {{ t('points_label', lang) }}</strong>
           </li>
         {% endfor %}
       </ol>
@@ -45,25 +45,25 @@
   {% endif %}
 
   <div class="grid-2">
-    {% if summary.biggest_win %}
+    {% if summary.biggest_hit %}
       <div class="card">
         <span class="pill pill-good">Legnagyobb találat</span>
-        <h3 style="margin-top:8px;">{{ summary.biggest_win.name }} · +{{ summary.biggest_win.payout|tokens }} zseton</h3>
-        <p style="color:var(--muted);margin:0;">„{{ summary.biggest_win.question_hu }}” → <strong>{{ summary.biggest_win.outcome_hu }}</strong></p>
+        <h3 style="margin-top:8px;">{{ summary.biggest_hit.name }} · +{{ summary.biggest_hit.points }} {{ t('points_label', lang) }}</h3>
+        <p style="color:var(--muted);margin:0;">„{{ summary.biggest_hit.question_hu }}” → <strong>{{ summary.biggest_hit.outcome_hu }}</strong> ({{ summary.biggest_hit.tokens }} zseton × {{ summary.biggest_hit.points_per_token|stars }})</p>
       </div>
     {% endif %}
-    {% if summary.biggest_upset %}
+    {% if summary.most_accurate %}
       <div class="card">
-        <span class="pill pill-accent">Legmerészebb tipp</span>
-        <h3 style="margin-top:8px;">{{ summary.biggest_upset.name }} · <span class="num">{{ summary.biggest_upset.stake|tokens }} → {{ summary.biggest_upset.payout|tokens }} zseton</span></h3>
-        <p style="color:var(--muted);margin:0;">„{{ summary.biggest_upset.question_hu }}” → <strong>{{ summary.biggest_upset.outcome_hu }}</strong></p>
+        <span class="pill pill-accent">Legpontosabb jós</span>
+        <h3 style="margin-top:8px;">{{ summary.most_accurate.name }} · {{ summary.most_accurate.wins_count }} telitalálat</h3>
+        <p style="color:var(--muted);margin:0;">A legtöbb eltalált esküvői kérdés az este során</p>
       </div>
     {% endif %}
     {% if summary.most_popular %}
       <div class="card">
         <span class="pill pill-token">Legnépszerűbb kérdés</span>
         <h3 style="margin-top:8px;">{{ summary.most_popular.question_hu }}</h3>
-        <p style="color:var(--muted);margin:0;">{{ summary.most_popular.pick_count }} tipp · {{ summary.most_popular.total_tokens|tokens }} zseton</p>
+        <p style="color:var(--muted);margin:0;">{{ summary.most_popular.pick_count }} tipp · {{ summary.most_popular.total_tokens }} zseton</p>
       </div>
     {% endif %}
     {% if summary.most_active %}

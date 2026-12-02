@@ -24,14 +24,16 @@ from psycopg.types.json import Jsonb
 from app.config import DATA_DIR, PLANS, SCHEDULE_PHASES, THEMES
 from app.game.logic import (
     generate_slug,
+    recommended_token_budget,
     resolve_schedule_close_time,
-    validate_outcomes,
-    validate_pool_outcomes,
+    validate_outcome_labels,
+    validate_points_per_token,
 )
 from app.game.settlement import (
     GameError,
     close_prediction,
     extend_prediction_deadline,
+    get_event_token_budget,
     leaderboard_rows,
     load_event_predictions,
     load_single_prediction,
@@ -53,7 +55,17 @@ from app.services.auth import (
     record_attempt,
     verify_organizer_login,
 )
-from app.services.billing import create_order_and_apply_plan, issue_szamlazz_invoice, validate_coupon
+from app.services.billing import (
+    BillingError,
+    calculate_order_pricing,
+    create_order_and_apply_plan,
+    issue_and_record_szamlazz_invoice,
+    mark_order_failed,
+    set_order_provider_payment_id,
+    start_barion_payment,
+    sync_barion_payment,
+    validate_coupon,
+)
 from app.services.mailer import send_email
 from app.services.pdf_cards import build_a4_poster_pdf, build_a6_table_cards_pdf, generate_qr_svg
 
@@ -211,7 +223,7 @@ def dashboard():
         SELECT e.*,
                (SELECT count(*) FROM players pl WHERE pl.event_id = e.id AND pl.active = TRUE) AS guest_count,
                (SELECT count(*) FROM predictions pr WHERE pr.event_id = e.id) AS prediction_count,
-               (SELECT count(*) FROM picks pk WHERE pk.event_id = e.id AND pk.result NOT IN ('cancelled', 'cashed_out')) AS pick_count
+               (SELECT count(*) FROM picks pk WHERE pk.event_id = e.id AND pk.result != 'void') AS pick_count
         FROM events e
         WHERE e.organizer_id = %s
         ORDER BY e.created_at DESC
@@ -373,7 +385,7 @@ def wizard_step2(slug: str):
                     INSERT INTO predictions (
                         event_id, template_id, category, question_type,
                         question_hu, question_en, resolution_rule_hu, resolution_rule_en,
-                        pricing_model, outcome_display, closes_at, featured, sort_order
+                        points_per_token, outcome_display, closes_at, featured, sort_order
                     )
                     VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                     RETURNING id
@@ -387,7 +399,7 @@ def wizard_step2(slug: str):
                         tpl["question_en"],
                         tpl["resolution_rule_hu"],
                         tpl["resolution_rule_en"],
-                        tpl["default_pricing_model"],
+                        tpl["points_per_token"],
                         tpl["default_outcome_display"],
                         closes_at,
                         added == 0 and not existing_template_ids,
@@ -395,17 +407,20 @@ def wizard_step2(slug: str):
                     ),
                 ).fetchone()
                 for o_idx, o in enumerate(tpl["default_outcomes_json"], start=1):
-                    odds_val = o["odds"] if tpl["default_pricing_model"] == "fixed" else None
                     g.db.execute(
                         """
-                        INSERT INTO outcomes (event_id, prediction_id, label_hu, label_en, odds, sort_order)
-                        VALUES (%s, %s, %s, %s, %s, %s)
+                        INSERT INTO outcomes (event_id, prediction_id, label_hu, label_en, sort_order)
+                        VALUES (%s, %s, %s, %s, %s)
                         """,
-                        (event["id"], pred["id"], o["label_hu"], o["label_en"], odds_val, o_idx),
+                        (event["id"], pred["id"], o["label_hu"], o["label_en"], o_idx),
                     )
                 added += 1
 
             if custom_question:
+                try:
+                    custom_level = validate_points_per_token(request.form.get("custom_points_per_token", "1"))
+                except ValueError:
+                    custom_level = 1
                 closes_at = resolve_schedule_close_time(
                     event["event_date"],
                     event.get("schedule_json"),
@@ -417,17 +432,17 @@ def wizard_step2(slug: str):
                     INSERT INTO predictions (
                         event_id, category, question_type,
                         question_hu, question_en, resolution_rule_hu, resolution_rule_en,
-                        pricing_model, outcome_display, closes_at, sort_order
+                        points_per_token, outcome_display, closes_at, sort_order
                     )
-                    VALUES (%s, 'vicces', 'yes_no', %s, %s, %s, %s, 'pool', 'cards', %s, 999)
+                    VALUES (%s, 'vicces', 'yes_no', %s, %s, %s, %s, %s, 'cards', %s, 999)
                     RETURNING id
                     """,
-                    (event["id"], custom_question, custom_question, custom_rule, custom_rule, closes_at),
+                    (event["id"], custom_question, custom_question, custom_rule, custom_rule, custom_level, closes_at),
                 ).fetchone()
                 g.db.execute(
                     """
-                    INSERT INTO outcomes (event_id, prediction_id, label_hu, label_en, odds, sort_order)
-                    VALUES (%s, %s, 'Igen', 'Yes', NULL, 1), (%s, %s, 'Nem', 'No', NULL, 2)
+                    INSERT INTO outcomes (event_id, prediction_id, label_hu, label_en, sort_order)
+                    VALUES (%s, %s, 'Igen', 'Yes', 1), (%s, %s, 'Nem', 'No', 2)
                     """,
                     (event["id"], pred["id"], event["id"], pred["id"]),
                 )
@@ -450,19 +465,30 @@ def wizard_step2(slug: str):
 @organizer_required
 def wizard_step3(slug: str):
     event = _owned_event_or_404(slug)
+    pred_count = g.db.execute(
+        "SELECT count(*) AS count FROM predictions WHERE event_id = %s AND status != 'void'",
+        (event["id"],),
+    ).fetchone()["count"]
+    auto_budget = recommended_token_budget(pred_count)
+
     if request.method == "POST":
         theme_key = request.form.get("theme_key", "terracotta")
         if theme_key not in THEMES:
             theme_key = "terracotta"
-        try:
-            starting_balance = max(100, min(100000, int(request.form.get("starting_balance", "1000"))))
-            min_stake = max(1, min(starting_balance, int(request.form.get("min_stake", "10"))))
-        except ValueError:
-            flash("A zseton értékek csak számok lehetnek.", "error")
-            return render_template("couple/wizard_step3.html", event=event), 400
+        raw_budget = request.form.get("token_budget", "").strip()
+        token_budget = None
+        if raw_budget:
+            try:
+                token_budget = max(3, min(200, int(raw_budget)))
+            except ValueError:
+                flash("A zsetonkeret csak egész szám lehet (vagy hagyd üresen az automatikushoz).", "error")
+                return render_template(
+                    "couple/wizard_step3.html",
+                    event=event,
+                    pred_count=pred_count,
+                    auto_budget=auto_budget,
+                ), 400
 
-        allow_community = request.form.get("allow_community_picks") == "1"
-        allow_cashout = request.form.get("allow_cashout") == "1"
         welcome_hu = request.form.get("welcome_message_hu", "").strip()[:280]
         welcome_en = request.form.get("welcome_message_en", "").strip()[:280]
         embed_enabled = request.form.get("embed_enabled") == "1"
@@ -482,10 +508,7 @@ def wizard_step3(slug: str):
             """
             UPDATE events
             SET theme_key = %s,
-                starting_balance = %s,
-                min_stake = %s,
-                allow_community_picks = %s,
-                allow_cashout = %s,
+                token_budget = %s,
                 welcome_message_hu = %s,
                 welcome_message_en = %s,
                 cover_image_url = %s,
@@ -496,10 +519,7 @@ def wizard_step3(slug: str):
             """,
             (
                 theme_key,
-                starting_balance,
-                min_stake,
-                allow_community,
-                allow_cashout,
+                token_budget,
                 welcome_hu,
                 welcome_en,
                 cover_url,
@@ -510,7 +530,12 @@ def wizard_step3(slug: str):
         flash("Megjelenés és játékbeállítások elmentve!", "success")
         return redirect(url_for("couple.wizard_step4", slug=event["slug"]))
 
-    return render_template("couple/wizard_step3.html", event=event)
+    return render_template(
+        "couple/wizard_step3.html",
+        event=event,
+        pred_count=pred_count,
+        auto_budget=auto_budget,
+    )
 
 
 @couple_bp.route("/app/e/<slug>/varazslo/4", methods=["GET", "POST"])
@@ -565,12 +590,12 @@ def event_manage(slug: str):
     players = g.db.execute(
         """
         SELECT pl.*,
-               count(pk.id) FILTER (WHERE pk.result NOT IN ('cancelled', 'cashed_out')) AS picks_count
+               count(pk.id) FILTER (WHERE pk.result != 'void') AS picks_count
         FROM players pl
         LEFT JOIN picks pk ON pk.player_id = pl.id
         WHERE pl.event_id = %s
         GROUP BY pl.id
-        ORDER BY pl.joined_at DESC
+        ORDER BY pl.points DESC, pl.joined_at DESC
         """,
         (event["id"],),
     ).fetchall()
@@ -583,7 +608,8 @@ def event_manage(slug: str):
     metrics = {
         "guests": len([p for p in players if p["active"]]),
         "open_predictions": sum(1 for p in predictions if p["accepting_picks"]),
-        "tokens_in_play": sum(p["tokens_in_play"] for p in predictions),
+        "total_picks": sum(p["pick_count"] for p in predictions),
+        "token_budget": get_event_token_budget(g.db, event),
     }
     return render_template(
         "couple/event_manage.html",
@@ -621,51 +647,40 @@ def create_prediction(slug: str):
     event = _owned_event_or_404(slug)
     question_hu = request.form.get("question_hu", "").strip()
     question_en = request.form.get("question_en", "").strip()
-    rule_hu = request.form.get("resolution_rule_hu", "").strip()
+    rule_hu = request.form.get("resolution_rule_hu", "").strip() or "A pár vagy a bíró döntése alapján."
     rule_en = request.form.get("resolution_rule_en", "").strip()
-    pricing_mode = request.form.get("pricing_model", "pool")
+    answer_mode = request.form.get("answer_mode", "options")
     raw_close = request.form.get("closes_at", "")
     dynamic_guest_list = False
     outcome_display = "cards"
     question_type = "choice"
 
-    if pricing_mode == "people_curated":
-        pricing_model = "pool"
+    if answer_mode == "people_curated":
         outcome_display = "dropdown"
         question_type = "guest_name"
-    elif pricing_mode == "people_dynamic":
-        pricing_model = "pool"
+    elif answer_mode == "people_dynamic":
         outcome_display = "dropdown"
         question_type = "guest_name"
         dynamic_guest_list = True
-    elif pricing_mode == "fixed":
-        pricing_model = "fixed"
-    else:
-        pricing_model = "pool"
 
     try:
         if len(question_hu) < 3 or len(question_hu) > 180:
             raise ValueError("A kérdés 3 és 180 karakter között legyen.")
-        if len(rule_hu) < 3 or len(rule_hu) > 500:
-            raise ValueError("Az eldöntési szabály 3 és 500 karakter között legyen.")
+        if len(rule_hu) > 500:
+            raise ValueError("Az eldöntési szabály legfeljebb 500 karakter lehet.")
+        points_per_token = validate_points_per_token(request.form.get("points_per_token", "1"))
         closes_at = _parse_local_dt(raw_close)
 
         labels = request.form.getlist("outcome_label")
-        odds_list = request.form.getlist("outcome_odds")
-
         if dynamic_guest_list:
-            # Seed with currently joined active guests (or placeholder if none yet)
             current_players = g.db.execute(
                 "SELECT id, display_name FROM players WHERE event_id = %s AND active = TRUE ORDER BY joined_at ASC",
                 (event["id"],),
             ).fetchall()
-            prepared_outcomes = [(p["display_name"], None, p["id"]) for p in current_players]
-        elif pricing_model == "fixed":
-            validated = validate_outcomes(labels, odds_list)
-            prepared_outcomes = [(lbl, odd, None) for lbl, odd in validated]
+            prepared_outcomes = [(p["display_name"], p["id"]) for p in current_players]
         else:
-            validated_labels = validate_pool_outcomes(labels)
-            prepared_outcomes = [(lbl, None, None) for lbl in validated_labels]
+            validated_labels = validate_outcome_labels(labels)
+            prepared_outcomes = [(lbl, None) for lbl in validated_labels]
     except ValueError as exc:
         flash(str(exc), "error")
         return redirect(url_for("couple.event_manage", slug=event["slug"]))
@@ -676,7 +691,7 @@ def create_prediction(slug: str):
             INSERT INTO predictions (
                 event_id, question_type, question_hu, question_en,
                 resolution_rule_hu, resolution_rule_en,
-                pricing_model, outcome_display, dynamic_guest_list, closes_at
+                points_per_token, outcome_display, dynamic_guest_list, closes_at
             )
             VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             RETURNING id
@@ -688,19 +703,19 @@ def create_prediction(slug: str):
                 question_en or question_hu,
                 rule_hu,
                 rule_en or rule_hu,
-                pricing_model,
+                points_per_token,
                 outcome_display,
                 dynamic_guest_list,
                 closes_at,
             ),
         ).fetchone()
-        for idx, (lbl, odd, linked_pid) in enumerate(prepared_outcomes, start=1):
+        for idx, (lbl, linked_pid) in enumerate(prepared_outcomes, start=1):
             g.db.execute(
                 """
-                INSERT INTO outcomes (event_id, prediction_id, label_hu, label_en, odds, linked_player_id, sort_order)
-                VALUES (%s, %s, %s, %s, %s, %s, %s)
+                INSERT INTO outcomes (event_id, prediction_id, label_hu, label_en, linked_player_id, sort_order)
+                VALUES (%s, %s, %s, %s, %s, %s)
                 """,
-                (event["id"], pred["id"], lbl, lbl, odd, linked_pid, idx),
+                (event["id"], pred["id"], lbl, lbl, linked_pid, idx),
             )
         g.db.execute("UPDATE events SET live_version = live_version + 1 WHERE id = %s", (event["id"],))
 
@@ -728,10 +743,10 @@ def edit_prediction(slug: str, prediction_id: str):
             elif action == "resolve":
                 outcome_id = request.form.get("winning_outcome_id", "")
                 res = resolve_prediction(g.db, event["id"], pred["id"], outcome_id, actor_label="Pár")
-                flash(f"Kiértékelve: {res['winning_label_hu']} ({res['winners_count']} nyertes tipp)!", "success")
+                flash(f"Kiértékelve: {res['winning_label_hu']} ({res['winners_count']} telitalálat)!", "success")
             elif action == "void":
                 refunded = void_prediction(g.db, event["id"], pred["id"], actor_label="Pár")
-                flash(f"Érvénytelenítve — {refunded} tipp visszatérítve.", "success")
+                flash(f"Érvénytelenítve — {refunded} tipp zsetonjai visszakerültek a keretbe.", "success")
             elif action == "undo":
                 reverted = undo_prediction_result(g.db, event["id"], pred["id"], actor_label="Pár")
                 flash(f"Eredmény visszavonva ({reverted} tipp visszaállítva).", "success")
@@ -740,13 +755,17 @@ def edit_prediction(slug: str, prediction_id: str):
                 rule_hu = request.form.get("resolution_rule_hu", "").strip()
                 closes_at = _parse_local_dt(request.form.get("closes_at", ""))
                 featured = request.form.get("featured") == "1"
+                points_per_token = validate_points_per_token(
+                    request.form.get("points_per_token", str(pred["points_per_token"]))
+                )
                 g.db.execute(
                     """
                     UPDATE predictions
-                    SET question_hu = %s, resolution_rule_hu = %s, closes_at = %s, featured = %s, updated_at = now()
+                    SET question_hu = %s, resolution_rule_hu = %s, points_per_token = %s,
+                        closes_at = %s, featured = %s, updated_at = now()
                     WHERE id = %s AND event_id = %s
                     """,
-                    (question_hu, rule_hu, closes_at, featured, pred["id"], event["id"]),
+                    (question_hu, rule_hu, points_per_token, closes_at, featured, pred["id"], event["id"]),
                 )
                 flash("Kérdés frissítve.", "success")
         except (GameError, ValueError) as exc:
@@ -807,7 +826,13 @@ def event_qr_svg(slug: str):
 def download_table_cards_pdf(slug: str):
     event = _owned_event_or_404(slug)
     join_url = f"{current_app.config['BASE_URL']}{url_for('guest.event_home', slug=event['slug'])}"
-    pdf_bytes = build_a6_table_cards_pdf(event, join_url, brand_domain=current_app.config["BRAND_DOMAIN"])
+    budget = get_event_token_budget(g.db, event)
+    pdf_bytes = build_a6_table_cards_pdf(
+        event,
+        join_url,
+        brand_domain=current_app.config["BRAND_DOMAIN"],
+        token_budget=budget,
+    )
     return Response(
         pdf_bytes,
         mimetype="application/pdf",
@@ -820,7 +845,13 @@ def download_table_cards_pdf(slug: str):
 def download_poster_pdf(slug: str):
     event = _owned_event_or_404(slug)
     join_url = f"{current_app.config['BASE_URL']}{url_for('guest.event_home', slug=event['slug'])}"
-    pdf_bytes = build_a4_poster_pdf(event, join_url, brand_domain=current_app.config["BRAND_DOMAIN"])
+    budget = get_event_token_budget(g.db, event)
+    pdf_bytes = build_a4_poster_pdf(
+        event,
+        join_url,
+        brand_domain=current_app.config["BRAND_DOMAIN"],
+        token_budget=budget,
+    )
     return Response(
         pdf_bytes,
         mimetype="application/pdf",
@@ -836,21 +867,52 @@ def download_poster_pdf(slug: str):
 @organizer_required
 def upgrade_event(slug: str):
     event = _owned_event_or_404(slug)
+
+    def _load_orders():
+        return g.db.execute(
+            "SELECT * FROM orders WHERE event_id = %s ORDER BY created_at DESC",
+            (event["id"],),
+        ).fetchall()
+
     if request.method == "POST":
         plan_tier = request.form.get("plan_tier", "standard")
         coupon_code = request.form.get("coupon_code", "").strip()
+        accept_terms = request.form.get("accept_terms") == "1"
+        accept_immediate = request.form.get("accept_immediate_service") == "1"
         billing = {
-            "name": request.form.get("billing_name", ""),
-            "zip": request.form.get("billing_zip", ""),
-            "city": request.form.get("billing_city", ""),
-            "address": request.form.get("billing_address", ""),
-            "tax_number": request.form.get("billing_tax_number", ""),
+            "name": request.form.get("billing_name", "").strip(),
+            "zip": request.form.get("billing_zip", "").strip(),
+            "city": request.form.get("billing_city", "").strip(),
+            "address": request.form.get("billing_address", "").strip(),
+            "tax_number": request.form.get("billing_tax_number", "").strip(),
         }
-        if coupon_code and not validate_coupon(g.db, coupon_code):
-            flash("A megadott kuponkód érvénytelen vagy lejárt.", "error")
-            return render_template("couple/upgrade.html", event=event, form=request.form), 400
 
-        provider = current_app.config.get("BILLING_PROVIDER", "manual")
+        if not accept_terms or not accept_immediate:
+            flash("A megrendeléshez fogadd el az ÁSZF-et, az Adatkezelési tájékoztatót és a digitális teljesítési nyilatkozatot.", "error")
+            return render_template("couple/upgrade.html", event=event, orders=_load_orders(), form=request.form), 400
+
+        if not (billing["name"] and billing["zip"] and billing["city"] and billing["address"]):
+            flash("Add meg a teljes számlázási nevet és címet az elektronikus számlához.", "error")
+            return render_template("couple/upgrade.html", event=event, orders=_load_orders(), form=request.form), 400
+
+        coupon = None
+        if coupon_code:
+            coupon = validate_coupon(g.db, coupon_code)
+            if not coupon:
+                flash("A megadott kuponkód érvénytelen vagy lejárt.", "error")
+                return render_template("couple/upgrade.html", event=event, orders=_load_orders(), form=request.form), 400
+
+        try:
+            _, _, preview_total = calculate_order_pricing(plan_tier, coupon)
+        except ValueError as exc:
+            flash(str(exc), "error")
+            return render_template("couple/upgrade.html", event=event, orders=_load_orders(), form=request.form), 400
+
+        provider = (current_app.config.get("BILLING_PROVIDER") or "manual").strip().lower()
+        if provider == "barion" and preview_total > 0 and not (current_app.config.get("BARION_POS_KEY") or "").strip():
+            flash("A Barion online fizetés jelenleg nincs beállítva. Kérjük, írj a támogatásnak!", "error")
+            return render_template("couple/upgrade.html", event=event, orders=_load_orders(), form=request.form), 503
+
         auto_paid = provider == "manual"
         try:
             order = create_order_and_apply_plan(
@@ -865,18 +927,95 @@ def upgrade_event(slug: str):
             )
         except ValueError as exc:
             flash(str(exc), "error")
-            return render_template("couple/upgrade.html", event=event, form=request.form), 400
+            return render_template("couple/upgrade.html", event=event, orders=_load_orders(), form=request.form), 400
 
         if order["status"] == "paid":
-            issue_szamlazz_invoice(order, current_app.config.get("SZAMLAZZ_AGENT_KEY", ""))
-            flash(f"Sikeres csomagaktiválás! Az új csomagod: {PLANS[plan_tier]['name_hu']}.", "success")
+            invoice_num = issue_and_record_szamlazz_invoice(g.db, order["id"], current_app.config)
+            extra = f" A számlát ({invoice_num}) elküldtük e-mailben." if invoice_num else ""
+            flash(f"Sikeres csomagaktiválás! Az új csomagod: {PLANS[plan_tier]['name_hu']}.{extra}", "success")
             return redirect(url_for("couple.event_manage", slug=event["slug"]))
+
+        if provider == "barion":
+            base_url = current_app.config["BASE_URL"].rstrip("/")
+            redirect_url = f"{base_url}{url_for('couple.barion_return', slug=event['slug'])}"
+            callback_url = f"{base_url}{url_for('couple.barion_webhook')}"
+            try:
+                barion_res = start_barion_payment(
+                    current_app.config,
+                    order,
+                    event,
+                    g.organizer,
+                    redirect_url=redirect_url,
+                    callback_url=callback_url,
+                )
+            except BillingError as exc:
+                mark_order_failed(g.db, order["id"])
+                flash(str(exc), "error")
+                return render_template("couple/upgrade.html", event=event, orders=_load_orders(), form=request.form), 502
+
+            set_order_provider_payment_id(g.db, order["id"], barion_res["payment_id"])
+            return redirect(barion_res["gateway_url"])
 
         flash("Rendelés rögzítve — a fizetési átirányítás a választott szolgáltató kulcsával élesedik.", "success")
         return redirect(url_for("couple.event_manage", slug=event["slug"]))
 
-    orders = g.db.execute(
-        "SELECT * FROM orders WHERE event_id = %s ORDER BY created_at DESC",
-        (event["id"],),
-    ).fetchall()
-    return render_template("couple/upgrade.html", event=event, orders=orders, form={})
+    return render_template("couple/upgrade.html", event=event, orders=_load_orders(), form={})
+
+
+@couple_bp.route("/app/e/<slug>/upgrade/barion-return", methods=["GET"])
+@organizer_required
+def barion_return(slug: str):
+    event = _owned_event_or_404(slug)
+    payment_id = (request.args.get("paymentId") or "").strip()
+    if not payment_id:
+        flash("Hiányzó Barion fizetési azonosító.", "error")
+        return redirect(url_for("couple.upgrade_event", slug=event["slug"]))
+
+    try:
+        order = sync_barion_payment(g.db, current_app.config, payment_id)
+    except BillingError as exc:
+        flash(f"A fizetés ellenőrzése során hiba történt: {exc}", "error")
+        return redirect(url_for("couple.upgrade_event", slug=event["slug"]))
+
+    if not order or str(order["event_id"]) != str(event["id"]):
+        flash("Nem találtuk a fizetéshez tartozó rendelést ennél az esküvőnél.", "error")
+        return redirect(url_for("couple.upgrade_event", slug=event["slug"]))
+
+    if order["status"] == "paid":
+        plan_name = PLANS[order["plan_tier"]]["name_hu"]
+        inv = order.get("invoice_number")
+        extra = f" A számlát ({inv}) elküldtük az e-mail címedre." if inv else ""
+        flash(f"Sikeres Barion fizetés! Az aktív csomagod: {plan_name}.{extra}", "success")
+        return redirect(url_for("couple.event_manage", slug=event["slug"]))
+
+    if order["status"] == "failed":
+        flash("A Barion fizetés megszakadt vagy sikertelen volt. Bármikor újra elindíthatod.", "error")
+        return redirect(url_for("couple.upgrade_event", slug=event["slug"]))
+
+    flash("A Barion fizetés feldolgozás alatt áll. Amint megérkezik a visszaigazolás, a csomagod automatikusan aktiválódik.", "success")
+    return redirect(url_for("couple.upgrade_event", slug=event["slug"]))
+
+
+@couple_bp.route("/webhooks/barion", methods=["POST", "GET"])
+def barion_webhook():
+    body_json = request.get_json(silent=True)
+    if not isinstance(body_json, dict):
+        body_json = {}
+    payment_id = str(
+        request.args.get("paymentId")
+        or request.form.get("paymentId")
+        or body_json.get("paymentId")
+        or body_json.get("PaymentId")
+        or ""
+    ).strip()
+    if not payment_id:
+        return Response("missing paymentId", status=400, mimetype="text/plain")
+    if not (current_app.config.get("BARION_POS_KEY") or "").strip():
+        return Response("barion not configured", status=503, mimetype="text/plain")
+
+    try:
+        sync_barion_payment(g.db, current_app.config, payment_id)
+    except BillingError as exc:
+        current_app.logger.error("Barion webhook feldolgozási hiba (paymentId=%s): %s", payment_id, exc)
+        return Response("error", status=500, mimetype="text/plain")
+    return Response("ok", status=200, mimetype="text/plain")

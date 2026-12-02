@@ -11,7 +11,7 @@ from werkzeug.security import generate_password_hash
 
 from app.config import DATA_DIR
 from app.game.logic import generate_recovery_code
-from app.game.settlement import place_pick, resolve_prediction
+from app.game.settlement import close_prediction, resolve_prediction, save_pick
 
 
 def seed_question_bank(db, bank_path: Path | None = None) -> int:
@@ -23,7 +23,7 @@ def seed_question_bank(db, bank_path: Path | None = None) -> int:
             db.execute(
                 """
                 INSERT INTO question_templates (
-                    id, category, question_type, default_pricing_model,
+                    id, category, question_type, points_per_token,
                     default_outcome_display, suggested_close_phase,
                     question_hu, question_en, resolution_rule_hu, resolution_rule_en,
                     default_outcomes_json, tags, sort_order, active
@@ -32,7 +32,7 @@ def seed_question_bank(db, bank_path: Path | None = None) -> int:
                 ON CONFLICT (id) DO UPDATE SET
                     category = EXCLUDED.category,
                     question_type = EXCLUDED.question_type,
-                    default_pricing_model = EXCLUDED.default_pricing_model,
+                    points_per_token = EXCLUDED.points_per_token,
                     default_outcome_display = EXCLUDED.default_outcome_display,
                     suggested_close_phase = EXCLUDED.suggested_close_phase,
                     question_hu = EXCLUDED.question_hu,
@@ -48,7 +48,7 @@ def seed_question_bank(db, bank_path: Path | None = None) -> int:
                     q["id"],
                     q["category"],
                     q["question_type"],
-                    q["default_pricing_model"],
+                    int(q["points_per_token"]),
                     q["default_outcome_display"],
                     q["suggested_close_phase"],
                     q["question_hu"],
@@ -89,16 +89,16 @@ def seed_demo_event(db) -> dict | None:
                 organizer_id, slug, title, partner_a_name, partner_b_name,
                 event_date, venue_name, expected_guests, schedule_json,
                 theme_key, welcome_message_hu, welcome_message_en,
-                starting_balance, min_stake, allow_community_picks, allow_cashout,
+                token_budget, max_tokens_per_pick,
                 embed_enabled, status, plan_tier, max_guests, is_public_demo
             )
             VALUES (
                 %s, 'demo-eskuvo', 'Anna & Bence', 'Anna', 'Bence',
                 %s, 'Napfény Pajta · Balatonfelvidék', 120, %s,
                 'terracotta',
-                'Üdv az élő demó esküvőn! Tippelj bátran ingyenes játékzsetonokkal.',
-                'Welcome to the live demo wedding! Make predictions with free play tokens.',
-                1000, 10, TRUE, TRUE,
+                'Üdv az élő demó esküvőn! Tippelj bátran 1–3 ingyenes zsetonnal!',
+                'Welcome to the live demo wedding! Place 1–3 free tokens on each question!',
+                15, 3,
                 TRUE, 'live', 'plus', 1000, TRUE
             )
             RETURNING *
@@ -119,7 +119,6 @@ def seed_demo_event(db) -> dict | None:
             ),
         ).fetchone()
 
-        # Predictable demo tokens for judge and projector showcase
         db.execute(
             """
             INSERT INTO event_access_tokens (event_id, role, label, token)
@@ -131,7 +130,7 @@ def seed_demo_event(db) -> dict | None:
             (event["id"], event["id"]),
         )
 
-        # Pick 7 crowd-favorite templates for the demo wedding
+        # Mix of ★ (1pt), ★★ (2pt), and ★★★ (3pt) questions
         selected_ids = [
             "szertartas_01",
             "beszedek_01",
@@ -159,7 +158,7 @@ def seed_demo_event(db) -> dict | None:
                 INSERT INTO predictions (
                     event_id, template_id, category, question_type,
                     question_hu, question_en, resolution_rule_hu, resolution_rule_en,
-                    pricing_model, outcome_display, closes_at, featured, sort_order
+                    points_per_token, outcome_display, closes_at, featured, sort_order
                 )
                 VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 RETURNING *
@@ -173,7 +172,7 @@ def seed_demo_event(db) -> dict | None:
                     tpl["question_en"],
                     tpl["resolution_rule_hu"],
                     tpl["resolution_rule_en"],
-                    tpl["default_pricing_model"],
+                    tpl["points_per_token"],
                     tpl["default_outcome_display"],
                     closes_at,
                     idx == 0,
@@ -182,19 +181,17 @@ def seed_demo_event(db) -> dict | None:
             ).fetchone()
             outs = []
             for o_idx, o in enumerate(tpl["default_outcomes_json"], start=1):
-                odds_val = o["odds"] if tpl["default_pricing_model"] == "fixed" else None
                 row = db.execute(
                     """
-                    INSERT INTO outcomes (event_id, prediction_id, label_hu, label_en, odds, sort_order)
-                    VALUES (%s, %s, %s, %s, %s, %s)
+                    INSERT INTO outcomes (event_id, prediction_id, label_hu, label_en, sort_order)
+                    VALUES (%s, %s, %s, %s, %s)
                     RETURNING *
                     """,
-                    (event["id"], pred["id"], o["label_hu"], o["label_en"], odds_val, o_idx),
+                    (event["id"], pred["id"], o["label_hu"], o["label_en"], o_idx),
                 ).fetchone()
                 outs.append(row)
             created_preds.append((pred, outs))
 
-        # Seed realistic demo players
         demo_names = [
             "Szabó Eszter",
             "Kovács Marci",
@@ -209,29 +206,35 @@ def seed_demo_event(db) -> dict | None:
             token_hash = hashlib.sha256(rec_token.encode()).hexdigest()
             pl = db.execute(
                 """
-                INSERT INTO players (event_id, display_name, recovery_code, recovery_token_hash, balance, is_demo_player)
-                VALUES (%s, %s, %s, %s, 1000, TRUE)
+                INSERT INTO players (event_id, display_name, recovery_code, recovery_token_hash, points, is_demo_player)
+                VALUES (%s, %s, %s, %s, 0, TRUE)
                 RETURNING *
                 """,
                 (event["id"], name, generate_recovery_code(), token_hash),
             ).fetchone()
             demo_players.append(pl)
 
-    # Place realistic picks outside the initial transaction using the actual game engine!
     if created_preds and demo_players:
-        # Resolve the last question's sibling or 1st question? Keep 1st open, resolve #6 (Reptér) for live summary/projector flavor
         for p_idx, (pred, outs) in enumerate(created_preds):
             for pl_idx, pl in enumerate(demo_players):
                 chosen = outs[(p_idx + pl_idx) % len(outs)]
-                stake = 100 + ((pl_idx * 50) % 250)
+                tokens = 1 + ((p_idx + pl_idx) % 3)
                 try:
-                    place_pick(db, event, pl["id"], pred["id"], chosen["id"], stake)
+                    save_pick(db, event, pl["id"], pred["id"], chosen["id"], tokens)
                 except Exception:
                     pass
-        if len(created_preds) >= 6:
-            pred_repter, outs_repter = created_preds[5]
+        # Close one question (so pick-reveal is visible!) and resolve two for live Story Leaderboard flavor
+        if len(created_preds) >= 7:
             try:
-                resolve_prediction(db, event["id"], pred_repter["id"], outs_repter[0]["id"], actor_label="Bíró: Gábor")
+                close_prediction(db, event["id"], created_preds[4][0]["id"])
+            except Exception:
+                pass
+            try:
+                resolve_prediction(db, event["id"], created_preds[5][0]["id"], created_preds[5][1][0]["id"], actor_label="Bíró: Gábor")
+            except Exception:
+                pass
+            try:
+                resolve_prediction(db, event["id"], created_preds[6][0]["id"], created_preds[6][1][0]["id"], actor_label="Bíró: Gábor")
             except Exception:
                 pass
 

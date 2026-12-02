@@ -10,13 +10,13 @@
   2. **90 kérdéses kétnyelvű (HU/EN) kérdésbank** (`data/question_bank.json`) 9 kategóriával, 1 kattintásos „Ajánlott 12 kérdés” előválasztással + saját kérdésekkel
   3. 4 kész esküvői színséma (`terracotta`, `botanical`, `classic`, `midnight`), borítókép feltöltés, játékbeállítások
   4. Próbamód (belépés vendégként + 1 kattintásos nullázás), nyomtatható **A6 asztali kártya PDF** & **A4 poszter PDF**, bíró és kivetítő linkek, iframe beágyazó kód
-- **Minden játékmechanika aktív alapból:**
-  - Fix szorzós tippek (zárt szorzóval)
-  - Közösségi alap (pool) változó szorzókkal és maradékvesztés-mentes kifizetéssel
+- **Egyszerű, mindenki számára érthető játékmechanika:**
+  - Fix zsetonkeret az estére (alapból a kérdések számának `1,5×`-ese)
+  - Kérdésenként **1, 2 vagy 3 zseton** választható egy koppintással, zárásig szabadon módosítható vagy visszavehető
+  - 3 átlátható nehézségi szint: `★` (1 pt/zseton), `★★` (2 pt/zseton), `★★★` (3 pt/zseton · Jackpot)
   - Személyválasztós tippek (kurált névsorral VAGY QR-ral belépett dinamikus vendéglistával)
-  - Vendégek által indítható közösségi Igen/Nem tippek
-  - 2 perces teljes visszavonás + dinamikus korai kiszállás (cashout)
-  - Érvénytelenítés (void) és kiértékelés visszavonása (undo)
+  - Tipp-felfedés lezárás után („Ki mire tippelt?”) és kattintható **Sztori-ranglista** játékosonkénti pontbontással
+  - Érvénytelenítés (void — felszabadítja a zsetonokat) és kiértékelés visszavonása (undo)
 - **QR vendégfelület (HU + EN):** név megadásával belépés letöltés nélkül, 6 karakteres visszatérési kód más telefonhoz, dupla küldés elleni idempotencia gyenge térerőhöz.
 - **Mobil Bíró mód (`/biro/<token>`):** opcionális PIN-nel, 1 kattintásos lezárás / +15 perc / kiértékelés / visszavonás.
 - **Teljes képernyős 16:9 Kivetítő nézet (`/kivetito/<token>`):** élő SSE stream + polling fallback, Top 10 ranglista, nyitott kérdések arány-sávval, animált eredmény-bejelentő overlay, sarok QR-kód.

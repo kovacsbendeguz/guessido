@@ -64,13 +64,14 @@ def judge_panel(token: str):
             elif action == "resolve":
                 outcome_id = request.form.get("winning_outcome_id", "")
                 res = resolve_prediction(g.db, event["id"], prediction_id, outcome_id, actor_label=actor)
+                top_note = f" (legnagyobb: {res['top_winner_name']} +{res['top_points']} pont)" if res.get("top_winner_name") else ""
                 flash(
-                    f"Rögzítve: {res['winning_label_hu']} · {res['winners_count']} nyertes tipp kifizetve!",
+                    f"Rögzítve: {res['winning_label_hu']} · {res['winners_count']} telitalálat{top_note}!",
                     "success",
                 )
             elif action == "void":
                 refunded = void_prediction(g.db, event["id"], prediction_id, actor_label=actor)
-                flash(f"Kérdés érvénytelenítve — {refunded} tipp visszatérítve.", "success")
+                flash(f"Kérdés érvénytelenítve — {refunded} tipp zsetonjai visszakerültek a vendégek keretébe.", "success")
             elif action == "undo":
                 reverted = undo_prediction_result(g.db, event["id"], prediction_id, actor_label=actor)
                 flash(f"Kiértékelés visszavonva ({reverted} tipp visszaállítva).", "success")

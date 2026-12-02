@@ -576,3 +576,64 @@ input:focus, select:focus, textarea:focus {
   background: var(--action);
   color: var(--action-ink);
 }
+
+/* Billing & Barion compliance elements */
+img.no-outline {
+  outline: none;
+}
+
+.footer-brand-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.payment-badge-bar img {
+  height: 28px;
+  width: auto;
+}
+
+.legal-consent-box {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--radius-inner);
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.9rem;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.checkbox-row input[type="checkbox"] {
+  margin-top: 3px;
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+  accent-color: var(--action);
+}
+
+.checkbox-row a {
+  color: var(--action);
+  text-decoration: underline;
+}
+
+.barion-note {
+  display: grid;
+  gap: 8px;
+  padding-top: 8px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.barion-note img {
+  height: 30px;
+  width: auto;
+}

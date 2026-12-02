@@ -1,14 +1,17 @@
 from __future__ import annotations
 
+import math
 import re
 import secrets
 import unicodedata
 from datetime import date, datetime, time, timedelta
-from decimal import Decimal, ROUND_FLOOR, ROUND_HALF_UP
 from zoneinfo import ZoneInfo
 
 RECOVERY_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 RECOVERY_LENGTH = 6
+
+DEFAULT_MAX_TOKENS_PER_PICK = 3
+VALID_POINT_LEVELS = (1, 2, 3)
 
 DEFAULT_PHASE_TIMES = {
     "ceremony_start": "16:00",
@@ -20,88 +23,48 @@ DEFAULT_PHASE_TIMES = {
 }
 
 
-def payout_for(stake: int, odds: Decimal | str) -> int:
-    if stake <= 0:
-        raise ValueError("A tétnek pozitívnak kell lennie.")
-    return int((Decimal(stake) * Decimal(odds)).quantize(Decimal("1"), rounding=ROUND_FLOOR))
+def recommended_token_budget(prediction_count: int) -> int:
+    """Default evening token budget: ~1.5 tokens per question, at least 6."""
+    count = max(0, int(prediction_count))
+    return max(6, math.ceil(count * 1.5))
 
 
-def estimated_pool_odds(total_pool: int, side_pool: int, stake: int = 0) -> Decimal | None:
-    side_total = side_pool + stake
-    if side_total <= 0:
-        return None
-    return (Decimal(total_pool + stake) / Decimal(side_total)).quantize(
-        Decimal("0.01"), rounding=ROUND_HALF_UP
-    )
+def effective_token_budget(event: dict, prediction_count: int) -> int:
+    custom = event.get("token_budget")
+    if custom is not None:
+        return max(3, int(custom))
+    return recommended_token_budget(prediction_count)
 
 
-def cashout_for(
-    stake: int, placed_odds: Decimal | str, current_odds: Decimal | str
-) -> int:
-    current = Decimal(current_odds)
-    if current <= 0:
-        raise ValueError("A jelenlegi szorzónak pozitívnak kell lennie.")
-    rate = Decimal("0.85") * Decimal(placed_odds) / current
-    rate = max(Decimal("0.05"), min(Decimal("0.85"), rate))
-    return max(
-        1,
-        int((Decimal(stake) * rate).quantize(Decimal("1"), rounding=ROUND_FLOOR)),
-    )
+def points_for(tokens: int, points_per_token: int) -> int:
+    if tokens < 1:
+        raise ValueError("Legalább 1 zsetont kell feltenni.")
+    if points_per_token not in VALID_POINT_LEVELS:
+        raise ValueError("A kérdés pontértéke 1, 2 vagy 3 lehet.")
+    return int(tokens) * int(points_per_token)
 
 
-def pool_payouts(
-    picks: list[tuple[str | int, int]], winning_pick_ids: set[str | int]
-) -> dict[str | int, int]:
-    winners = [(pick_id, stake) for pick_id, stake in picks if pick_id in winning_pick_ids]
-    if not winners:
-        return {}
-
-    total_pool = sum(stake for _, stake in picks)
-    winning_pool = sum(stake for _, stake in winners)
-    payouts: dict[str | int, int] = {}
-    fractions: list[tuple[Decimal, str | int]] = []
-    for pick_id, stake in winners:
-        exact = Decimal(total_pool * stake) / Decimal(winning_pool)
-        base = int(exact.quantize(Decimal("1"), rounding=ROUND_FLOOR))
-        payouts[pick_id] = base
-        fractions.append((exact - base, pick_id))
-
-    remainder = total_pool - sum(payouts.values())
-    for _, pick_id in sorted(fractions, key=lambda item: (-item[0], str(item[1])))[:remainder]:
-        payouts[pick_id] += 1
-    return payouts
+def difficulty_stars(points_per_token: int) -> str:
+    lvl = max(1, min(3, int(points_per_token or 1)))
+    return "★" * lvl
 
 
-def validate_outcomes(labels: list[str], odds: list[str]) -> list[tuple[str, Decimal]]:
-    if len(labels) != len(odds):
-        raise ValueError("Minden kimenetelhez adj meg szorzót.")
-
-    outcomes: list[tuple[str, Decimal]] = []
-    for label, raw_odds in zip(labels, odds, strict=True):
-        label = label.strip()
-        if not label:
-            raise ValueError("A kimenetel neve nem lehet üres.")
-        try:
-            value = Decimal(str(raw_odds).replace(",", "."))
-        except Exception as exc:
-            raise ValueError("A szorzó csak szám lehet.") from exc
-        if not value.is_finite() or value < Decimal("1.01") or value > Decimal("100"):
-            raise ValueError("A szorzó 1,01 és 100 között lehet.")
-        outcomes.append((label, value.quantize(Decimal("0.01"))))
-
-    if len(outcomes) < 2:
-        raise ValueError("Adj meg legalább két kimenetelt.")
-    if len({label.casefold() for label, _ in outcomes}) != len(outcomes):
-        raise ValueError("A kimenetelek neve legyen egyedi.")
-    return outcomes
+def validate_points_per_token(raw) -> int:
+    try:
+        value = int(raw)
+    except Exception as exc:
+        raise ValueError("A kérdés nehézségi szintje 1, 2 vagy 3 lehet.") from exc
+    if value not in VALID_POINT_LEVELS:
+        raise ValueError("A kérdés nehézségi szintje 1, 2 vagy 3 lehet.")
+    return value
 
 
-def validate_pool_outcomes(labels: list[str]) -> list[str]:
+def validate_outcome_labels(labels: list[str]) -> list[str]:
     cleaned = [label.strip() for label in labels if label.strip()]
     if len(cleaned) < 2:
-        raise ValueError("Adj meg legalább két kimenetelt.")
+        raise ValueError("Adj meg legalább két válaszlehetőséget.")
     if len({label.casefold() for label in cleaned}) != len(cleaned):
-        raise ValueError("A kimenetelek neve legyen egyedi.")
+        raise ValueError("A válaszlehetőségek neve legyen egyedi.")
     return cleaned
 
 

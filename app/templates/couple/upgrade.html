@@ -55,7 +55,27 @@
         <input name="billing_address" type="text" required value="{{ form.get('billing_address', '') }}" placeholder="Példa utca 12.">
       </div>
 
-      <button type="submit" class="btn btn-primary btn-block">Megrendelés és aktiválás →</button>
+      <div class="legal-consent-box">
+        <label class="checkbox-row">
+          <input type="checkbox" name="accept_terms" value="1" required {{ 'checked' if form.get('accept_terms') == '1' }}>
+          <span>Elolvastam és elfogadom az <a href="{{ url_for('marketing.legal_page', doc_name='aszf') }}" target="_blank" rel="noopener">Általános Szerződési Feltételeket (ÁSZF)</a> és az <a href="{{ url_for('marketing.legal_page', doc_name='adatkezeles') }}" target="_blank" rel="noopener">Adatkezelési tájékoztatót</a>.</span>
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" name="accept_immediate_service" value="1" required {{ 'checked' if form.get('accept_immediate_service') == '1' }}>
+          <span>Kifejezetten kérem a digitális szolgáltatás (csomagbővítés) azonnali aktiválását sikeres fizetés után, és tudomásul veszem, hogy a teljesítés megkezdésével elveszítem a 14 napos elállási jogomat.</span>
+        </label>
+      </div>
+
+      {% if BILLING_PROVIDER == 'barion' %}
+        <button type="submit" class="btn btn-primary btn-block">Fizetési kötelezettséggel járó megrendelés · Tovább a Barionra →</button>
+      {% else %}
+        <button type="submit" class="btn btn-primary btn-block">Fizetési kötelezettséggel járó megrendelés →</button>
+      {% endif %}
+
+      <div class="barion-note">
+        <img class="no-outline" src="{{ url_for('static', filename='barion-payments.svg') }}" alt="Barion, Visa, Mastercard, Apple Pay, Google Pay" height="30">
+        <small>Az online bankkártyás és egyéb fizetési módok a Barion rendszerén keresztül valósulnak meg. A bankkártya, illetve egyéb fizetéssel kapcsolatos adatok a kereskedőhöz nem jutnak el. A szolgáltatást nyújtó Barion Payment Zrt. a Magyar Nemzeti Bank felügyelete alatt álló intézmény, engedélyének száma: H-EN-I-1064/2013.</small>
+      </div>
     </form>
 
     {% if orders %}
@@ -63,7 +83,12 @@
       <h3>Korábbi megrendelések</h3>
       <ul style="padding-left:18px;">
         {% for o in orders %}
-          <li>{{ o.created_at|localtime }} · {{ PLANS[o.plan_tier].name_hu }} · <strong>{{ o.total_amount|huf }}</strong> ({{ o.status }})</li>
+          <li>
+            {{ o.created_at|localtime }} · {{ PLANS[o.plan_tier].name_hu }} ·
+            <strong class="num">{{ o.total_amount|huf }}</strong>
+            ({{ o.status|hu_status }})
+            {% if o.invoice_number %} · Számla: <code>{{ o.invoice_number }}</code>{% endif %}
+          </li>
         {% endfor %}
       </ul>
     {% endif %}

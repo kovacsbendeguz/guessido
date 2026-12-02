@@ -14,7 +14,7 @@ def build_event_summary(db, event: dict) -> dict:
         {
             "rank": int(r["rank"]),
             "name": r["display_name"],
-            "balance": int(r["balance"]),
+            "points": int(r["points"]),
             "wins": int(r["wins"]),
             "total_picks": int(r["total_picks"]),
         }
@@ -25,20 +25,20 @@ def build_event_summary(db, event: dict) -> dict:
         """
         SELECT
             (SELECT count(*) FROM players WHERE event_id = %s AND active = TRUE) AS guests_count,
-            (SELECT count(*) FROM predictions WHERE event_id = %s) AS predictions_count,
+            (SELECT count(*) FROM predictions WHERE event_id = %s AND status != 'void') AS predictions_count,
             (SELECT count(*) FROM predictions WHERE event_id = %s AND status = 'resolved') AS resolved_count,
-            (SELECT count(*) FROM picks WHERE event_id = %s AND result NOT IN ('cancelled', 'cashed_out')) AS total_picks,
-            (SELECT COALESCE(sum(stake), 0) FROM picks WHERE event_id = %s AND result NOT IN ('cancelled', 'cashed_out')) AS total_tokens_wagered
+            (SELECT count(*) FROM picks WHERE event_id = %s AND result != 'void') AS total_picks,
+            (SELECT COALESCE(sum(tokens), 0) FROM picks WHERE event_id = %s AND result != 'void') AS total_tokens_played
         """,
         (event["id"], event["id"], event["id"], event["id"], event["id"]),
     ).fetchone()
 
     popular = db.execute(
         """
-        SELECT p.question_hu, p.question_en, count(pk.id) AS pick_count, COALESCE(sum(pk.stake), 0) AS total_tokens
+        SELECT p.question_hu, p.question_en, count(pk.id) AS pick_count, COALESCE(sum(pk.tokens), 0) AS total_tokens
         FROM predictions p
         JOIN picks pk ON pk.prediction_id = p.id
-        WHERE p.event_id = %s AND pk.result NOT IN ('cancelled', 'cashed_out')
+        WHERE p.event_id = %s AND pk.result != 'void'
         GROUP BY p.id
         ORDER BY pick_count DESC, total_tokens DESC
         LIMIT 1
@@ -46,31 +46,28 @@ def build_event_summary(db, event: dict) -> dict:
         (event["id"],),
     ).fetchone()
 
-    biggest_win = db.execute(
+    biggest_hit = db.execute(
         """
-        SELECT pl.display_name, pk.stake, pk.payout, pk.locked_odds, p.question_hu, o.label_hu
+        SELECT pl.display_name, pk.tokens, pk.points_awarded, p.points_per_token, p.question_hu, o.label_hu
         FROM picks pk
         JOIN players pl ON pl.id = pk.player_id
         JOIN predictions p ON p.id = pk.prediction_id
         JOIN outcomes o ON o.id = pk.outcome_id
-        WHERE pk.event_id = %s AND pk.result = 'won' AND pk.payout IS NOT NULL
-        ORDER BY pk.payout DESC
+        WHERE pk.event_id = %s AND pk.result = 'won' AND pk.points_awarded IS NOT NULL
+        ORDER BY pk.points_awarded DESC, p.points_per_token DESC, pk.tokens DESC
         LIMIT 1
         """,
         (event["id"],),
     ).fetchone()
 
-    biggest_upset = db.execute(
+    most_accurate = db.execute(
         """
-        SELECT pl.display_name, pk.stake, pk.payout,
-               ROUND((pk.payout::numeric / NULLIF(pk.stake, 0)), 2) AS realized_odds,
-               p.question_hu, o.label_hu
-        FROM picks pk
-        JOIN players pl ON pl.id = pk.player_id
-        JOIN predictions p ON p.id = pk.prediction_id
-        JOIN outcomes o ON o.id = pk.outcome_id
-        WHERE pk.event_id = %s AND pk.result = 'won' AND pk.payout IS NOT NULL AND pk.stake > 0
-        ORDER BY realized_odds DESC, pk.payout DESC
+        SELECT pl.display_name, count(pk.id) AS wins_count
+        FROM players pl
+        JOIN picks pk ON pk.player_id = pl.id
+        WHERE pl.event_id = %s AND pk.result = 'won'
+        GROUP BY pl.id
+        ORDER BY wins_count DESC, pl.points DESC
         LIMIT 1
         """,
         (event["id"],),
@@ -81,9 +78,9 @@ def build_event_summary(db, event: dict) -> dict:
         SELECT pl.display_name, count(pk.id) AS picks_count
         FROM players pl
         JOIN picks pk ON pk.player_id = pl.id
-        WHERE pl.event_id = %s AND pk.result NOT IN ('cancelled', 'cashed_out')
+        WHERE pl.event_id = %s AND pk.result != 'void'
         GROUP BY pl.id
-        ORDER BY picks_count DESC
+        ORDER BY picks_count DESC, pl.points DESC
         LIMIT 1
         """,
         (event["id"],),
@@ -98,26 +95,23 @@ def build_event_summary(db, event: dict) -> dict:
         "predictions_count": int(totals["predictions_count"]),
         "resolved_count": int(totals["resolved_count"]),
         "total_picks": int(totals["total_picks"]),
-        "total_tokens_wagered": int(totals["total_tokens_wagered"]),
+        "total_tokens_played": int(totals["total_tokens_played"]),
         "most_popular": dict(popular) if popular else None,
-        "biggest_win": {
-            "name": biggest_win["display_name"],
-            "stake": int(biggest_win["stake"]),
-            "payout": int(biggest_win["payout"]),
-            "question_hu": biggest_win["question_hu"],
-            "outcome_hu": biggest_win["label_hu"],
+        "biggest_hit": {
+            "name": biggest_hit["display_name"],
+            "tokens": int(biggest_hit["tokens"]),
+            "points_per_token": int(biggest_hit["points_per_token"]),
+            "points": int(biggest_hit["points_awarded"]),
+            "question_hu": biggest_hit["question_hu"],
+            "outcome_hu": biggest_hit["label_hu"],
         }
-        if biggest_win
+        if biggest_hit
         else None,
-        "biggest_upset": {
-            "name": biggest_upset["display_name"],
-            "realized_odds": str(biggest_upset["realized_odds"]),
-            "stake": int(biggest_upset["stake"]),
-            "payout": int(biggest_upset["payout"]),
-            "question_hu": biggest_upset["question_hu"],
-            "outcome_hu": biggest_upset["label_hu"],
+        "most_accurate": {
+            "name": most_accurate["display_name"],
+            "wins_count": int(most_accurate["wins_count"]),
         }
-        if biggest_upset
+        if most_accurate
         else None,
         "most_active": {
             "name": most_active["display_name"],
@@ -159,7 +153,6 @@ def render_share_card_png(
     accent = theme["accent"]
     surface = theme["surface"]
 
-    # Outer subtle frame
     pad = 60 if format_kind == "story" else 36
     draw.rounded_rectangle(
         [pad, pad, width - pad, height - pad],
@@ -182,11 +175,10 @@ def render_share_card_png(
         if meta:
             draw.text((width // 2, 345), meta, fill=ink, font=sub_font, anchor="mm")
 
-        # Stat strip
         stats = [
             (str(summary["guests_count"]), "vendég"),
             (str(summary["total_picks"]), "tipp"),
-            (f"{summary['total_tokens_wagered']:,}".replace(",", " "), "zseton"),
+            (str(summary["total_tokens_played"]), "zseton"),
         ]
         col_w = (width - pad * 2 - 80) // 3
         y_stat = 450
@@ -197,7 +189,6 @@ def render_share_card_png(
             draw.text((cx, y_stat + 64), val, fill=accent, font=h2_font, anchor="mm")
             draw.text((cx, y_stat + 126), lbl, fill=ink, font=small_font, anchor="mm")
 
-        # Podium
         draw.text((width // 2, 720), "A DOBOGÓ", fill=accent, font=h2_font, anchor="mm")
         medals = ["1.", "2.", "3."]
         y = 800
@@ -205,17 +196,17 @@ def render_share_card_png(
             draw.rounded_rectangle([pad + 50, y, width - pad - 50, y + 130], radius=24, fill=theme["paper"])
             draw.text((pad + 105, y + 65), medals[idx], fill=accent, font=h2_font, anchor="lm")
             draw.text((pad + 185, y + 65), row["name"][:24], fill=ink, font=body_font, anchor="lm")
-            bal_txt = f"{row['balance']:,} zseton".replace(",", " ")
-            draw.text((width - pad - 90, y + 65), bal_txt, fill=accent, font=h2_font, anchor="rm")
+            pts_txt = f"{row['points']} pont"
+            draw.text((width - pad - 90, y + 65), pts_txt, fill=accent, font=h2_font, anchor="rm")
             y += 155
 
-        if summary.get("biggest_win"):
-            bw = summary["biggest_win"]
+        if summary.get("biggest_hit"):
+            bh = summary["biggest_hit"]
             draw.rounded_rectangle([pad + 50, y + 40, width - pad - 50, y + 230], radius=24, fill=theme["paper"])
             draw.text((width // 2, y + 95), "LEGNAGYOBB TALÁLAT", fill=accent, font=small_font, anchor="mm")
             draw.text(
                 (width // 2, y + 155),
-                f"{bw['name']} · +{bw['payout']:,} zseton".replace(",", " "),
+                f"{bh['name']} · +{bh['points']} pont",
                 fill=ink,
                 font=h2_font,
                 anchor="mm",
@@ -233,16 +224,16 @@ def render_share_card_png(
         draw.text((90, 145), summary["event_title"], fill=ink, font=title_font)
         draw.text(
             (90, 225),
-            f"{summary['guests_count']} vendég · {summary['total_picks']} tipp · {summary['total_tokens_wagered']:,} zseton".replace(",", " "),
+            f"{summary['guests_count']} vendég · {summary['total_picks']} tipp · {summary['total_tokens_played']} zseton",
             fill=ink,
             font=body_font,
         )
 
         y = 295
         for idx, row in enumerate(summary.get("podium", [])[:3]):
-            bal_txt = f"{row['balance']:,} zseton".replace(",", " ")
+            pts_txt = f"{row['points']} pont"
             draw.text((90, y), f"{idx + 1}.  {row['name'][:26]}", fill=ink, font=h2_font)
-            draw.text((width - 90, y), bal_txt, fill=accent, font=h2_font, anchor="ra")
+            draw.text((width - 90, y), pts_txt, fill=accent, font=h2_font, anchor="ra")
             y += 62
 
         draw.text((90, height - 92), f"{brand_name} · {brand_domain}", fill=accent, font=small_font)

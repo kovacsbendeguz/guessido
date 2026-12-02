@@ -43,7 +43,7 @@
           <li class="proj-leader-row {{ 'top-' ~ r.rank if r.rank <= 3 }}">
             <span class="proj-rank">{{ r.rank }}</span>
             <span class="proj-name">{{ r.name }}</span>
-            <span class="proj-balance">{{ r.balance|tokens }}</span>
+            <span class="proj-balance">{{ r.points }} pt</span>
           </li>
         {% endfor %}
       </ol>
@@ -55,15 +55,17 @@
         <div class="proj-questions" data-proj-questions>
           {% for q in state.open_predictions %}
             <div class="proj-q-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;font-size:0.86rem;opacity:0.82;">
+                <strong>{{ q.stars }} · {{ q.points_per_token }} pt/zseton</strong>
+                <span class="num">{{ q.pick_count }} tipp</span>
+              </div>
               <h3>{{ q.question_hu }}</h3>
               <div class="proj-q-outcomes">
                 {% for o in q.outcomes %}
                   <div class="proj-q-item">
                     <div class="proj-q-out">
                       <span>{{ o.label_hu }}</span>
-                      <strong class="num">{{ o.share_pct }}%</strong>
                     </div>
-                    <div class="proj-q-bar"><div style="width:{{ o.share_pct }}%"></div></div>
                   </div>
                 {% endfor %}
               </div>
@@ -76,7 +78,7 @@
         <div class="proj-qr-svg">{{ qr_svg|safe }}</div>
         <div>
           <strong class="proj-qr-title">Játssz te is!</strong>
-          <span class="proj-qr-sub">Olvasd be a kódot a telefonoddal. {{ event.starting_balance|tokens }} ingyenes zsetont kapsz, letöltés nélkül.</span>
+          <span class="proj-qr-sub">Olvasd be a kódot a telefonoddal! {{ state.token_budget }} ingyen zseton · 1–3 zseton/kérdés · letöltés nélkül.</span>
           <span class="proj-qr-url">{{ join_url.replace('https://', '').replace('http://', '') }}</span>
         </div>
       </div>

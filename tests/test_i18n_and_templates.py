@@ -30,8 +30,10 @@ class I18nTemplatesAndAssetsTests(unittest.TestCase):
         for tpl in (BASE_DIR / "app" / "templates").rglob("*.html"):
             for key in t_re.findall(tpl.read_text(encoding="utf-8")):
                 self.assertIn(key, hu, f"Missing i18n key '{key}' in {tpl}")
-        for status in ("pending", "won", "lost", "refunded", "cancelled", "cashed_out"):
+        for status in ("pending", "won", "lost", "void"):
             self.assertIn(f"status_{status}", hu)
+        for level in (1, 2, 3):
+            self.assertIn(f"level_{level}", hu)
 
     def test_no_forbidden_trademark_or_gambling_wording_in_ui(self):
         forbidden = ["tippmix", "fogadásaim", "fogadás elküldése", "fogadás lezárása"]
@@ -106,18 +108,19 @@ class I18nTemplatesAndAssetsTests(unittest.TestCase):
             "venue_name": "Napfény Pajta",
             "guests_count": 94,
             "total_picks": 412,
-            "total_tokens_wagered": 52400,
+            "total_tokens_played": 780,
             "podium": [
-                {"rank": 1, "name": "Szabó Eszter", "balance": 2450, "wins": 6, "total_picks": 8},
-                {"rank": 2, "name": "Kovács Marci", "balance": 1980, "wins": 5, "total_picks": 9},
-                {"rank": 3, "name": "Nagy Gábor", "balance": 1640, "wins": 4, "total_picks": 7},
+                {"rank": 1, "name": "Szabó Eszter", "points": 22, "wins": 6, "total_picks": 8},
+                {"rank": 2, "name": "Kovács Marci", "points": 18, "wins": 5, "total_picks": 9},
+                {"rank": 3, "name": "Nagy Gábor", "points": 15, "wins": 4, "total_picks": 7},
             ],
-            "biggest_win": {
+            "biggest_hit": {
                 "name": "Szabó Eszter",
-                "payout": 1120,
-                "stake": 200,
-                "question_hu": "Sír a vőlegény?",
-                "outcome_hu": "Igen",
+                "points": 9,
+                "tokens": 3,
+                "points_per_token": 3,
+                "question_hu": "Ki táncol először?",
+                "outcome_hu": "Józsi",
             },
         }
         for fmt in ("story", "og"):

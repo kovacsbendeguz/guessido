@@ -1,22 +1,58 @@
 {
   "version": "1.0.0",
   "categories": [
-    { "id": "szertartas", "label_hu": "Szertartás", "label_en": "Ceremony" },
-    { "id": "beszedek", "label_hu": "Beszédek & pohárköszöntők", "label_en": "Speeches & Toasts" },
-    { "id": "menyasszonytanc", "label_hu": "Menyasszonytánc", "label_en": "Bride's Dance" },
-    { "id": "zene", "label_hu": "Zene & buli", "label_en": "Music & Party" },
-    { "id": "etel", "label_hu": "Vacsora & torta", "label_en": "Dinner & Cake" },
-    { "id": "ital", "label_hu": "Italok & koccintás", "label_en": "Drinks & Bar" },
-    { "id": "ejfeli_menu", "label_hu": "Éjféli menü & újruha", "label_en": "Midnight Feast & Outfit" },
-    { "id": "vofely", "label_hu": "Vőfély & ceremóniamester", "label_en": "MC & Traditions" },
-    { "id": "vicces", "label_hu": "Vicces & váratlan", "label_en": "Fun & Wildcards" }
+    {
+      "id": "szertartas",
+      "label_hu": "Szertartás",
+      "label_en": "Ceremony"
+    },
+    {
+      "id": "beszedek",
+      "label_hu": "Beszédek & pohárköszöntők",
+      "label_en": "Speeches & Toasts"
+    },
+    {
+      "id": "menyasszonytanc",
+      "label_hu": "Menyasszonytánc",
+      "label_en": "Bride's Dance"
+    },
+    {
+      "id": "zene",
+      "label_hu": "Zene & buli",
+      "label_en": "Music & Party"
+    },
+    {
+      "id": "etel",
+      "label_hu": "Vacsora & torta",
+      "label_en": "Dinner & Cake"
+    },
+    {
+      "id": "ital",
+      "label_hu": "Italok & koccintás",
+      "label_en": "Drinks & Bar"
+    },
+    {
+      "id": "ejfeli_menu",
+      "label_hu": "Éjféli menü & újruha",
+      "label_en": "Midnight Feast & Outfit"
+    },
+    {
+      "id": "vofely",
+      "label_hu": "Vőfély & ceremóniamester",
+      "label_en": "MC & Traditions"
+    },
+    {
+      "id": "vicces",
+      "label_hu": "Vicces & váratlan",
+      "label_en": "Fun & Wildcards"
+    }
   ],
   "questions": [
     {
       "id": "szertartas_01",
       "category": "szertartas",
       "question_type": "yes_no",
-      "default_pricing_model": "pool",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "ceremony_start",
       "question_hu": "Elsírja magát a vőlegény a szertartáson?",
@@ -24,16 +60,26 @@
       "resolution_rule_hu": "Igen, ha látható könnycsepp gördül le az arcán vagy zsebkendőt használ a szertartás alatt.",
       "resolution_rule_en": "Yes if a visible tear rolls down his cheek or he wipes his eyes with a tissue during the ceremony.",
       "default_outcomes": [
-        { "label_hu": "Igen, lesz könny", "label_en": "Yes, tears will flow", "odds": "1.75" },
-        { "label_hu": "Nem, kemény marad", "label_en": "No, stays dry-eyed", "odds": "2.05" }
+        {
+          "label_hu": "Igen, lesz könny",
+          "label_en": "Yes, tears will flow"
+        },
+        {
+          "label_hu": "Nem, kemény marad",
+          "label_en": "No, stays dry-eyed"
+        }
       ],
-      "tags": ["crowd_favorite", "classic", "family_friendly"]
+      "tags": [
+        "crowd_favorite",
+        "classic",
+        "family_friendly"
+      ]
     },
     {
       "id": "szertartas_02",
       "category": "szertartas",
       "question_type": "choice",
-      "default_pricing_model": "pool",
+      "points_per_token": 2,
       "default_outcome_display": "cards",
       "suggested_close_phase": "ceremony_start",
       "question_hu": "Ki sír el hamarabb a pár közül a szertartáson?",
@@ -41,17 +87,29 @@
       "resolution_rule_hu": "Az első látható könnyezés vagy szem-törlés számít a bevonulástól az aláírásig.",
       "resolution_rule_en": "The first visible tear or eye-wipe from the processional through signing counts.",
       "default_outcomes": [
-        { "label_hu": "A menyasszony", "label_en": "The bride", "odds": "1.90" },
-        { "label_hu": "A vőlegény", "label_en": "The groom", "odds": "2.40" },
-        { "label_hu": "Egyikük sem", "label_en": "Neither of them", "odds": "3.80" }
+        {
+          "label_hu": "A menyasszony",
+          "label_en": "The bride"
+        },
+        {
+          "label_hu": "A vőlegény",
+          "label_en": "The groom"
+        },
+        {
+          "label_hu": "Egyikük sem",
+          "label_en": "Neither of them"
+        }
       ],
-      "tags": ["crowd_favorite", "classic"]
+      "tags": [
+        "crowd_favorite",
+        "classic"
+      ]
     },
     {
       "id": "szertartas_03",
       "category": "szertartas",
       "question_type": "time",
-      "default_pricing_model": "fixed",
+      "points_per_token": 2,
       "default_outcome_display": "cards",
       "suggested_close_phase": "ceremony_start",
       "question_hu": "Mennyit késik a szertartás kezdése a kiírthoz képest?",
@@ -59,17 +117,29 @@
       "resolution_rule_hu": "A hivatalosan kiírt időpont és a bevonuló zene elindulása közötti különbség számít.",
       "resolution_rule_en": "Measured from the scheduled time until the processional music begins.",
       "default_outcomes": [
-        { "label_hu": "Pontos (0–4 perc)", "label_en": "On time (0–4 min)", "odds": "2.40" },
-        { "label_hu": "5–14 perc késés", "label_en": "5–14 min late", "odds": "1.85" },
-        { "label_hu": "15+ perc késés", "label_en": "15+ min late", "odds": "3.10" }
+        {
+          "label_hu": "Pontos (0–4 perc)",
+          "label_en": "On time (0–4 min)"
+        },
+        {
+          "label_hu": "5–14 perc késés",
+          "label_en": "5–14 min late"
+        },
+        {
+          "label_hu": "15+ perc késés",
+          "label_en": "15+ min late"
+        }
       ],
-      "tags": ["classic", "family_friendly"]
+      "tags": [
+        "classic",
+        "family_friendly"
+      ]
     },
     {
       "id": "szertartas_04",
       "category": "szertartas",
       "question_type": "choice",
-      "default_pricing_model": "pool",
+      "points_per_token": 2,
       "default_outcome_display": "cards",
       "suggested_close_phase": "ceremony_start",
       "question_hu": "Melyikük mondja hangosabban a boldogító igent?",
@@ -77,17 +147,29 @@
       "resolution_rule_hu": "A bíró (tanú/vőfély) és a környező vendégek ítélete alapján.",
       "resolution_rule_en": "Decided by the judge based on audible volume at the ceremony.",
       "default_outcomes": [
-        { "label_hu": "A vőlegény", "label_en": "The groom", "odds": "1.85" },
-        { "label_hu": "A menyasszony", "label_en": "The bride", "odds": "2.15" },
-        { "label_hu": "Döntetlen", "label_en": "Too close to call", "odds": "3.50" }
+        {
+          "label_hu": "A vőlegény",
+          "label_en": "The groom"
+        },
+        {
+          "label_hu": "A menyasszony",
+          "label_en": "The bride"
+        },
+        {
+          "label_hu": "Döntetlen",
+          "label_en": "Too close to call"
+        }
       ],
-      "tags": ["classic", "family_friendly"]
+      "tags": [
+        "classic",
+        "family_friendly"
+      ]
     },
     {
       "id": "szertartas_05",
       "category": "szertartas",
       "question_type": "number",
-      "default_pricing_model": "fixed",
+      "points_per_token": 2,
       "default_outcome_display": "cards",
       "suggested_close_phase": "ceremony_start",
       "question_hu": "Hány másodpercig tart az első házastársi csók?",
@@ -95,17 +177,29 @@
       "resolution_rule_hu": "A bíró stopperrel vagy hangos számolással méri az első csók hosszát.",
       "resolution_rule_en": "Timed by the judge from lips touching to parting.",
       "default_outcomes": [
-        { "label_hu": "Rövid (0–3 mp)", "label_en": "Short (0–3 sec)", "odds": "2.60" },
-        { "label_hu": "Közepes (4–6 mp)", "label_en": "Medium (4–6 sec)", "odds": "1.90" },
-        { "label_hu": "Hosszú (7+ mp)", "label_en": "Long (7+ sec)", "odds": "2.80" }
+        {
+          "label_hu": "Rövid (0–3 mp)",
+          "label_en": "Short (0–3 sec)"
+        },
+        {
+          "label_hu": "Közepes (4–6 mp)",
+          "label_en": "Medium (4–6 sec)"
+        },
+        {
+          "label_hu": "Hosszú (7+ mp)",
+          "label_en": "Long (7+ sec)"
+        }
       ],
-      "tags": ["crowd_favorite", "classic"]
+      "tags": [
+        "crowd_favorite",
+        "classic"
+      ]
     },
     {
       "id": "szertartas_06",
       "category": "szertartas",
       "question_type": "yes_no",
-      "default_pricing_model": "fixed",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "ceremony_start",
       "question_hu": "Csörög vagy pityeg valakinek a telefonja a szertartás közben?",
@@ -113,16 +207,25 @@
       "resolution_rule_hu": "Bármely hallható csörgés vagy értesítési hang a szertartás alatt Igennek számít.",
       "resolution_rule_en": "Any audible ringtone or notification sound during the ceremony counts as Yes.",
       "default_outcomes": [
-        { "label_hu": "Igen, megszólal", "label_en": "Yes, a phone goes off", "odds": "2.30" },
-        { "label_hu": "Nem, mindenki lehalkította", "label_en": "No, everyone muted", "odds": "1.65" }
+        {
+          "label_hu": "Igen, megszólal",
+          "label_en": "Yes, a phone goes off"
+        },
+        {
+          "label_hu": "Nem, mindenki lehalkította",
+          "label_en": "No, everyone muted"
+        }
       ],
-      "tags": ["classic", "family_friendly"]
+      "tags": [
+        "classic",
+        "family_friendly"
+      ]
     },
     {
       "id": "szertartas_07",
       "category": "szertartas",
       "question_type": "yes_no",
-      "default_pricing_model": "fixed",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "ceremony_start",
       "question_hu": "Félresikerül vagy akadozik a gyűrű felhúzása?",
@@ -130,16 +233,24 @@
       "resolution_rule_hu": "Igen, ha rossz kézre/ujjra próbálják, megakad a gyűrű vagy leesik.",
       "resolution_rule_en": "Yes if tried on the wrong finger/hand, gets stuck noticeably, or drops.",
       "default_outcomes": [
-        { "label_hu": "Igen, lesz kis baki", "label_en": "Yes, a tiny fumble", "odds": "2.70" },
-        { "label_hu": "Nem, simán felmegy", "label_en": "No, smooth placement", "odds": "1.50" }
+        {
+          "label_hu": "Igen, lesz kis baki",
+          "label_en": "Yes, a tiny fumble"
+        },
+        {
+          "label_hu": "Nem, simán felmegy",
+          "label_en": "No, smooth placement"
+        }
       ],
-      "tags": ["classic"]
+      "tags": [
+        "classic"
+      ]
     },
     {
       "id": "szertartas_08",
       "category": "szertartas",
       "question_type": "number",
-      "default_pricing_model": "fixed",
+      "points_per_token": 2,
       "default_outcome_display": "cards",
       "suggested_close_phase": "ceremony_start",
       "question_hu": "Hány percig tart összesen a szertartás?",
@@ -147,17 +258,28 @@
       "resolution_rule_hu": "A bevonulás kezdetétől a kivonulásig mért teljes időtartam.",
       "resolution_rule_en": "Total duration from the start of the processional to the recessional.",
       "default_outcomes": [
-        { "label_hu": "25 perc alatt", "label_en": "Under 25 minutes", "odds": "2.30" },
-        { "label_hu": "25–40 perc", "label_en": "25–40 minutes", "odds": "1.80" },
-        { "label_hu": "40 perc felett", "label_en": "Over 40 minutes", "odds": "2.90" }
+        {
+          "label_hu": "25 perc alatt",
+          "label_en": "Under 25 minutes"
+        },
+        {
+          "label_hu": "25–40 perc",
+          "label_en": "25–40 minutes"
+        },
+        {
+          "label_hu": "40 perc felett",
+          "label_en": "Over 40 minutes"
+        }
       ],
-      "tags": ["family_friendly"]
+      "tags": [
+        "family_friendly"
+      ]
     },
     {
       "id": "szertartas_09",
       "category": "szertartas",
       "question_type": "yes_no",
-      "default_pricing_model": "fixed",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "ceremony_start",
       "question_hu": "Esett-e vagy elered-e az eső a szertartás alatt?",
@@ -165,16 +287,24 @@
       "resolution_rule_hu": "Igen, ha látható esőcsepp esik a helyszínen a szertartás ideje alatt.",
       "resolution_rule_en": "Yes if visible rain falls at the venue during the ceremony.",
       "default_outcomes": [
-        { "label_hu": "Igen, esni fog", "label_en": "Yes, it rains", "odds": "3.40" },
-        { "label_hu": "Nem, száraz marad", "label_en": "No, stays dry", "odds": "1.35" }
+        {
+          "label_hu": "Igen, esni fog",
+          "label_en": "Yes, it rains"
+        },
+        {
+          "label_hu": "Nem, száraz marad",
+          "label_en": "No, stays dry"
+        }
       ],
-      "tags": ["family_friendly"]
+      "tags": [
+        "family_friendly"
+      ]
     },
     {
       "id": "szertartas_10",
       "category": "szertartas",
       "question_type": "guest_name",
-      "default_pricing_model": "pool",
+      "points_per_token": 3,
       "default_outcome_display": "dropdown",
       "suggested_close_phase": "ceremony_start",
       "question_hu": "Melyik vendég kapja elő először a zsebkendőt a szertartáson?",
@@ -182,20 +312,37 @@
       "resolution_rule_hu": "A listán szereplő vendégek közül az első, aki láthatóan szemet töröl a szertartás alatt.",
       "resolution_rule_en": "First person from the list seen wiping tears during the ceremony.",
       "default_outcomes": [
-        { "label_hu": "Menyasszony édesanyja", "label_en": "Mother of the bride", "odds": "1.90" },
-        { "label_hu": "Vőlegény édesanyja", "label_en": "Mother of the groom", "odds": "2.30" },
-        { "label_hu": "Menyasszony tanúja", "label_en": "Maid of honor", "odds": "3.20" },
-        { "label_hu": "Vőlegény tanúja", "label_en": "Best man", "odds": "4.50" },
-        { "label_hu": "Más vendég", "label_en": "Another guest", "odds": "3.00" }
+        {
+          "label_hu": "Menyasszony édesanyja",
+          "label_en": "Mother of the bride"
+        },
+        {
+          "label_hu": "Vőlegény édesanyja",
+          "label_en": "Mother of the groom"
+        },
+        {
+          "label_hu": "Menyasszony tanúja",
+          "label_en": "Maid of honor"
+        },
+        {
+          "label_hu": "Vőlegény tanúja",
+          "label_en": "Best man"
+        },
+        {
+          "label_hu": "Más vendég",
+          "label_en": "Another guest"
+        }
       ],
-      "tags": ["crowd_favorite", "classic"]
+      "tags": [
+        "crowd_favorite",
+        "classic"
+      ]
     },
-
     {
       "id": "beszedek_01",
       "category": "beszedek",
       "question_type": "number",
-      "default_pricing_model": "fixed",
+      "points_per_token": 2,
       "default_outcome_display": "cards",
       "suggested_close_phase": "speeches_start",
       "question_hu": "Hány percig tart a leghosszabb pohárköszöntő?",
@@ -203,17 +350,29 @@
       "resolution_rule_hu": "A leghosszabb beszéd első mondatától a koccintásig mért ideje.",
       "resolution_rule_en": "Timed from the first sentence to the final toast of the longest speech.",
       "default_outcomes": [
-        { "label_hu": "3 perc alatt", "label_en": "Under 3 minutes", "odds": "2.50" },
-        { "label_hu": "3–6 perc", "label_en": "3–6 minutes", "odds": "1.80" },
-        { "label_hu": "6 perc felett", "label_en": "Over 6 minutes", "odds": "2.70" }
+        {
+          "label_hu": "3 perc alatt",
+          "label_en": "Under 3 minutes"
+        },
+        {
+          "label_hu": "3–6 perc",
+          "label_en": "3–6 minutes"
+        },
+        {
+          "label_hu": "6 perc felett",
+          "label_en": "Over 6 minutes"
+        }
       ],
-      "tags": ["crowd_favorite", "classic"]
+      "tags": [
+        "crowd_favorite",
+        "classic"
+      ]
     },
     {
       "id": "beszedek_02",
       "category": "beszedek",
       "question_type": "yes_no",
-      "default_pricing_model": "pool",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "speeches_start",
       "question_hu": "Olvas-e papírról vagy telefonról valamelyik beszédmondó?",
@@ -221,16 +380,25 @@
       "resolution_rule_hu": "Igen, ha bárki láthatóan papírból, kártyáról vagy telefonról puskázik a beszéde közben.",
       "resolution_rule_en": "Yes if any speaker visibly reads from paper, cards, or a phone.",
       "default_outcomes": [
-        { "label_hu": "Igen, lesz puskázás", "label_en": "Yes, notes will appear", "odds": "1.45" },
-        { "label_hu": "Nem, mindenki fejből mondja", "label_en": "No, all from memory", "odds": "2.80" }
+        {
+          "label_hu": "Igen, lesz puskázás",
+          "label_en": "Yes, notes will appear"
+        },
+        {
+          "label_hu": "Nem, mindenki fejből mondja",
+          "label_en": "No, all from memory"
+        }
       ],
-      "tags": ["classic", "family_friendly"]
+      "tags": [
+        "classic",
+        "family_friendly"
+      ]
     },
     {
       "id": "beszedek_03",
       "category": "beszedek",
       "question_type": "yes_no",
-      "default_pricing_model": "pool",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "speeches_start",
       "question_hu": "Elhangzik-e egy kínos gyerekkori vagy egyetemi sztori a beszédekben?",
@@ -238,16 +406,25 @@
       "resolution_rule_hu": "Igen, ha a menyasszony vagy a vőlegény láthatóan elpirul / fogja a fejét egy sztorinál.",
       "resolution_rule_en": "Yes if either the bride or groom visibly blushes or facepalms during a story.",
       "default_outcomes": [
-        { "label_hu": "Igen, előkerül egy sztori", "label_en": "Yes, a story comes out", "odds": "1.65" },
-        { "label_hu": "Nem, minden szalonképes marad", "label_en": "No, kept completely PG", "odds": "2.25" }
+        {
+          "label_hu": "Igen, előkerül egy sztori",
+          "label_en": "Yes, a story comes out"
+        },
+        {
+          "label_hu": "Nem, minden szalonképes marad",
+          "label_en": "No, kept completely PG"
+        }
       ],
-      "tags": ["crowd_favorite", "spicy"]
+      "tags": [
+        "crowd_favorite",
+        "spicy"
+      ]
     },
     {
       "id": "beszedek_04",
       "category": "beszedek",
       "question_type": "yes_no",
-      "default_pricing_model": "fixed",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "speeches_start",
       "question_hu": "Elcsuklik valamelyik beszélő hangja meghatottságában?",
@@ -255,16 +432,25 @@
       "resolution_rule_hu": "Igen, ha bárki beszéd közben szünetet tart vagy elcsuklik a hangja a meghatottságtól.",
       "resolution_rule_en": "Yes if any speaker pauses or chokes up emotionally mid-speech.",
       "default_outcomes": [
-        { "label_hu": "Igen, biztosan meghatódik valaki", "label_en": "Yes, definitely", "odds": "1.55" },
-        { "label_hu": "Nem, mindenki végigviszi", "label_en": "No, steady voices all around", "odds": "2.50" }
+        {
+          "label_hu": "Igen, biztosan meghatódik valaki",
+          "label_en": "Yes, definitely"
+        },
+        {
+          "label_hu": "Nem, mindenki végigviszi",
+          "label_en": "No, steady voices all around"
+        }
       ],
-      "tags": ["classic", "family_friendly"]
+      "tags": [
+        "classic",
+        "family_friendly"
+      ]
     },
     {
       "id": "beszedek_05",
       "category": "beszedek",
       "question_type": "number",
-      "default_pricing_model": "fixed",
+      "points_per_token": 2,
       "default_outcome_display": "cards",
       "suggested_close_phase": "speeches_start",
       "question_hu": "Hány ember tart pohárköszöntőt az este során?",
@@ -272,17 +458,28 @@
       "resolution_rule_hu": "Minden hivatalos és spontán, mikrofonba mondott pohárköszöntő beleszámít (a vőfély köszöntője nélkül).",
       "resolution_rule_en": "All planned and spontaneous mic toasts count (excluding the MC's announcements).",
       "default_outcomes": [
-        { "label_hu": "1–2 beszéd", "label_en": "1–2 speeches", "odds": "2.40" },
-        { "label_hu": "3–4 beszéd", "label_en": "3–4 speeches", "odds": "1.85" },
-        { "label_hu": "5 vagy több", "label_en": "5 or more", "odds": "2.90" }
+        {
+          "label_hu": "1–2 beszéd",
+          "label_en": "1–2 speeches"
+        },
+        {
+          "label_hu": "3–4 beszéd",
+          "label_en": "3–4 speeches"
+        },
+        {
+          "label_hu": "5 vagy több",
+          "label_en": "5 or more"
+        }
       ],
-      "tags": ["classic"]
+      "tags": [
+        "classic"
+      ]
     },
     {
       "id": "beszedek_06",
       "category": "beszedek",
       "question_type": "yes_no",
-      "default_pricing_model": "fixed",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "speeches_start",
       "question_hu": "Gerjed vagy kihagy a mikrofon valamelyik beszéd alatt?",
@@ -290,16 +487,24 @@
       "resolution_rule_hu": "Igen, ha hallható sípolás, recsegés vagy 3 másodpercnél hosszabb néma kihagyás történik.",
       "resolution_rule_en": "Yes if there is audible feedback, static, or a 3+ second audio dropout.",
       "default_outcomes": [
-        { "label_hu": "Igen, lesz technikai baki", "label_en": "Yes, a mic hiccup", "odds": "2.10" },
-        { "label_hu": "Nem, hibátlan lesz a hang", "label_en": "No, flawless sound", "odds": "1.75" }
+        {
+          "label_hu": "Igen, lesz technikai baki",
+          "label_en": "Yes, a mic hiccup"
+        },
+        {
+          "label_hu": "Nem, hibátlan lesz a hang",
+          "label_en": "No, flawless sound"
+        }
       ],
-      "tags": ["classic"]
+      "tags": [
+        "classic"
+      ]
     },
     {
       "id": "beszedek_07",
       "category": "beszedek",
       "question_type": "yes_no",
-      "default_pricing_model": "pool",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "speeches_start",
       "question_hu": "Elhangzik-e a beszédekben az unoka / gyerekvállalás témája?",
@@ -307,16 +512,25 @@
       "resolution_rule_hu": "Bármely utalás gyerekre, unokára vagy családalapításra a mikrofonba mondott beszédekben.",
       "resolution_rule_en": "Any reference to kids, babies, or grandchildren during the speeches.",
       "default_outcomes": [
-        { "label_hu": "Igen, szóba kerül", "label_en": "Yes, it gets mentioned", "odds": "1.70" },
-        { "label_hu": "Nem, megússzák", "label_en": "No, spared the question", "odds": "2.15" }
+        {
+          "label_hu": "Igen, szóba kerül",
+          "label_en": "Yes, it gets mentioned"
+        },
+        {
+          "label_hu": "Nem, megússzák",
+          "label_en": "No, spared the question"
+        }
       ],
-      "tags": ["crowd_favorite", "classic"]
+      "tags": [
+        "crowd_favorite",
+        "classic"
+      ]
     },
     {
       "id": "beszedek_08",
       "category": "beszedek",
       "question_type": "choice",
-      "default_pricing_model": "pool",
+      "points_per_token": 2,
       "default_outcome_display": "cards",
       "suggested_close_phase": "speeches_start",
       "question_hu": "Melyik beszéd kapja a legnagyobb nevetést a teremtől?",
@@ -324,18 +538,32 @@
       "resolution_rule_hu": "A bíró a közönség reakciója alapján dönt.",
       "resolution_rule_en": "Decided by the judge based on crowd laughter.",
       "default_outcomes": [
-        { "label_hu": "Vőlegény tanúja", "label_en": "Best man", "odds": "2.00" },
-        { "label_hu": "Menyasszony tanúja", "label_en": "Maid of honor", "odds": "2.40" },
-        { "label_hu": "Örömszülők", "label_en": "Parents", "odds": "3.10" },
-        { "label_hu": "A pár saját köszöntője", "label_en": "The couple's own toast", "odds": "3.40" }
+        {
+          "label_hu": "Vőlegény tanúja",
+          "label_en": "Best man"
+        },
+        {
+          "label_hu": "Menyasszony tanúja",
+          "label_en": "Maid of honor"
+        },
+        {
+          "label_hu": "Örömszülők",
+          "label_en": "Parents"
+        },
+        {
+          "label_hu": "A pár saját köszöntője",
+          "label_en": "The couple's own toast"
+        }
       ],
-      "tags": ["family_friendly"]
+      "tags": [
+        "family_friendly"
+      ]
     },
     {
       "id": "beszedek_09",
       "category": "beszedek",
       "question_type": "yes_no",
-      "default_pricing_model": "fixed",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "speeches_start",
       "question_hu": "Tart-e spontán, előre nem tervezett beszédet egy vendég?",
@@ -343,16 +571,24 @@
       "resolution_rule_hu": "Igen, ha olyan vendég kér mikrofont pohárköszöntőre, aki nem volt a menetrendben.",
       "resolution_rule_en": "Yes if a guest not on the schedule grabs the mic for a toast.",
       "default_outcomes": [
-        { "label_hu": "Igen, lesz meglepetés beszéd", "label_en": "Yes, a surprise toast", "odds": "2.60" },
-        { "label_hu": "Nem, marad a menetrend", "label_en": "No, strictly on schedule", "odds": "1.55" }
+        {
+          "label_hu": "Igen, lesz meglepetés beszéd",
+          "label_en": "Yes, a surprise toast"
+        },
+        {
+          "label_hu": "Nem, marad a menetrend",
+          "label_en": "No, strictly on schedule"
+        }
       ],
-      "tags": ["spicy"]
+      "tags": [
+        "spicy"
+      ]
     },
     {
       "id": "beszedek_10",
       "category": "beszedek",
       "question_type": "guest_name",
-      "default_pricing_model": "pool",
+      "points_per_token": 3,
       "default_outcome_display": "dropdown",
       "suggested_close_phase": "speeches_start",
       "question_hu": "Ki mondja a leghosszabb beszédet az este?",
@@ -360,20 +596,36 @@
       "resolution_rule_hu": "A stopperrel mért leghosszabb mikrofon-idő győz.",
       "resolution_rule_en": "Whoever holds the mic for the longest speech wins.",
       "default_outcomes": [
-        { "label_hu": "Örömapa", "label_en": "Father of the bride/groom", "odds": "2.10" },
-        { "label_hu": "Vőlegény tanúja", "label_en": "Best man", "odds": "2.30" },
-        { "label_hu": "Menyasszony tanúja", "label_en": "Maid of honor", "odds": "2.80" },
-        { "label_hu": "A vőlegény", "label_en": "The groom", "odds": "3.40" },
-        { "label_hu": "Más vendég", "label_en": "Another speaker", "odds": "4.20" }
+        {
+          "label_hu": "Örömapa",
+          "label_en": "Father of the bride/groom"
+        },
+        {
+          "label_hu": "Vőlegény tanúja",
+          "label_en": "Best man"
+        },
+        {
+          "label_hu": "Menyasszony tanúja",
+          "label_en": "Maid of honor"
+        },
+        {
+          "label_hu": "A vőlegény",
+          "label_en": "The groom"
+        },
+        {
+          "label_hu": "Más vendég",
+          "label_en": "Another speaker"
+        }
       ],
-      "tags": ["classic"]
+      "tags": [
+        "classic"
+      ]
     },
-
     {
       "id": "menyasszonytanc_01",
       "category": "menyasszonytanc",
       "question_type": "time",
-      "default_pricing_model": "fixed",
+      "points_per_token": 2,
       "default_outcome_display": "cards",
       "suggested_close_phase": "midnight_dance",
       "question_hu": "Hánykor kezdődik pontosan a menyasszonytánc?",
@@ -381,17 +633,29 @@
       "resolution_rule_hu": "Az „Eladó a menyasszony!” kiáltás vagy a menyasszonytánc zenéjének indulása számít.",
       "resolution_rule_en": "Counted from when the Bride's Dance music officially kicks off.",
       "default_outcomes": [
-        { "label_hu": "00:00 előtt", "label_en": "Before midnight", "odds": "2.90" },
-        { "label_hu": "00:00 – 00:20 között", "label_en": "00:00 – 00:20", "odds": "1.80" },
-        { "label_hu": "00:21 után", "label_en": "After 00:21", "odds": "2.40" }
+        {
+          "label_hu": "00:00 előtt",
+          "label_en": "Before midnight"
+        },
+        {
+          "label_hu": "00:00 – 00:20 között",
+          "label_en": "00:00 – 00:20"
+        },
+        {
+          "label_hu": "00:21 után",
+          "label_en": "After 00:21"
+        }
       ],
-      "tags": ["crowd_favorite", "classic"]
+      "tags": [
+        "crowd_favorite",
+        "classic"
+      ]
     },
     {
       "id": "menyasszonytanc_02",
       "category": "menyasszonytanc",
       "question_type": "number",
-      "default_pricing_model": "fixed",
+      "points_per_token": 2,
       "default_outcome_display": "cards",
       "suggested_close_phase": "midnight_dance",
       "question_hu": "Hány percig tart a menyasszonytánc?",
@@ -399,17 +663,29 @@
       "resolution_rule_hu": "Az első tánctól addig, amíg a vőlegény felkapja / kiváltja a menyasszonyt.",
       "resolution_rule_en": "From the first dance until the groom scoops up the bride.",
       "default_outcomes": [
-        { "label_hu": "20 perc alatt", "label_en": "Under 20 minutes", "odds": "2.60" },
-        { "label_hu": "20–35 perc", "label_en": "20–35 minutes", "odds": "1.85" },
-        { "label_hu": "35 perc felett", "label_en": "Over 35 minutes", "odds": "2.50" }
+        {
+          "label_hu": "20 perc alatt",
+          "label_en": "Under 20 minutes"
+        },
+        {
+          "label_hu": "20–35 perc",
+          "label_en": "20–35 minutes"
+        },
+        {
+          "label_hu": "35 perc felett",
+          "label_en": "Over 35 minutes"
+        }
       ],
-      "tags": ["crowd_favorite", "classic"]
+      "tags": [
+        "crowd_favorite",
+        "classic"
+      ]
     },
     {
       "id": "menyasszonytanc_03",
       "category": "menyasszonytanc",
       "question_type": "yes_no",
-      "default_pricing_model": "pool",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "midnight_dance",
       "question_hu": "Lesz-e kaparós sorsjegy a menyasszonytáncos fazékban?",
@@ -417,16 +693,25 @@
       "resolution_rule_hu": "Igen, ha legalább 1 kaparós sorsjegy kerül a tálba vagy borítékba.",
       "resolution_rule_en": "Yes if at least one scratch-off ticket is tossed into the pot.",
       "default_outcomes": [
-        { "label_hu": "Igen, lesz kaparós", "label_en": "Yes, scratch-offs included", "odds": "1.50" },
-        { "label_hu": "Nem, csak pénz/boríték", "label_en": "No, cash/envelopes only", "odds": "2.60" }
+        {
+          "label_hu": "Igen, lesz kaparós",
+          "label_en": "Yes, scratch-offs included"
+        },
+        {
+          "label_hu": "Nem, csak pénz/boríték",
+          "label_en": "No, cash/envelopes only"
+        }
       ],
-      "tags": ["classic", "family_friendly"]
+      "tags": [
+        "classic",
+        "family_friendly"
+      ]
     },
     {
       "id": "menyasszonytanc_04",
       "category": "menyasszonytanc",
       "question_type": "yes_no",
-      "default_pricing_model": "pool",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "midnight_dance",
       "question_hu": "Emeli-e a vőlegény a vállára vagy a karjába a menyasszonyt a tánc végén?",
@@ -434,16 +719,25 @@
       "resolution_rule_hu": "Igen, ha a menyasszony mindkét lába elhagyja a talajt a kiváltáskor.",
       "resolution_rule_en": "Yes if both of the bride's feet leave the floor as he whisks her away.",
       "default_outcomes": [
-        { "label_hu": "Igen, felkapja!", "label_en": "Yes, sweeps her off her feet!", "odds": "1.55" },
-        { "label_hu": "Nem, kézen fogva mennek", "label_en": "No, they walk off together", "odds": "2.45" }
+        {
+          "label_hu": "Igen, felkapja!",
+          "label_en": "Yes, sweeps her off her feet!"
+        },
+        {
+          "label_hu": "Nem, kézen fogva mennek",
+          "label_en": "No, they walk off together"
+        }
       ],
-      "tags": ["crowd_favorite", "classic"]
+      "tags": [
+        "crowd_favorite",
+        "classic"
+      ]
     },
     {
       "id": "menyasszonytanc_05",
       "category": "menyasszonytanc",
       "question_type": "yes_no",
-      "default_pricing_model": "fixed",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "midnight_dance",
       "question_hu": "Beáll-e a vőlegényhez is sor (vőlegénytánc)?",
@@ -451,16 +745,24 @@
       "resolution_rule_hu": "Igen, ha legalább 5 vendég külön megtáncoltatja a vőlegényt a menyasszonytánc alatt.",
       "resolution_rule_en": "Yes if at least 5 guests dance with the groom during the Bride's Dance.",
       "default_outcomes": [
-        { "label_hu": "Igen, őt is megtáncoltatják", "label_en": "Yes, he gets his own line", "odds": "1.90" },
-        { "label_hu": "Nem, ő csak a fazekat őrzi", "label_en": "No, he guards the pot", "odds": "1.90" }
+        {
+          "label_hu": "Igen, őt is megtáncoltatják",
+          "label_en": "Yes, he gets his own line"
+        },
+        {
+          "label_hu": "Nem, ő csak a fazekat őrzi",
+          "label_en": "No, he guards the pot"
+        }
       ],
-      "tags": ["classic"]
+      "tags": [
+        "classic"
+      ]
     },
     {
       "id": "menyasszonytanc_06",
       "category": "menyasszonytanc",
       "question_type": "yes_no",
-      "default_pricing_model": "fixed",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "midnight_dance",
       "question_hu": "Beáll-e egy egész asztaltársaság egyszerre közös körtáncra a menyasszonnyal?",
@@ -468,16 +770,24 @@
       "resolution_rule_hu": "Igen, ha egy körben egyszerre legalább 6 vendég táncol együtt a menyasszonnyal.",
       "resolution_rule_en": "Yes if at least 6 guests dance with the bride in a single group turn.",
       "default_outcomes": [
-        { "label_hu": "Igen, lesz nagy csoportos kör", "label_en": "Yes, big group dance", "odds": "1.40" },
-        { "label_hu": "Nem, kisebb körök lesznek", "label_en": "No, smaller turns only", "odds": "2.95" }
+        {
+          "label_hu": "Igen, lesz nagy csoportos kör",
+          "label_en": "Yes, big group dance"
+        },
+        {
+          "label_hu": "Nem, kisebb körök lesznek",
+          "label_en": "No, smaller turns only"
+        }
       ],
-      "tags": ["family_friendly"]
+      "tags": [
+        "family_friendly"
+      ]
     },
     {
       "id": "menyasszonytanc_07",
       "category": "menyasszonytanc",
       "question_type": "choice",
-      "default_pricing_model": "pool",
+      "points_per_token": 2,
       "default_outcome_display": "cards",
       "suggested_close_phase": "midnight_dance",
       "question_hu": "Milyen zenére indul a menyasszonytánc?",
@@ -485,17 +795,28 @@
       "resolution_rule_hu": "A legelső dal stílusa számít a menyasszonytánc kezdetén.",
       "resolution_rule_en": "Based on the very first song played when the Bride's Dance begins.",
       "default_outcomes": [
-        { "label_hu": "Hagyományos lakodalmas / mulatós", "label_en": "Traditional Hungarian folk/party", "odds": "1.75" },
-        { "label_hu": "Magyar retro / pop", "label_en": "Hungarian retro / pop", "odds": "2.50" },
-        { "label_hu": "Külföldi bulisláger", "label_en": "International party hit", "odds": "3.40" }
+        {
+          "label_hu": "Hagyományos lakodalmas / mulatós",
+          "label_en": "Traditional Hungarian folk/party"
+        },
+        {
+          "label_hu": "Magyar retro / pop",
+          "label_en": "Hungarian retro / pop"
+        },
+        {
+          "label_hu": "Külföldi bulisláger",
+          "label_en": "International party hit"
+        }
       ],
-      "tags": ["classic"]
+      "tags": [
+        "classic"
+      ]
     },
     {
       "id": "menyasszonytanc_08",
       "category": "menyasszonytanc",
       "question_type": "yes_no",
-      "default_pricing_model": "fixed",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "midnight_dance",
       "question_hu": "Dobják-e a levegőbe a vőlegényt vagy a menyasszonyt a tánc során?",
@@ -503,16 +824,24 @@
       "resolution_rule_hu": "Igen, ha széken megemelik vagy a vendégek a levegőbe dobálják bármelyiküket.",
       "resolution_rule_en": "Yes if lifted on a chair or tossed in the air by guests.",
       "default_outcomes": [
-        { "label_hu": "Igen, repülnek!", "label_en": "Yes, airborne!", "odds": "2.50" },
-        { "label_hu": "Nem, biztonságban maradnak", "label_en": "No, feet stay grounded", "odds": "1.55" }
+        {
+          "label_hu": "Igen, repülnek!",
+          "label_en": "Yes, airborne!"
+        },
+        {
+          "label_hu": "Nem, biztonságban maradnak",
+          "label_en": "No, feet stay grounded"
+        }
       ],
-      "tags": ["spicy"]
+      "tags": [
+        "spicy"
+      ]
     },
     {
       "id": "menyasszonytanc_09",
       "category": "menyasszonytanc",
       "question_type": "yes_no",
-      "default_pricing_model": "fixed",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "midnight_dance",
       "question_hu": "Kikapcsolják-e vagy elrabolják-e a menyasszony cipőjét / a menyasszonyt éjfél előtt?",
@@ -520,16 +849,24 @@
       "resolution_rule_hu": "Igen, ha a vőlegénynek bármilyen vicces feladattal vagy váltságdíjjal kell visszaszereznie a menyasszonyt vagy a cipőjét.",
       "resolution_rule_en": "Yes if the groom has to complete a challenge to ransom the bride or her shoe.",
       "default_outcomes": [
-        { "label_hu": "Igen, lesz menyasszonyrablás", "label_en": "Yes, kidnapping happens", "odds": "2.80" },
-        { "label_hu": "Nem, ma kimarad", "label_en": "No, skipped tonight", "odds": "1.45" }
+        {
+          "label_hu": "Igen, lesz menyasszonyrablás",
+          "label_en": "Yes, kidnapping happens"
+        },
+        {
+          "label_hu": "Nem, ma kimarad",
+          "label_en": "No, skipped tonight"
+        }
       ],
-      "tags": ["classic"]
+      "tags": [
+        "classic"
+      ]
     },
     {
       "id": "menyasszonytanc_10",
       "category": "menyasszonytanc",
       "question_type": "guest_name",
-      "default_pricing_model": "pool",
+      "points_per_token": 3,
       "default_outcome_display": "dropdown",
       "suggested_close_phase": "midnight_dance",
       "question_hu": "Ki pörgeti meg a legvadabbul a menyasszonyt a menyasszonytáncon?",
@@ -537,20 +874,36 @@
       "resolution_rule_hu": "A menyasszony és a bíró közös döntése alapján.",
       "resolution_rule_en": "Judged by the bride and the referee.",
       "default_outcomes": [
-        { "label_hu": "Vőlegény tanúja", "label_en": "Best man", "odds": "2.50" },
-        { "label_hu": "Örömapa", "label_en": "Father of the bride/groom", "odds": "3.00" },
-        { "label_hu": "Egyik nagypapa / nagybácsi", "label_en": "An uncle or grandpa", "odds": "2.80" },
-        { "label_hu": "Haverok csapata", "label_en": "Groom's friend group", "odds": "2.20" },
-        { "label_hu": "Más vendég", "label_en": "Another guest", "odds": "3.20" }
+        {
+          "label_hu": "Vőlegény tanúja",
+          "label_en": "Best man"
+        },
+        {
+          "label_hu": "Örömapa",
+          "label_en": "Father of the bride/groom"
+        },
+        {
+          "label_hu": "Egyik nagypapa / nagybácsi",
+          "label_en": "An uncle or grandpa"
+        },
+        {
+          "label_hu": "Haverok csapata",
+          "label_en": "Groom's friend group"
+        },
+        {
+          "label_hu": "Más vendég",
+          "label_en": "Another guest"
+        }
       ],
-      "tags": ["crowd_favorite"]
+      "tags": [
+        "crowd_favorite"
+      ]
     },
-
     {
       "id": "zene_01",
       "category": "zene",
       "question_type": "yes_no",
-      "default_pricing_model": "pool",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "first_dance",
       "question_hu": "Lesz-e koreografált meglepetés váltás a nyitótáncban?",
@@ -558,16 +911,25 @@
       "resolution_rule_hu": "Igen, ha a lassú nyitótánc váratlanul pörgős zenére vagy meglepetés koreográfiára vált.",
       "resolution_rule_en": "Yes if the slow first dance suddenly switches to an upbeat or choreographed surprise.",
       "default_outcomes": [
-        { "label_hu": "Igen, lesz csavar!", "label_en": "Yes, a plot twist!", "odds": "2.30" },
-        { "label_hu": "Nem, klasszikus marad", "label_en": "No, classic all the way", "odds": "1.65" }
+        {
+          "label_hu": "Igen, lesz csavar!",
+          "label_en": "Yes, a plot twist!"
+        },
+        {
+          "label_hu": "Nem, klasszikus marad",
+          "label_en": "No, classic all the way"
+        }
       ],
-      "tags": ["crowd_favorite", "classic"]
+      "tags": [
+        "crowd_favorite",
+        "classic"
+      ]
     },
     {
       "id": "zene_02",
       "category": "zene",
       "question_type": "yes_no",
-      "default_pricing_model": "fixed",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "first_dance",
       "question_hu": "Felcsendül-e az „Úristen” vagy egy klasszikus Korda György szám (Reptér) az este?",
@@ -575,16 +937,25 @@
       "resolution_rule_hu": "Igen, ha a DJ vagy zenekar lejátssza a Reptér című dalt az esküvő során.",
       "resolution_rule_en": "Yes if 'Reptér' plays at any point during the reception.",
       "default_outcomes": [
-        { "label_hu": "Igen, tuti szól a Reptér!", "label_en": "Yes, 100% plays!", "odds": "1.45" },
-        { "label_hu": "Nem, ma kimarad", "label_en": "No, skipped tonight", "odds": "2.80" }
+        {
+          "label_hu": "Igen, tuti szól a Reptér!",
+          "label_en": "Yes, 100% plays!"
+        },
+        {
+          "label_hu": "Nem, ma kimarad",
+          "label_en": "No, skipped tonight"
+        }
       ],
-      "tags": ["crowd_favorite", "classic"]
+      "tags": [
+        "crowd_favorite",
+        "classic"
+      ]
     },
     {
       "id": "zene_03",
       "category": "zene",
       "question_type": "yes_no",
-      "default_pricing_model": "pool",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "first_dance",
       "question_hu": "Lesz-e vonatozás a táncparketten?",
@@ -592,16 +963,25 @@
       "resolution_rule_hu": "Igen, ha legalább 10 vendég egymás vállába kapaszkodva vonatozik a teremben.",
       "resolution_rule_en": "Yes if at least 10 guests form a conga line across the room.",
       "default_outcomes": [
-        { "label_hu": "Igen, indul a vonat!", "label_en": "Yes, all aboard!", "odds": "1.75" },
-        { "label_hu": "Nem, ma nem vonatozunk", "label_en": "No conga line tonight", "odds": "2.10" }
+        {
+          "label_hu": "Igen, indul a vonat!",
+          "label_en": "Yes, all aboard!"
+        },
+        {
+          "label_hu": "Nem, ma nem vonatozunk",
+          "label_en": "No conga line tonight"
+        }
       ],
-      "tags": ["classic", "family_friendly"]
+      "tags": [
+        "classic",
+        "family_friendly"
+      ]
     },
     {
       "id": "zene_04",
       "category": "zene",
       "question_type": "choice",
-      "default_pricing_model": "pool",
+      "points_per_token": 2,
       "default_outcome_display": "cards",
       "suggested_close_phase": "first_dance",
       "question_hu": "Milyen nyelvű dalra indul a pár nyitótánca?",
@@ -609,17 +989,29 @@
       "resolution_rule_hu": "A nyitótánc első számának nyelve dönt.",
       "resolution_rule_en": "Based on the primary language of the first dance song.",
       "default_outcomes": [
-        { "label_hu": "Angol", "label_en": "English", "odds": "1.70" },
-        { "label_hu": "Magyar", "label_en": "Hungarian", "odds": "2.30" },
-        { "label_hu": "Más nyelv / instrumentális", "label_en": "Other / Instrumental", "odds": "4.50" }
+        {
+          "label_hu": "Angol",
+          "label_en": "English"
+        },
+        {
+          "label_hu": "Magyar",
+          "label_en": "Hungarian"
+        },
+        {
+          "label_hu": "Más nyelv / instrumentális",
+          "label_en": "Other / Instrumental"
+        }
       ],
-      "tags": ["classic", "family_friendly"]
+      "tags": [
+        "classic",
+        "family_friendly"
+      ]
     },
     {
       "id": "zene_05",
       "category": "zene",
       "question_type": "time",
-      "default_pricing_model": "fixed",
+      "points_per_token": 2,
       "default_outcome_display": "cards",
       "suggested_close_phase": "first_dance",
       "question_hu": "Hány órakor szólal meg az első mulatós szám?",
@@ -627,17 +1019,28 @@
       "resolution_rule_hu": "Az első klasszikus lakodalmas/mulatós szám indulásának időpontja.",
       "resolution_rule_en": "Time when the first traditional Hungarian party track drops.",
       "default_outcomes": [
-        { "label_hu": "23:00 előtt", "label_en": "Before 23:00", "odds": "2.60" },
-        { "label_hu": "23:00 – 00:30 között", "label_en": "23:00 – 00:30", "odds": "1.80" },
-        { "label_hu": "00:30 után vagy egyáltalán nem", "label_en": "After 00:30 or never", "odds": "2.50" }
+        {
+          "label_hu": "23:00 előtt",
+          "label_en": "Before 23:00"
+        },
+        {
+          "label_hu": "23:00 – 00:30 között",
+          "label_en": "23:00 – 00:30"
+        },
+        {
+          "label_hu": "00:30 után vagy egyáltalán nem",
+          "label_en": "After 00:30 or never"
+        }
       ],
-      "tags": ["classic"]
+      "tags": [
+        "classic"
+      ]
     },
     {
       "id": "zene_06",
       "category": "zene",
       "question_type": "yes_no",
-      "default_pricing_model": "fixed",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "first_dance",
       "question_hu": "Kér-e számot legalább 3 vendég személyesen a DJ-től/zenekartól?",
@@ -645,16 +1048,24 @@
       "resolution_rule_hu": "A DJ vagy a bíró megerősítése alapján, ha legalább 3 különböző vendég odamegy dalt kérni.",
       "resolution_rule_en": "Confirmed by the DJ/band or judge if 3+ different guests make requests.",
       "default_outcomes": [
-        { "label_hu": "Igen, jönnek a kívánságok", "label_en": "Yes, requests incoming", "odds": "1.45" },
-        { "label_hu": "Nem, hagyják dolgozni a DJ-t", "label_en": "No, DJ left in peace", "odds": "2.75" }
+        {
+          "label_hu": "Igen, jönnek a kívánságok",
+          "label_en": "Yes, requests incoming"
+        },
+        {
+          "label_hu": "Nem, hagyják dolgozni a DJ-t",
+          "label_en": "No, DJ left in peace"
+        }
       ],
-      "tags": ["classic"]
+      "tags": [
+        "classic"
+      ]
     },
     {
       "id": "zene_07",
       "category": "zene",
       "question_type": "time",
-      "default_pricing_model": "fixed",
+      "points_per_token": 2,
       "default_outcome_display": "cards",
       "suggested_close_phase": "first_dance",
       "question_hu": "Hányig tart a buli (utolsó szám)?",
@@ -662,17 +1073,28 @@
       "resolution_rule_hu": "A zene végleges leállításának időpontja.",
       "resolution_rule_en": "Time when the music officially stops for the night.",
       "default_outcomes": [
-        { "label_hu": "03:00 előtt", "label_en": "Before 03:00", "odds": "3.10" },
-        { "label_hu": "03:00 – 04:30 között", "label_en": "03:00 – 04:30", "odds": "1.85" },
-        { "label_hu": "04:30 után (hajnalig!)", "label_en": "After 04:30 (til sunrise!)", "odds": "2.35" }
+        {
+          "label_hu": "03:00 előtt",
+          "label_en": "Before 03:00"
+        },
+        {
+          "label_hu": "03:00 – 04:30 között",
+          "label_en": "03:00 – 04:30"
+        },
+        {
+          "label_hu": "04:30 után (hajnalig!)",
+          "label_en": "After 04:30 (til sunrise!)"
+        }
       ],
-      "tags": ["crowd_favorite"]
+      "tags": [
+        "crowd_favorite"
+      ]
     },
     {
       "id": "zene_08",
       "category": "zene",
       "question_type": "yes_no",
-      "default_pricing_model": "pool",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "first_dance",
       "question_hu": "Lesz-e limbó vagy táncpárbaj a parkett közepén?",
@@ -680,16 +1102,24 @@
       "resolution_rule_hu": "Igen, ha körbeállják a táncolókat egy párbajhoz, vagy előkerül a limbó.",
       "resolution_rule_en": "Yes if guests form a circle for a dance-off or a limbo session starts.",
       "default_outcomes": [
-        { "label_hu": "Igen, lesz kör és párbaj", "label_en": "Yes, dance-off!", "odds": "1.80" },
-        { "label_hu": "Nem, marad a sima tánc", "label_en": "No, regular dancing only", "odds": "2.05" }
+        {
+          "label_hu": "Igen, lesz kör és párbaj",
+          "label_en": "Yes, dance-off!"
+        },
+        {
+          "label_hu": "Nem, marad a sima tánc",
+          "label_en": "No, regular dancing only"
+        }
       ],
-      "tags": ["crowd_favorite"]
+      "tags": [
+        "crowd_favorite"
+      ]
     },
     {
       "id": "zene_09",
       "category": "zene",
       "question_type": "yes_no",
-      "default_pricing_model": "fixed",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "first_dance",
       "question_hu": "Előkerül-e a „Macarena” vagy a „Kacsakacsa” / „Szól a rádió”?",
@@ -697,16 +1127,24 @@
       "resolution_rule_hu": "Igen, ha bármely közös koreográfiás bulisláger (Macarena, YMCA, Kacsakacsa stb.) megszólal.",
       "resolution_rule_en": "Yes if any group-choreography classic (Macarena, YMCA, Cha-Cha Slide) plays.",
       "default_outcomes": [
-        { "label_hu": "Igen, mindenki együtt táncol", "label_en": "Yes, group dance time", "odds": "1.95" },
-        { "label_hu": "Nem, megússzuk", "label_en": "No, spared tonight", "odds": "1.85" }
+        {
+          "label_hu": "Igen, mindenki együtt táncol",
+          "label_en": "Yes, group dance time"
+        },
+        {
+          "label_hu": "Nem, megússzuk",
+          "label_en": "No, spared tonight"
+        }
       ],
-      "tags": ["family_friendly"]
+      "tags": [
+        "family_friendly"
+      ]
     },
     {
       "id": "zene_10",
       "category": "zene",
       "question_type": "guest_name",
-      "default_pricing_model": "pool",
+      "points_per_token": 3,
       "default_outcome_display": "dropdown",
       "suggested_close_phase": "first_dance",
       "question_hu": "Ki lép először a táncparkettre a pár után?",
@@ -714,20 +1152,36 @@
       "resolution_rule_hu": "A nyitótánc után a vendégek közül elsőként táncolni kezdő személy.",
       "resolution_rule_en": "The very first guest to hit the floor after the first dance.",
       "default_outcomes": [
-        { "label_hu": "Egyik gyerek", "label_en": "One of the kids", "odds": "2.40" },
-        { "label_hu": "Menyasszony barátnői", "label_en": "Bride's friends", "odds": "2.10" },
-        { "label_hu": "Örömszülők", "label_en": "Parents", "odds": "2.70" },
-        { "label_hu": "Vőlegény haverjai", "label_en": "Groom's friends", "odds": "3.10" },
-        { "label_hu": "Más vendég", "label_en": "Another guest", "odds": "3.50" }
+        {
+          "label_hu": "Egyik gyerek",
+          "label_en": "One of the kids"
+        },
+        {
+          "label_hu": "Menyasszony barátnői",
+          "label_en": "Bride's friends"
+        },
+        {
+          "label_hu": "Örömszülők",
+          "label_en": "Parents"
+        },
+        {
+          "label_hu": "Vőlegény haverjai",
+          "label_en": "Groom's friends"
+        },
+        {
+          "label_hu": "Más vendég",
+          "label_en": "Another guest"
+        }
       ],
-      "tags": ["crowd_favorite"]
+      "tags": [
+        "crowd_favorite"
+      ]
     },
-
     {
       "id": "etel_01",
       "category": "etel",
       "question_type": "choice",
-      "default_pricing_model": "pool",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "cake_cutting",
       "question_hu": "Kinek a keze lesz felül a tortavágáskor?",
@@ -735,16 +1189,26 @@
       "resolution_rule_hu": "A kés nyelén felül lévő kéz számít az első vágás pillanatában (a hagyomány szerint ő lesz az úr a háznál).",
       "resolution_rule_en": "Whose hand is on top of the knife handle at the first cut.",
       "default_outcomes": [
-        { "label_hu": "A menyasszonyé", "label_en": "The bride's", "odds": "1.90" },
-        { "label_hu": "A vőlegényé", "label_en": "The groom's", "odds": "1.95" }
+        {
+          "label_hu": "A menyasszonyé",
+          "label_en": "The bride's"
+        },
+        {
+          "label_hu": "A vőlegényé",
+          "label_en": "The groom's"
+        }
       ],
-      "tags": ["crowd_favorite", "classic", "family_friendly"]
+      "tags": [
+        "crowd_favorite",
+        "classic",
+        "family_friendly"
+      ]
     },
     {
       "id": "etel_02",
       "category": "etel",
       "question_type": "yes_no",
-      "default_pricing_model": "pool",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "cake_cutting",
       "question_hu": "Összekeni-e a pár egymás orrát a tortával?",
@@ -752,16 +1216,25 @@
       "resolution_rule_hu": "Igen, ha bármelyikük szándékosan krémet ken a másik orrára vagy arcára.",
       "resolution_rule_en": "Yes if either intentionally dabs frosting on the other's nose or cheek.",
       "default_outcomes": [
-        { "label_hu": "Igen, lesz krém az orron!", "label_en": "Yes, frosting smash!", "odds": "2.50" },
-        { "label_hu": "Nem, elegánsan etetik egymást", "label_en": "No, sweet & polite", "odds": "1.55" }
+        {
+          "label_hu": "Igen, lesz krém az orron!",
+          "label_en": "Yes, frosting smash!"
+        },
+        {
+          "label_hu": "Nem, elegánsan etetik egymást",
+          "label_en": "No, sweet & polite"
+        }
       ],
-      "tags": ["crowd_favorite", "classic"]
+      "tags": [
+        "crowd_favorite",
+        "classic"
+      ]
     },
     {
       "id": "etel_03",
       "category": "etel",
       "question_type": "time",
-      "default_pricing_model": "fixed",
+      "points_per_token": 2,
       "default_outcome_display": "cards",
       "suggested_close_phase": "cake_cutting",
       "question_hu": "Hány órakor érkezik a menyasszonyi torta?",
@@ -769,17 +1242,29 @@
       "resolution_rule_hu": "A torta terembe gurításának időpontja.",
       "resolution_rule_en": "Time when the wedding cake enters the room.",
       "default_outcomes": [
-        { "label_hu": "22:30 előtt", "label_en": "Before 22:30", "odds": "2.40" },
-        { "label_hu": "22:30 – 23:15 között", "label_en": "22:30 – 23:15", "odds": "1.80" },
-        { "label_hu": "23:15 után", "label_en": "After 23:15", "odds": "2.60" }
+        {
+          "label_hu": "22:30 előtt",
+          "label_en": "Before 22:30"
+        },
+        {
+          "label_hu": "22:30 – 23:15 között",
+          "label_en": "22:30 – 23:15"
+        },
+        {
+          "label_hu": "23:15 után",
+          "label_en": "After 23:15"
+        }
       ],
-      "tags": ["classic", "family_friendly"]
+      "tags": [
+        "classic",
+        "family_friendly"
+      ]
     },
     {
       "id": "etel_04",
       "category": "etel",
       "question_type": "number",
-      "default_pricing_model": "fixed",
+      "points_per_token": 2,
       "default_outcome_display": "cards",
       "suggested_close_phase": "cake_cutting",
       "question_hu": "Hány emeletes lesz a menyasszonyi torta?",
@@ -787,17 +1272,28 @@
       "resolution_rule_hu": "A torta látható szintjeinek száma (a kis kupak-szint is számít).",
       "resolution_rule_en": "Total number of visible tiers on the cake.",
       "default_outcomes": [
-        { "label_hu": "1–2 emelet", "label_en": "1–2 tiers", "odds": "3.00" },
-        { "label_hu": "3 emelet", "label_en": "3 tiers", "odds": "1.75" },
-        { "label_hu": "4 vagy több emelet", "label_en": "4+ tiers", "odds": "2.80" }
+        {
+          "label_hu": "1–2 emelet",
+          "label_en": "1–2 tiers"
+        },
+        {
+          "label_hu": "3 emelet",
+          "label_en": "3 tiers"
+        },
+        {
+          "label_hu": "4 vagy több emelet",
+          "label_en": "4+ tiers"
+        }
       ],
-      "tags": ["family_friendly"]
+      "tags": [
+        "family_friendly"
+      ]
     },
     {
       "id": "etel_05",
       "category": "etel",
       "question_type": "yes_no",
-      "default_pricing_model": "fixed",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "cake_cutting",
       "question_hu": "Lesz-e csillagszóró vagy tűzijáték-gyertya a tortán?",
@@ -805,16 +1301,24 @@
       "resolution_rule_hu": "Igen, ha égő tűzijáték-gyertyával vagy csillagszóróval hozzák be a tortát.",
       "resolution_rule_en": "Yes if the cake arrives with lit sparklers or cake fountains.",
       "default_outcomes": [
-        { "label_hu": "Igen, szikrázni fog!", "label_en": "Yes, sparklers lit!", "odds": "1.50" },
-        { "label_hu": "Nem, szikra nélkül érkezik", "label_en": "No sparklers", "odds": "2.60" }
+        {
+          "label_hu": "Igen, szikrázni fog!",
+          "label_en": "Yes, sparklers lit!"
+        },
+        {
+          "label_hu": "Nem, szikra nélkül érkezik",
+          "label_en": "No sparklers"
+        }
       ],
-      "tags": ["family_friendly"]
+      "tags": [
+        "family_friendly"
+      ]
     },
     {
       "id": "etel_06",
       "category": "etel",
       "question_type": "choice",
-      "default_pricing_model": "pool",
+      "points_per_token": 2,
       "default_outcome_display": "cards",
       "suggested_close_phase": "cake_cutting",
       "question_hu": "Melyik tortaíz fogy el legelőször?",
@@ -822,17 +1326,28 @@
       "resolution_rule_hu": "A felszolgálók vagy a desszertasztal alapján az első elfogyó íz.",
       "resolution_rule_en": "The first cake flavor to disappear from the dessert table.",
       "default_outcomes": [
-        { "label_hu": "Csokoládés / mogyorós", "label_en": "Chocolate / Hazelnut", "odds": "2.10" },
-        { "label_hu": "Gyümölcsös / málnás", "label_en": "Fruity / Raspberry", "odds": "2.00" },
-        { "label_hu": "Pisztáciás / különleges", "label_en": "Pistachio / Specialty", "odds": "2.40" }
+        {
+          "label_hu": "Csokoládés / mogyorós",
+          "label_en": "Chocolate / Hazelnut"
+        },
+        {
+          "label_hu": "Gyümölcsös / málnás",
+          "label_en": "Fruity / Raspberry"
+        },
+        {
+          "label_hu": "Pisztáciás / különleges",
+          "label_en": "Pistachio / Specialty"
+        }
       ],
-      "tags": ["family_friendly"]
+      "tags": [
+        "family_friendly"
+      ]
     },
     {
       "id": "etel_07",
       "category": "etel",
       "question_type": "yes_no",
-      "default_pricing_model": "fixed",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "dinner_start",
       "question_hu": "Kihoznak-e külön, zenével kísért leveses tálat a párnak?",
@@ -840,16 +1355,24 @@
       "resolution_rule_hu": "Igen, ha a felszolgálók zenére, vonulva vagy vőfélyverssel hozzák ki a húslevest.",
       "resolution_rule_en": "Yes if servers parade the soup in with music or a traditional MC poem.",
       "default_outcomes": [
-        { "label_hu": "Igen, jön a leveses bevonulás", "label_en": "Yes, full soup parade", "odds": "1.80" },
-        { "label_hu": "Nem, egyszerűen tálalják", "label_en": "No, standard service", "odds": "2.00" }
+        {
+          "label_hu": "Igen, jön a leveses bevonulás",
+          "label_en": "Yes, full soup parade"
+        },
+        {
+          "label_hu": "Nem, egyszerűen tálalják",
+          "label_en": "No, standard service"
+        }
       ],
-      "tags": ["classic"]
+      "tags": [
+        "classic"
+      ]
     },
     {
       "id": "etel_08",
       "category": "etel",
       "question_type": "yes_no",
-      "default_pricing_model": "fixed",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "dinner_start",
       "question_hu": "Megtörténik-e az első „kérünk egy kis szalvétát” / kifolyt étel baleset a vacsorán?",
@@ -857,16 +1380,24 @@
       "resolution_rule_hu": "Igen, ha legalább egy vendég ruhájára/ingére láthatóan rácseppen a leves vagy pörkölt.",
       "resolution_rule_en": "Yes if at least one guest gets a visible food stain during dinner.",
       "default_outcomes": [
-        { "label_hu": "Igen, tuti lecsöppen valaki", "label_en": "Yes, guaranteed stain", "odds": "1.60" },
-        { "label_hu": "Nem, mindenki makulátlan marad", "label_en": "No, spotless outfits", "odds": "2.35" }
+        {
+          "label_hu": "Igen, tuti lecsöppen valaki",
+          "label_en": "Yes, guaranteed stain"
+        },
+        {
+          "label_hu": "Nem, mindenki makulátlan marad",
+          "label_en": "No, spotless outfits"
+        }
       ],
-      "tags": ["spicy"]
+      "tags": [
+        "spicy"
+      ]
     },
     {
       "id": "etel_09",
       "category": "etel",
       "question_type": "number",
-      "default_pricing_model": "fixed",
+      "points_per_token": 2,
       "default_outcome_display": "cards",
       "suggested_close_phase": "dinner_start",
       "question_hu": "Hány percig tart a vacsora első fogásától a főétel befejezéséig?",
@@ -874,17 +1405,28 @@
       "resolution_rule_hu": "A leves felszolgálásától a főétel leszedéséig eltelt idő.",
       "resolution_rule_en": "From soup being served until main plates are cleared.",
       "default_outcomes": [
-        { "label_hu": "60 perc alatt", "label_en": "Under 60 minutes", "odds": "3.00" },
-        { "label_hu": "60–90 perc", "label_en": "60–90 minutes", "odds": "1.75" },
-        { "label_hu": "90 perc felett", "label_en": "Over 90 minutes", "odds": "2.50" }
+        {
+          "label_hu": "60 perc alatt",
+          "label_en": "Under 60 minutes"
+        },
+        {
+          "label_hu": "60–90 perc",
+          "label_en": "60–90 minutes"
+        },
+        {
+          "label_hu": "90 perc felett",
+          "label_en": "Over 90 minutes"
+        }
       ],
-      "tags": ["family_friendly"]
+      "tags": [
+        "family_friendly"
+      ]
     },
     {
       "id": "etel_10",
       "category": "etel",
       "question_type": "guest_name",
-      "default_pricing_model": "pool",
+      "points_per_token": 3,
       "default_outcome_display": "dropdown",
       "suggested_close_phase": "dinner_start",
       "question_hu": "Ki szed a legtöbbször a vacsoránál vagy a desszertasztalnál?",
@@ -892,20 +1434,36 @@
       "resolution_rule_hu": "A bíró és az asztaltársaságok megfigyelése alapján.",
       "resolution_rule_en": "Based on the judge's and tablemates' count.",
       "default_outcomes": [
-        { "label_hu": "Vőlegény tanúja", "label_en": "Best man", "odds": "2.60" },
-        { "label_hu": "A vőlegény", "label_en": "The groom", "odds": "3.40" },
-        { "label_hu": "Örömapa", "label_en": "Father of the bride/groom", "odds": "2.80" },
-        { "label_hu": "Egyik gyerek", "label_en": "One of the kids", "odds": "2.30" },
-        { "label_hu": "Más vendég", "label_en": "Another guest", "odds": "2.90" }
+        {
+          "label_hu": "Vőlegény tanúja",
+          "label_en": "Best man"
+        },
+        {
+          "label_hu": "A vőlegény",
+          "label_en": "The groom"
+        },
+        {
+          "label_hu": "Örömapa",
+          "label_en": "Father of the bride/groom"
+        },
+        {
+          "label_hu": "Egyik gyerek",
+          "label_en": "One of the kids"
+        },
+        {
+          "label_hu": "Más vendég",
+          "label_en": "Another guest"
+        }
       ],
-      "tags": ["family_friendly"]
+      "tags": [
+        "family_friendly"
+      ]
     },
-
     {
       "id": "ital_01",
       "category": "ital",
       "question_type": "yes_no",
-      "default_pricing_model": "pool",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "dinner_start",
       "question_hu": "Összetörik-e legalább egy pohár az esküvő során?",
@@ -913,16 +1471,25 @@
       "resolution_rule_hu": "Igen, ha bármely pohár vagy üveg hallhatóan összetörik (a szertartási/hagyományos tányértörés nem számít).",
       "resolution_rule_en": "Yes if any glass or bottle accidentally shatters (planned traditions excluded).",
       "default_outcomes": [
-        { "label_hu": "Igen, csörög az üveg!", "label_en": "Yes, opa!", "odds": "1.65" },
-        { "label_hu": "Nem, minden pohár túléli", "label_en": "No, all glasses survive", "odds": "2.25" }
+        {
+          "label_hu": "Igen, csörög az üveg!",
+          "label_en": "Yes, opa!"
+        },
+        {
+          "label_hu": "Nem, minden pohár túléli",
+          "label_en": "No, all glasses survive"
+        }
       ],
-      "tags": ["crowd_favorite", "classic"]
+      "tags": [
+        "crowd_favorite",
+        "classic"
+      ]
     },
     {
       "id": "ital_02",
       "category": "ital",
       "question_type": "choice",
-      "default_pricing_model": "pool",
+      "points_per_token": 2,
       "default_outcome_display": "cards",
       "suggested_close_phase": "dinner_start",
       "question_hu": "Melyik ital fogy el legelőször a pultnál?",
@@ -930,18 +1497,33 @@
       "resolution_rule_hu": "A pultos jelzése alapján az elsőként kifogyó tétel.",
       "resolution_rule_en": "Confirmed by the bartender as the first item to run dry.",
       "default_outcomes": [
-        { "label_hu": "Pálinka", "label_en": "Pálinka", "odds": "2.10" },
-        { "label_hu": "Aperol / koktél alap", "label_en": "Aperol / Cocktails", "odds": "2.20" },
-        { "label_hu": "Rozé / fröccsbor", "label_en": "Rosé / Spritzer wine", "odds": "2.60" },
-        { "label_hu": "Sör / semmi nem fogy el", "label_en": "Beer / Nothing runs out", "odds": "2.90" }
+        {
+          "label_hu": "Pálinka",
+          "label_en": "Pálinka"
+        },
+        {
+          "label_hu": "Aperol / koktél alap",
+          "label_en": "Aperol / Cocktails"
+        },
+        {
+          "label_hu": "Rozé / fröccsbor",
+          "label_en": "Rosé / Spritzer wine"
+        },
+        {
+          "label_hu": "Sör / semmi nem fogy el",
+          "label_en": "Beer / Nothing runs out"
+        }
       ],
-      "tags": ["crowd_favorite", "classic"]
+      "tags": [
+        "crowd_favorite",
+        "classic"
+      ]
     },
     {
       "id": "ital_03",
       "category": "ital",
       "question_type": "time",
-      "default_pricing_model": "fixed",
+      "points_per_token": 2,
       "default_outcome_display": "cards",
       "suggested_close_phase": "dinner_start",
       "question_hu": "Hány órakor indul az első közös pálinkázás / rövidital-kör?",
@@ -949,17 +1531,28 @@
       "resolution_rule_hu": "Az első olyan kör, ahol legalább 4 vendég egyszerre koccint röviditallal.",
       "resolution_rule_en": "First round where at least 4 guests take a shot together.",
       "default_outcomes": [
-        { "label_hu": "18:00 előtt (már a szertartás után!)", "label_en": "Before 18:00", "odds": "1.95" },
-        { "label_hu": "18:00 – 20:30 között", "label_en": "18:00 – 20:30", "odds": "1.90" },
-        { "label_hu": "20:30 után", "label_en": "After 20:30", "odds": "3.20" }
+        {
+          "label_hu": "18:00 előtt (már a szertartás után!)",
+          "label_en": "Before 18:00"
+        },
+        {
+          "label_hu": "18:00 – 20:30 között",
+          "label_en": "18:00 – 20:30"
+        },
+        {
+          "label_hu": "20:30 után",
+          "label_en": "After 20:30"
+        }
       ],
-      "tags": ["classic"]
+      "tags": [
+        "classic"
+      ]
     },
     {
       "id": "ital_04",
       "category": "ital",
       "question_type": "yes_no",
-      "default_pricing_model": "fixed",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "dinner_start",
       "question_hu": "Megpukkasztja-e a pár (vagy szablyázza) a pezsgőt látványosan?",
@@ -967,16 +1560,24 @@
       "resolution_rule_hu": "Igen, ha a pezsgő hangosan pukkan és láthatóan kifut/habzik, vagy szablyával nyitják.",
       "resolution_rule_en": "Yes if the cork pops loudly with visible foam spray or sabrage.",
       "default_outcomes": [
-        { "label_hu": "Igen, fröccsen a pezsgő!", "label_en": "Yes, bubbly spray!", "odds": "2.20" },
-        { "label_hu": "Nem, profin bontják", "label_en": "No, clean pro pour", "odds": "1.70" }
+        {
+          "label_hu": "Igen, fröccsen a pezsgő!",
+          "label_en": "Yes, bubbly spray!"
+        },
+        {
+          "label_hu": "Nem, profin bontják",
+          "label_en": "No, clean pro pour"
+        }
       ],
-      "tags": ["family_friendly"]
+      "tags": [
+        "family_friendly"
+      ]
     },
     {
       "id": "ital_05",
       "category": "ital",
       "question_type": "number",
-      "default_pricing_model": "fixed",
+      "points_per_token": 2,
       "default_outcome_display": "cards",
       "suggested_close_phase": "dinner_start",
       "question_hu": "Hány pohárral koccint a vőlegény éjfélig?",
@@ -984,17 +1585,28 @@
       "resolution_rule_hu": "A vőlegény vagy a tanú becslése/számolása alapján (italfajtától függetlenül).",
       "resolution_rule_en": "Tracked by the best man/judge (any drink counts).",
       "default_outcomes": [
-        { "label_hu": "1–4 ital", "label_en": "1–4 drinks", "odds": "2.40" },
-        { "label_hu": "5–8 ital", "label_en": "5–8 drinks", "odds": "1.80" },
-        { "label_hu": "9 vagy több", "label_en": "9 or more", "odds": "2.70" }
+        {
+          "label_hu": "1–4 ital",
+          "label_en": "1–4 drinks"
+        },
+        {
+          "label_hu": "5–8 ital",
+          "label_en": "5–8 drinks"
+        },
+        {
+          "label_hu": "9 vagy több",
+          "label_en": "9 or more"
+        }
       ],
-      "tags": ["spicy"]
+      "tags": [
+        "spicy"
+      ]
     },
     {
       "id": "ital_06",
       "category": "ital",
       "question_type": "yes_no",
-      "default_pricing_model": "pool",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "dinner_start",
       "question_hu": "Rendel-e valaki kávét vagy eszpresszót éjfél után a túléléshez?",
@@ -1002,16 +1614,24 @@
       "resolution_rule_hu": "Igen, ha a pultos vagy a bíró szerint legalább egy vendég kér kávét 00:00 után.",
       "resolution_rule_en": "Yes if at least one guest orders coffee after 00:00.",
       "default_outcomes": [
-        { "label_hu": "Igen, kell a koffein!", "label_en": "Yes, caffeine rescue!", "odds": "1.55" },
-        { "label_hu": "Nem, tiszta adrenalin", "label_en": "No, pure adrenaline", "odds": "2.45" }
+        {
+          "label_hu": "Igen, kell a koffein!",
+          "label_en": "Yes, caffeine rescue!"
+        },
+        {
+          "label_hu": "Nem, tiszta adrenalin",
+          "label_en": "No, pure adrenaline"
+        }
       ],
-      "tags": ["family_friendly"]
+      "tags": [
+        "family_friendly"
+      ]
     },
     {
       "id": "ital_07",
       "category": "ital",
       "question_type": "yes_no",
-      "default_pricing_model": "fixed",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "dinner_start",
       "question_hu": "Összecseréli-e két vendég véletlenül a poharát?",
@@ -1019,16 +1639,24 @@
       "resolution_rule_hu": "Igen, ha bárki nyilvánosan észreveszi, hogy a másik poharából ivott.",
       "resolution_rule_en": "Yes if anyone gets caught sipping from someone else's glass.",
       "default_outcomes": [
-        { "label_hu": "Igen, garantált!", "label_en": "Yes, guaranteed!", "odds": "1.60" },
-        { "label_hu": "Nem, mindenki őrzi a sajátját", "label_en": "No, strict glass security", "odds": "2.35" }
+        {
+          "label_hu": "Igen, garantált!",
+          "label_en": "Yes, guaranteed!"
+        },
+        {
+          "label_hu": "Nem, mindenki őrzi a sajátját",
+          "label_en": "No, strict glass security"
+        }
       ],
-      "tags": ["family_friendly"]
+      "tags": [
+        "family_friendly"
+      ]
     },
     {
       "id": "ital_08",
       "category": "ital",
       "question_type": "yes_no",
-      "default_pricing_model": "fixed",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "dinner_start",
       "question_hu": "Hoztak-e házi pálinkát „pult alól” a vendégek?",
@@ -1036,16 +1664,25 @@
       "resolution_rule_hu": "Igen, ha az este folyamán előkerül legalább egy vendég által hozott saját pálinkás üveg.",
       "resolution_rule_en": "Yes if a guest pulls out a bottle of homemade pálinka during the night.",
       "default_outcomes": [
-        { "label_hu": "Igen, lesz házi különlegesség!", "label_en": "Yes, homemade appears!", "odds": "1.80" },
-        { "label_hu": "Nem, marad a helyszín kínálata", "label_en": "No, venue bar only", "odds": "2.00" }
+        {
+          "label_hu": "Igen, lesz házi különlegesség!",
+          "label_en": "Yes, homemade appears!"
+        },
+        {
+          "label_hu": "Nem, marad a helyszín kínálata",
+          "label_en": "No, venue bar only"
+        }
       ],
-      "tags": ["crowd_favorite", "classic"]
+      "tags": [
+        "crowd_favorite",
+        "classic"
+      ]
     },
     {
       "id": "ital_09",
       "category": "ital",
       "question_type": "choice",
-      "default_pricing_model": "pool",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "dinner_start",
       "question_hu": "Melyik oldal iszik több pálinkát az este során?",
@@ -1053,16 +1690,25 @@
       "resolution_rule_hu": "A pultos vagy a bíró összesítése alapján a menyasszony vs. vőlegény vendégei között.",
       "resolution_rule_en": "Bride's side vs. Groom's side, judged with the bartender's input.",
       "default_outcomes": [
-        { "label_hu": "Menyasszony oldala", "label_en": "Bride's side", "odds": "2.00" },
-        { "label_hu": "Vőlegény oldala", "label_en": "Groom's side", "odds": "1.85" }
+        {
+          "label_hu": "Menyasszony oldala",
+          "label_en": "Bride's side"
+        },
+        {
+          "label_hu": "Vőlegény oldala",
+          "label_en": "Groom's side"
+        }
       ],
-      "tags": ["crowd_favorite", "spicy"]
+      "tags": [
+        "crowd_favorite",
+        "spicy"
+      ]
     },
     {
       "id": "ital_10",
       "category": "ital",
       "question_type": "guest_name",
-      "default_pricing_model": "pool",
+      "points_per_token": 3,
       "default_outcome_display": "dropdown",
       "suggested_close_phase": "dinner_start",
       "question_hu": "Ki indítja el az első nagy közös koccintást a pultnál?",
@@ -1070,20 +1716,36 @@
       "resolution_rule_hu": "Az a személy, aki először hívja össze a társaságot egy pultos koccintásra.",
       "resolution_rule_en": "First person to rally a group round at the bar.",
       "default_outcomes": [
-        { "label_hu": "Vőlegény tanúja", "label_en": "Best man", "odds": "2.10" },
-        { "label_hu": "Menyasszony tanúja", "label_en": "Maid of honor", "odds": "2.80" },
-        { "label_hu": "Örömapa", "label_en": "Father of the bride/groom", "odds": "2.90" },
-        { "label_hu": "A vőlegény", "label_en": "The groom", "odds": "3.00" },
-        { "label_hu": "Más vendég", "label_en": "Another guest", "odds": "2.60" }
+        {
+          "label_hu": "Vőlegény tanúja",
+          "label_en": "Best man"
+        },
+        {
+          "label_hu": "Menyasszony tanúja",
+          "label_en": "Maid of honor"
+        },
+        {
+          "label_hu": "Örömapa",
+          "label_en": "Father of the bride/groom"
+        },
+        {
+          "label_hu": "A vőlegény",
+          "label_en": "The groom"
+        },
+        {
+          "label_hu": "Más vendég",
+          "label_en": "Another guest"
+        }
       ],
-      "tags": ["spicy"]
+      "tags": [
+        "spicy"
+      ]
     },
-
     {
       "id": "ejfeli_menu_01",
       "category": "ejfeli_menu",
       "question_type": "choice",
-      "default_pricing_model": "pool",
+      "points_per_token": 2,
       "default_outcome_display": "cards",
       "suggested_close_phase": "midnight_dance",
       "question_hu": "Milyen színű lesz a menyasszony menyecskeruhája?",
@@ -1091,17 +1753,30 @@
       "resolution_rule_hu": "A menyecskeruha domináns színe dönt, amikor visszatér az átöltözésből.",
       "resolution_rule_en": "Dominant color of the bride's midnight outfit change.",
       "default_outcomes": [
-        { "label_hu": "Klasszikus piros / bordó", "label_en": "Classic red / burgundy", "odds": "1.65" },
-        { "label_hu": "Rózsaszín / virágos / pasztell", "label_en": "Pink / floral / pastel", "odds": "2.80" },
-        { "label_hu": "Fehér / pezsgő / más szín", "label_en": "White / champagne / other", "odds": "3.40" }
+        {
+          "label_hu": "Klasszikus piros / bordó",
+          "label_en": "Classic red / burgundy"
+        },
+        {
+          "label_hu": "Rózsaszín / virágos / pasztell",
+          "label_en": "Pink / floral / pastel"
+        },
+        {
+          "label_hu": "Fehér / pezsgő / más szín",
+          "label_en": "White / champagne / other"
+        }
       ],
-      "tags": ["crowd_favorite", "classic", "family_friendly"]
+      "tags": [
+        "crowd_favorite",
+        "classic",
+        "family_friendly"
+      ]
     },
     {
       "id": "ejfeli_menu_02",
       "category": "ejfeli_menu",
       "question_type": "yes_no",
-      "default_pricing_model": "pool",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "midnight_dance",
       "question_hu": "Lesz-e töltött káposzta az éjféli menüben?",
@@ -1109,16 +1784,26 @@
       "resolution_rule_hu": "Igen, ha az éjféli svédasztalon vagy tálaláson szerepel a töltött káposzta.",
       "resolution_rule_en": "Yes if traditional Hungarian stuffed cabbage is on the midnight menu.",
       "default_outcomes": [
-        { "label_hu": "Igen, anélkül nincs lagzi!", "label_en": "Yes, a true Hungarian classic!", "odds": "1.50" },
-        { "label_hu": "Nem, valami modern lesz", "label_en": "No, something modern", "odds": "2.60" }
+        {
+          "label_hu": "Igen, anélkül nincs lagzi!",
+          "label_en": "Yes, a true Hungarian classic!"
+        },
+        {
+          "label_hu": "Nem, valami modern lesz",
+          "label_en": "No, something modern"
+        }
       ],
-      "tags": ["crowd_favorite", "classic", "family_friendly"]
+      "tags": [
+        "crowd_favorite",
+        "classic",
+        "family_friendly"
+      ]
     },
     {
       "id": "ejfeli_menu_03",
       "category": "ejfeli_menu",
       "question_type": "yes_no",
-      "default_pricing_model": "fixed",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "midnight_dance",
       "question_hu": "Átöltözik-e a vőlegény is éjfél után (pl. új ing, kényelmes cipő)?",
@@ -1126,16 +1811,24 @@
       "resolution_rule_hu": "Igen, ha a vőlegény az átöltözés után láthatóan új inget, pólót vagy sportcipőt vesz fel.",
       "resolution_rule_en": "Yes if the groom returns in a different shirt, tee, or sneakers.",
       "default_outcomes": [
-        { "label_hu": "Igen, kényelmesebbre vált", "label_en": "Yes, comfort mode", "odds": "1.70" },
-        { "label_hu": "Nem, végigtolja öltönyben", "label_en": "No, keeps the suit", "odds": "2.15" }
+        {
+          "label_hu": "Igen, kényelmesebbre vált",
+          "label_en": "Yes, comfort mode"
+        },
+        {
+          "label_hu": "Nem, végigtolja öltönyben",
+          "label_en": "No, keeps the suit"
+        }
       ],
-      "tags": ["classic"]
+      "tags": [
+        "classic"
+      ]
     },
     {
       "id": "ejfeli_menu_04",
       "category": "ejfeli_menu",
       "question_type": "yes_no",
-      "default_pricing_model": "pool",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "midnight_dance",
       "question_hu": "Sportcipőben vagy lapos cipőben tér vissza a menyasszony?",
@@ -1143,16 +1836,25 @@
       "resolution_rule_hu": "Igen, ha magassarkú helyett sportcipőt, tornacipőt vagy teljesen lapos cipőt visel.",
       "resolution_rule_en": "Yes if she trades heels for sneakers or flats.",
       "default_outcomes": [
-        { "label_hu": "Igen, jön a kényelmes cipő!", "label_en": "Yes, sneakers/flats!", "odds": "1.40" },
-        { "label_hu": "Nem, marad a magassarkú", "label_en": "No, stays in heels", "odds": "2.95" }
+        {
+          "label_hu": "Igen, jön a kényelmes cipő!",
+          "label_en": "Yes, sneakers/flats!"
+        },
+        {
+          "label_hu": "Nem, marad a magassarkú",
+          "label_en": "No, stays in heels"
+        }
       ],
-      "tags": ["crowd_favorite", "classic"]
+      "tags": [
+        "crowd_favorite",
+        "classic"
+      ]
     },
     {
       "id": "ejfeli_menu_05",
       "category": "ejfeli_menu",
       "question_type": "time",
-      "default_pricing_model": "fixed",
+      "points_per_token": 2,
       "default_outcome_display": "cards",
       "suggested_close_phase": "midnight_dance",
       "question_hu": "Mennyi ideig tart a pár éjféli átöltözése?",
@@ -1160,17 +1862,28 @@
       "resolution_rule_hu": "A teremből való távozás és a menyecskeruhás visszatérés közötti idő.",
       "resolution_rule_en": "Time between leaving the hall and returning in midnight outfits.",
       "default_outcomes": [
-        { "label_hu": "Villámgyors (15 perc alatt)", "label_en": "Quick (under 15 min)", "odds": "2.70" },
-        { "label_hu": "15–25 perc", "label_en": "15–25 minutes", "odds": "1.80" },
-        { "label_hu": "25 perc felett", "label_en": "Over 25 minutes", "odds": "2.45" }
+        {
+          "label_hu": "Villámgyors (15 perc alatt)",
+          "label_en": "Quick (under 15 min)"
+        },
+        {
+          "label_hu": "15–25 perc",
+          "label_en": "15–25 minutes"
+        },
+        {
+          "label_hu": "25 perc felett",
+          "label_en": "Over 25 minutes"
+        }
       ],
-      "tags": ["classic"]
+      "tags": [
+        "classic"
+      ]
     },
     {
       "id": "ejfeli_menu_06",
       "category": "ejfeli_menu",
       "question_type": "choice",
-      "default_pricing_model": "pool",
+      "points_per_token": 2,
       "default_outcome_display": "cards",
       "suggested_close_phase": "midnight_dance",
       "question_hu": "Mi lesz a fő sláger az éjféli menüben?",
@@ -1178,17 +1891,29 @@
       "resolution_rule_hu": "Az éjféli menü fő étele a tálaláskor.",
       "resolution_rule_en": "Main featured dish of the midnight buffet.",
       "default_outcomes": [
-        { "label_hu": "Töltött káposzta / pörkölt", "label_en": "Stuffed cabbage / stew", "odds": "1.70" },
-        { "label_hu": "Mini burger / street food / pizza", "label_en": "Sliders / street food / pizza", "odds": "2.60" },
-        { "label_hu": "Hidegtál / rántott finomságok", "label_en": "Cold platters / fried bites", "odds": "3.10" }
+        {
+          "label_hu": "Töltött káposzta / pörkölt",
+          "label_en": "Stuffed cabbage / stew"
+        },
+        {
+          "label_hu": "Mini burger / street food / pizza",
+          "label_en": "Sliders / street food / pizza"
+        },
+        {
+          "label_hu": "Hidegtál / rántott finomságok",
+          "label_en": "Cold platters / fried bites"
+        }
       ],
-      "tags": ["classic", "family_friendly"]
+      "tags": [
+        "classic",
+        "family_friendly"
+      ]
     },
     {
       "id": "ejfeli_menu_07",
       "category": "ejfeli_menu",
       "question_type": "yes_no",
-      "default_pricing_model": "fixed",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "midnight_dance",
       "question_hu": "Eszi-e a pár maga is az éjféli menüt (legalább egy teljes tányérral)?",
@@ -1196,16 +1921,24 @@
       "resolution_rule_hu": "Igen, ha a menyasszony vagy a vőlegény leül és láthatóan eszik az éjféli ételből.",
       "resolution_rule_en": "Yes if either the bride or groom sits down for a plate of midnight food.",
       "default_outcomes": [
-        { "label_hu": "Igen, megéheznek!", "label_en": "Yes, they eat!", "odds": "1.75" },
-        { "label_hu": "Nem, végigtáncolják", "label_en": "No, too busy dancing", "odds": "2.10" }
+        {
+          "label_hu": "Igen, megéheznek!",
+          "label_en": "Yes, they eat!"
+        },
+        {
+          "label_hu": "Nem, végigtáncolják",
+          "label_en": "No, too busy dancing"
+        }
       ],
-      "tags": ["family_friendly"]
+      "tags": [
+        "family_friendly"
+      ]
     },
     {
       "id": "ejfeli_menu_08",
       "category": "ejfeli_menu",
       "question_type": "number",
-      "default_pricing_model": "fixed",
+      "points_per_token": 2,
       "default_outcome_display": "cards",
       "suggested_close_phase": "midnight_dance",
       "question_hu": "Hány vendég marad még a teremben hajnali 2:00-kor?",
@@ -1213,17 +1946,28 @@
       "resolution_rule_hu": "A bíró gyors létszám-becslése 02:00-kor a teremben és a teraszon.",
       "resolution_rule_en": "Quick headcount by the judge at 2:00 AM.",
       "default_outcomes": [
-        { "label_hu": "20 fő alatt", "label_en": "Under 20 guests", "odds": "2.90" },
-        { "label_hu": "20–45 fő", "label_en": "20–45 guests", "odds": "1.85" },
-        { "label_hu": "45 fő felett (kemény mag!)", "label_en": "45+ guests (diehards!)", "odds": "2.30" }
+        {
+          "label_hu": "20 fő alatt",
+          "label_en": "Under 20 guests"
+        },
+        {
+          "label_hu": "20–45 fő",
+          "label_en": "20–45 guests"
+        },
+        {
+          "label_hu": "45 fő felett (kemény mag!)",
+          "label_en": "45+ guests (diehards!)"
+        }
       ],
-      "tags": ["crowd_favorite"]
+      "tags": [
+        "crowd_favorite"
+      ]
     },
     {
       "id": "ejfeli_menu_09",
       "category": "ejfeli_menu",
       "question_type": "yes_no",
-      "default_pricing_model": "fixed",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "midnight_dance",
       "question_hu": "Kér-e valaki elviteles dobozt az éjféli kajából?",
@@ -1231,16 +1975,24 @@
       "resolution_rule_hu": "Igen, ha bárki csomagoltat vagy dobozol haza az éjféli menüből.",
       "resolution_rule_en": "Yes if any guest packs a to-go box from the midnight meal.",
       "default_outcomes": [
-        { "label_hu": "Igen, másnapra is kell!", "label_en": "Yes, breakfast sorted!", "odds": "1.65" },
-        { "label_hu": "Nem, helyben elfogy", "label_en": "No, eaten on-site", "odds": "2.25" }
+        {
+          "label_hu": "Igen, másnapra is kell!",
+          "label_en": "Yes, breakfast sorted!"
+        },
+        {
+          "label_hu": "Nem, helyben elfogy",
+          "label_en": "No, eaten on-site"
+        }
       ],
-      "tags": ["family_friendly"]
+      "tags": [
+        "family_friendly"
+      ]
     },
     {
       "id": "ejfeli_menu_10",
       "category": "ejfeli_menu",
       "question_type": "guest_name",
-      "default_pricing_model": "pool",
+      "points_per_token": 3,
       "default_outcome_display": "dropdown",
       "suggested_close_phase": "midnight_dance",
       "question_hu": "Ki áll oda legelsőként az éjféli büféhez?",
@@ -1248,20 +2000,36 @@
       "resolution_rule_hu": "Az első vendég, aki tányért vesz a kezébe az éjféli tálaláskor.",
       "resolution_rule_en": "The very first guest to grab a plate when the midnight food opens.",
       "default_outcomes": [
-        { "label_hu": "Vőlegény tanúja", "label_en": "Best man", "odds": "2.50" },
-        { "label_hu": "Örömapa", "label_en": "Father of the bride/groom", "odds": "2.80" },
-        { "label_hu": "A vőlegény egyik haverja", "label_en": "One of the groom's friends", "odds": "2.20" },
-        { "label_hu": "Egyik nagyszülő", "label_en": "A grandparent", "odds": "3.40" },
-        { "label_hu": "Más vendég", "label_en": "Another guest", "odds": "2.80" }
+        {
+          "label_hu": "Vőlegény tanúja",
+          "label_en": "Best man"
+        },
+        {
+          "label_hu": "Örömapa",
+          "label_en": "Father of the bride/groom"
+        },
+        {
+          "label_hu": "A vőlegény egyik haverja",
+          "label_en": "One of the groom's friends"
+        },
+        {
+          "label_hu": "Egyik nagyszülő",
+          "label_en": "A grandparent"
+        },
+        {
+          "label_hu": "Más vendég",
+          "label_en": "Another guest"
+        }
       ],
-      "tags": ["classic"]
+      "tags": [
+        "classic"
+      ]
     },
-
     {
       "id": "vofely_01",
       "category": "vofely",
       "question_type": "yes_no",
-      "default_pricing_model": "pool",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "dinner_start",
       "question_hu": "Mond-e rímes vőfélyverset a ceremóniamester / vőfély?",
@@ -1269,16 +2037,25 @@
       "resolution_rule_hu": "Igen, ha az este során elhangzik legalább egy négysoros rímes köszöntő.",
       "resolution_rule_en": "Yes if at least one rhyming traditional verse is recited.",
       "default_outcomes": [
-        { "label_hu": "Igen, jönnek a rímek!", "label_en": "Yes, rhymes incoming!", "odds": "1.80" },
-        { "label_hu": "Nem, modern műsorvezetés lesz", "label_en": "No, modern MC style", "odds": "2.00" }
+        {
+          "label_hu": "Igen, jönnek a rímek!",
+          "label_en": "Yes, rhymes incoming!"
+        },
+        {
+          "label_hu": "Nem, modern műsorvezetés lesz",
+          "label_en": "No, modern MC style"
+        }
       ],
-      "tags": ["classic", "family_friendly"]
+      "tags": [
+        "classic",
+        "family_friendly"
+      ]
     },
     {
       "id": "vofely_02",
       "category": "vofely",
       "question_type": "choice",
-      "default_pricing_model": "pool",
+      "points_per_token": 2,
       "default_outcome_display": "cards",
       "suggested_close_phase": "dinner_start",
       "question_hu": "A „Cipős játékban” ki emeli fel többször a SAJÁT cipőjét?",
@@ -1286,17 +2063,29 @@
       "resolution_rule_hu": "A cipős játék során megszámolva (ha nincs cipős játék, a tipp érvénytelen és visszajár).",
       "resolution_rule_en": "Counted during the Shoe Game (voided & refunded if not played).",
       "default_outcomes": [
-        { "label_hu": "A menyasszony", "label_en": "The bride", "odds": "1.95" },
-        { "label_hu": "A vőlegény", "label_en": "The groom", "odds": "1.95" },
-        { "label_hu": "Döntetlen", "label_en": "Tie", "odds": "4.50" }
+        {
+          "label_hu": "A menyasszony",
+          "label_en": "The bride"
+        },
+        {
+          "label_hu": "A vőlegény",
+          "label_en": "The groom"
+        },
+        {
+          "label_hu": "Döntetlen",
+          "label_en": "Tie"
+        }
       ],
-      "tags": ["crowd_favorite", "classic"]
+      "tags": [
+        "crowd_favorite",
+        "classic"
+      ]
     },
     {
       "id": "vofely_03",
       "category": "vofely",
       "question_type": "number",
-      "default_pricing_model": "fixed",
+      "points_per_token": 2,
       "default_outcome_display": "cards",
       "suggested_close_phase": "dinner_start",
       "question_hu": "Hány szervezett esküvői játék lesz a vacsora és éjfél között?",
@@ -1304,17 +2093,28 @@
       "resolution_rule_hu": "A csokordobás, harisnyakötő és a tippjáték nélkül számolt szervezett műsorjátékok (pl. cipős játék, székfoglaló, kvíz).",
       "resolution_rule_en": "Organized games excluding bouquet/garter toss and this prediction game.",
       "default_outcomes": [
-        { "label_hu": "0–1 játék", "label_en": "0–1 game", "odds": "2.50" },
-        { "label_hu": "2–3 játék", "label_en": "2–3 games", "odds": "1.80" },
-        { "label_hu": "4 vagy több játék", "label_en": "4 or more games", "odds": "2.70" }
+        {
+          "label_hu": "0–1 játék",
+          "label_en": "0–1 game"
+        },
+        {
+          "label_hu": "2–3 játék",
+          "label_en": "2–3 games"
+        },
+        {
+          "label_hu": "4 vagy több játék",
+          "label_en": "4 or more games"
+        }
       ],
-      "tags": ["classic"]
+      "tags": [
+        "classic"
+      ]
     },
     {
       "id": "vofely_04",
       "category": "vofely",
       "question_type": "yes_no",
-      "default_pricing_model": "pool",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "dinner_start",
       "question_hu": "Elkapja valaki elsőre a menyasszonyi csokrot (leesés nélkül)?",
@@ -1322,16 +2122,26 @@
       "resolution_rule_hu": "Igen, ha a csokor a földre esés nélkül landol egy vendég kezében az első dobáskor.",
       "resolution_rule_en": "Yes if caught cleanly without hitting the floor on the first toss.",
       "default_outcomes": [
-        { "label_hu": "Igen, tiszta elkapás!", "label_en": "Yes, clean catch!", "odds": "1.65" },
-        { "label_hu": "Nem, földre esik / újradobják", "label_en": "No, drops or redo", "odds": "2.25" }
+        {
+          "label_hu": "Igen, tiszta elkapás!",
+          "label_en": "Yes, clean catch!"
+        },
+        {
+          "label_hu": "Nem, földre esik / újradobják",
+          "label_en": "No, drops or redo"
+        }
       ],
-      "tags": ["crowd_favorite", "classic", "family_friendly"]
+      "tags": [
+        "crowd_favorite",
+        "classic",
+        "family_friendly"
+      ]
     },
     {
       "id": "vofely_05",
       "category": "vofely",
       "question_type": "yes_no",
-      "default_pricing_model": "fixed",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "dinner_start",
       "question_hu": "Lesz-e harisnyakötő-dobás vagy alternatív férfi „csokordobás”?",
@@ -1339,16 +2149,24 @@
       "resolution_rule_hu": "Igen, ha a férfiaknak is szerveznek elkapós versenyt (harisnyakötő, üveg ital, plüss stb.).",
       "resolution_rule_en": "Yes if there is a toss for the men (garter, bottle, or fun substitute).",
       "default_outcomes": [
-        { "label_hu": "Igen, lesz fiú-dobás!", "label_en": "Yes, guys get a toss!", "odds": "1.95" },
-        { "label_hu": "Nem, csak csokordobás lesz", "label_en": "No, bouquet only", "odds": "1.85" }
+        {
+          "label_hu": "Igen, lesz fiú-dobás!",
+          "label_en": "Yes, guys get a toss!"
+        },
+        {
+          "label_hu": "Nem, csak csokordobás lesz",
+          "label_en": "No, bouquet only"
+        }
       ],
-      "tags": ["classic"]
+      "tags": [
+        "classic"
+      ]
     },
     {
       "id": "vofely_06",
       "category": "vofely",
       "question_type": "yes_no",
-      "default_pricing_model": "fixed",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "dinner_start",
       "question_hu": "Hívja-e a ceremóniamester / vőfély a vendégeket „csoportképhez!” legalább kétszer, mire mindenki odaér?",
@@ -1356,16 +2174,25 @@
       "resolution_rule_hu": "Igen, ha legalább kétszer be kell szólni a mikrofonba a fotózás összetereléséhez.",
       "resolution_rule_en": "Yes if the MC makes 2 or more mic announcements to wrangle guests for photos.",
       "default_outcomes": [
-        { "label_hu": "Igen, nehéz terelni a népet", "label_en": "Yes, herding cats!", "odds": "1.35" },
-        { "label_hu": "Nem, elsőre mindenki ott áll", "label_en": "No, everyone's punctual", "odds": "3.20" }
+        {
+          "label_hu": "Igen, nehéz terelni a népet",
+          "label_en": "Yes, herding cats!"
+        },
+        {
+          "label_hu": "Nem, elsőre mindenki ott áll",
+          "label_en": "No, everyone's punctual"
+        }
       ],
-      "tags": ["crowd_favorite", "family_friendly"]
+      "tags": [
+        "crowd_favorite",
+        "family_friendly"
+      ]
     },
     {
       "id": "vofely_07",
       "category": "vofely",
       "question_type": "yes_no",
-      "default_pricing_model": "fixed",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "dinner_start",
       "question_hu": "Lesz-e csillagszórós kivonulás vagy közös csillagszórós fotó sötétedés után?",
@@ -1373,16 +2200,24 @@
       "resolution_rule_hu": "Igen, ha a vendégek csillagszórót kapnak egy közös fotóhoz vagy alagúthoz.",
       "resolution_rule_en": "Yes if guests light sparklers for a tunnel or group photo.",
       "default_outcomes": [
-        { "label_hu": "Igen, gyúlnak a csillagszórók!", "label_en": "Yes, sparkler magic!", "odds": "1.70" },
-        { "label_hu": "Nem, ma kimarad", "label_en": "No sparklers tonight", "odds": "2.15" }
+        {
+          "label_hu": "Igen, gyúlnak a csillagszórók!",
+          "label_en": "Yes, sparkler magic!"
+        },
+        {
+          "label_hu": "Nem, ma kimarad",
+          "label_en": "No sparklers tonight"
+        }
       ],
-      "tags": ["family_friendly"]
+      "tags": [
+        "family_friendly"
+      ]
     },
     {
       "id": "vofely_08",
       "category": "vofely",
       "question_type": "choice",
-      "default_pricing_model": "pool",
+      "points_per_token": 2,
       "default_outcome_display": "cards",
       "suggested_close_phase": "dinner_start",
       "question_hu": "A csokordobásnál ki kapja el a csokrot: foglalt vagy szingli vendég?",
@@ -1390,17 +2225,28 @@
       "resolution_rule_hu": "Az elkapó saját bevallása alapján a csokordobás pillanatában.",
       "resolution_rule_en": "Based on the catcher's relationship status at the moment of the catch.",
       "default_outcomes": [
-        { "label_hu": "Szingli", "label_en": "Single", "odds": "2.20" },
-        { "label_hu": "Párkapcsolatban élő", "label_en": "In a relationship", "odds": "1.75" },
-        { "label_hu": "Gyerek / más", "label_en": "A kid / other", "odds": "4.20" }
+        {
+          "label_hu": "Szingli",
+          "label_en": "Single"
+        },
+        {
+          "label_hu": "Párkapcsolatban élő",
+          "label_en": "In a relationship"
+        },
+        {
+          "label_hu": "Gyerek / más",
+          "label_en": "A kid / other"
+        }
       ],
-      "tags": ["crowd_favorite"]
+      "tags": [
+        "crowd_favorite"
+      ]
     },
     {
       "id": "vofely_09",
       "category": "vofely",
       "question_type": "yes_no",
-      "default_pricing_model": "fixed",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "dinner_start",
       "question_hu": "Bejelenti-e a ceremóniamester / vőfély élőben ennek a tippjátéknak az állását?",
@@ -1408,16 +2254,24 @@
       "resolution_rule_hu": "Igen, ha a mikrofonban legalább egyszer bemondja a ranglista vezetőjét vagy egy eredményt.",
       "resolution_rule_en": "Yes if the MC reads out the leaderboard or a game result on the mic.",
       "default_outcomes": [
-        { "label_hu": "Igen, bemondja!", "label_en": "Yes, live shoutout!", "odds": "1.45" },
-        { "label_hu": "Nem, csak a kivetítőn követjük", "label_en": "No, screen only", "odds": "2.80" }
+        {
+          "label_hu": "Igen, bemondja!",
+          "label_en": "Yes, live shoutout!"
+        },
+        {
+          "label_hu": "Nem, csak a kivetítőn követjük",
+          "label_en": "No, screen only"
+        }
       ],
-      "tags": ["family_friendly"]
+      "tags": [
+        "family_friendly"
+      ]
     },
     {
       "id": "vofely_10",
       "category": "vofely",
       "question_type": "guest_name",
-      "default_pricing_model": "pool",
+      "points_per_token": 3,
       "default_outcome_display": "dropdown",
       "suggested_close_phase": "dinner_start",
       "question_hu": "Ki nyeri meg a csokordobást (vagy a fő bulijátékot)?",
@@ -1425,20 +2279,36 @@
       "resolution_rule_hu": "A csokordobás hivatalos nyertese.",
       "resolution_rule_en": "Official winner of the bouquet toss.",
       "default_outcomes": [
-        { "label_hu": "Menyasszony tanúja", "label_en": "Maid of honor", "odds": "3.00" },
-        { "label_hu": "Egyik koszorúslány", "label_en": "A bridesmaid", "odds": "2.30" },
-        { "label_hu": "Menyasszony egyik barátnője", "label_en": "Friend of the bride", "odds": "2.40" },
-        { "label_hu": "Vőlegény oldaláról valaki", "label_en": "Someone from the groom's side", "odds": "3.20" },
-        { "label_hu": "Más vendég", "label_en": "Another guest", "odds": "3.60" }
+        {
+          "label_hu": "Menyasszony tanúja",
+          "label_en": "Maid of honor"
+        },
+        {
+          "label_hu": "Egyik koszorúslány",
+          "label_en": "A bridesmaid"
+        },
+        {
+          "label_hu": "Menyasszony egyik barátnője",
+          "label_en": "Friend of the bride"
+        },
+        {
+          "label_hu": "Vőlegény oldaláról valaki",
+          "label_en": "Someone from the groom's side"
+        },
+        {
+          "label_hu": "Más vendég",
+          "label_en": "Another guest"
+        }
       ],
-      "tags": ["crowd_favorite"]
+      "tags": [
+        "crowd_favorite"
+      ]
     },
-
     {
       "id": "vicces_01",
       "category": "vicces",
       "question_type": "guest_name",
-      "default_pricing_model": "pool",
+      "points_per_token": 3,
       "default_outcome_display": "dropdown",
       "suggested_close_phase": "first_dance",
       "question_hu": "Ki megy haza legutoljára a vendégek közül?",
@@ -1446,19 +2316,37 @@
       "resolution_rule_hu": "A pár és a személyzet kivételével az utolsó távozó vendég (ha többen egyszerre, a bíró dönt).",
       "resolution_rule_en": "Last guest standing (excluding the couple and staff).",
       "default_outcomes": [
-        { "label_hu": "Vőlegény tanúja", "label_en": "Best man", "odds": "2.40" },
-        { "label_hu": "Menyasszony tanúja", "label_en": "Maid of honor", "odds": "3.20" },
-        { "label_hu": "Vőlegény egyik haverja", "label_en": "Groom's close friend", "odds": "2.20" },
-        { "label_hu": "Örömszülők egyike", "label_en": "One of the parents", "odds": "4.00" },
-        { "label_hu": "Más vendég", "label_en": "Another guest", "odds": "2.80" }
+        {
+          "label_hu": "Vőlegény tanúja",
+          "label_en": "Best man"
+        },
+        {
+          "label_hu": "Menyasszony tanúja",
+          "label_en": "Maid of honor"
+        },
+        {
+          "label_hu": "Vőlegény egyik haverja",
+          "label_en": "Groom's close friend"
+        },
+        {
+          "label_hu": "Örömszülők egyike",
+          "label_en": "One of the parents"
+        },
+        {
+          "label_hu": "Más vendég",
+          "label_en": "Another guest"
+        }
       ],
-      "tags": ["crowd_favorite", "classic"]
+      "tags": [
+        "crowd_favorite",
+        "classic"
+      ]
     },
     {
       "id": "vicces_02",
       "category": "vicces",
       "question_type": "yes_no",
-      "default_pricing_model": "pool",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "first_dance",
       "question_hu": "Köt-e valaki nyakkendőt a fejére hajnali 2-ig?",
@@ -1466,16 +2354,25 @@
       "resolution_rule_hu": "Igen, ha legalább egy vendég (fotóval vagy bíró által igazolva) a fejére köti a nyakkendőjét.",
       "resolution_rule_en": "Yes if at least one guest rocks the classic forehead-tie look.",
       "default_outcomes": [
-        { "label_hu": "Igen, jön a Rambo-stílus!", "label_en": "Yes, Rambo mode activated!", "odds": "1.80" },
-        { "label_hu": "Nem, elegánsak maradunk", "label_en": "No, keeping it classy", "odds": "2.00" }
+        {
+          "label_hu": "Igen, jön a Rambo-stílus!",
+          "label_en": "Yes, Rambo mode activated!"
+        },
+        {
+          "label_hu": "Nem, elegánsak maradunk",
+          "label_en": "No, keeping it classy"
+        }
       ],
-      "tags": ["crowd_favorite", "spicy"]
+      "tags": [
+        "crowd_favorite",
+        "spicy"
+      ]
     },
     {
       "id": "vicces_03",
       "category": "vicces",
       "question_type": "yes_no",
-      "default_pricing_model": "fixed",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "dinner_start",
       "question_hu": "Kezd el valaki mezítláb táncolni még éjfél előtt?",
@@ -1483,16 +2380,25 @@
       "resolution_rule_hu": "Igen, ha 00:00 előtt legalább egy felnőtt vendég cipő nélkül táncol a parketten.",
       "resolution_rule_en": "Yes if any adult guest dances barefoot before 00:00.",
       "default_outcomes": [
-        { "label_hu": "Igen, repülnek a sarkak!", "label_en": "Yes, heels off early!", "odds": "1.55" },
-        { "label_hu": "Nem, éjfélig bírják", "label_en": "No, shoes stay on til midnight", "odds": "2.45" }
+        {
+          "label_hu": "Igen, repülnek a sarkak!",
+          "label_en": "Yes, heels off early!"
+        },
+        {
+          "label_hu": "Nem, éjfélig bírják",
+          "label_en": "No, shoes stay on til midnight"
+        }
       ],
-      "tags": ["crowd_favorite", "classic"]
+      "tags": [
+        "crowd_favorite",
+        "classic"
+      ]
     },
     {
       "id": "vicces_04",
       "category": "vicces",
       "question_type": "yes_no",
-      "default_pricing_model": "fixed",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "dinner_start",
       "question_hu": "Elalszik-e egy vendég (gyerekek is számítanak) két székre fektetve vagy az asztalnál?",
@@ -1500,16 +2406,25 @@
       "resolution_rule_hu": "Igen, ha bárki láthatóan elalszik a teremben a buli alatt.",
       "resolution_rule_en": "Yes if anyone visibly naps in the hall during the reception.",
       "default_outcomes": [
-        { "label_hu": "Igen, meglesz a klasszikus fotó!", "label_en": "Yes, classic chair nap!", "odds": "1.65" },
-        { "label_hu": "Nem, mindenki ébren bírja", "label_en": "No, everyone stays awake", "odds": "2.25" }
+        {
+          "label_hu": "Igen, meglesz a klasszikus fotó!",
+          "label_en": "Yes, classic chair nap!"
+        },
+        {
+          "label_hu": "Nem, mindenki ébren bírja",
+          "label_en": "No, everyone stays awake"
+        }
       ],
-      "tags": ["crowd_favorite", "family_friendly"]
+      "tags": [
+        "crowd_favorite",
+        "family_friendly"
+      ]
     },
     {
       "id": "vicces_05",
       "category": "vicces",
       "question_type": "yes_no",
-      "default_pricing_model": "fixed",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "first_dance",
       "question_hu": "Felszakad-e valakinek a nadrágja, ruhája vagy leesik-e egy gomb a nagy táncban?",
@@ -1517,16 +2432,24 @@
       "resolution_rule_hu": "Igen, ha bárkinek elszakad a ruhája, nadrágja, eltörik a cipősarka vagy leesik a gombja.",
       "resolution_rule_en": "Yes if anyone rips pants/dress, breaks a heel, or pops a button.",
       "default_outcomes": [
-        { "label_hu": "Igen, biztos lesz egy baleset", "label_en": "Yes, wardrobe down!", "odds": "2.40" },
-        { "label_hu": "Nem, mindent kibírnak a varrások", "label_en": "No, seams hold strong", "odds": "1.60" }
+        {
+          "label_hu": "Igen, biztos lesz egy baleset",
+          "label_en": "Yes, wardrobe down!"
+        },
+        {
+          "label_hu": "Nem, mindent kibírnak a varrások",
+          "label_en": "No, seams hold strong"
+        }
       ],
-      "tags": ["spicy"]
+      "tags": [
+        "spicy"
+      ]
     },
     {
       "id": "vicces_06",
       "category": "vicces",
       "question_type": "number",
-      "default_pricing_model": "fixed",
+      "points_per_token": 2,
       "default_outcome_display": "cards",
       "suggested_close_phase": "ceremony_start",
       "question_hu": "Hány vendég jelenik meg ugyanabban a színű ruhában (a feketét és a férfi öltönyöket nem számítva)?",
@@ -1534,17 +2457,28 @@
       "resolution_rule_hu": "A koszorúslányok kivételével a legtöbb női vendég által viselt azonos alapszín darabszáma.",
       "resolution_rule_en": "Excluding bridesmaids, the largest count of guests in the same dress color.",
       "default_outcomes": [
-        { "label_hu": "Legfeljebb 3 fő", "label_en": "Up to 3 guests", "odds": "2.70" },
-        { "label_hu": "4–6 fő", "label_en": "4–6 guests", "odds": "1.85" },
-        { "label_hu": "7 vagy több fő", "label_en": "7+ guests", "odds": "2.40" }
+        {
+          "label_hu": "Legfeljebb 3 fő",
+          "label_en": "Up to 3 guests"
+        },
+        {
+          "label_hu": "4–6 fő",
+          "label_en": "4–6 guests"
+        },
+        {
+          "label_hu": "7 vagy több fő",
+          "label_en": "7+ guests"
+        }
       ],
-      "tags": ["family_friendly"]
+      "tags": [
+        "family_friendly"
+      ]
     },
     {
       "id": "vicces_07",
       "category": "vicces",
       "question_type": "yes_no",
-      "default_pricing_model": "pool",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "first_dance",
       "question_hu": "Kér-e valaki mikrofont vagy hangszeres szereplést éjfél után a zenekartól / DJ-től?",
@@ -1552,16 +2486,25 @@
       "resolution_rule_hu": "Igen, ha egy vendég éjfél után a mikrofonba énekel vagy beáll a DJ-pult mögé.",
       "resolution_rule_en": "Yes if a guest sings into the mic or jumps behind the DJ booth after midnight.",
       "default_outcomes": [
-        { "label_hu": "Igen, feltűnik egy popsztár!", "label_en": "Yes, a star is born!", "odds": "1.90" },
-        { "label_hu": "Nem, a profiknál marad a mikrofon", "label_en": "No, pros keep the mic", "odds": "1.90" }
+        {
+          "label_hu": "Igen, feltűnik egy popsztár!",
+          "label_en": "Yes, a star is born!"
+        },
+        {
+          "label_hu": "Nem, a profiknál marad a mikrofon",
+          "label_en": "No, pros keep the mic"
+        }
       ],
-      "tags": ["crowd_favorite", "spicy"]
+      "tags": [
+        "crowd_favorite",
+        "spicy"
+      ]
     },
     {
       "id": "vicces_08",
       "category": "vicces",
       "question_type": "yes_no",
-      "default_pricing_model": "fixed",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "ceremony_start",
       "question_hu": "Posztol-e valaki fotót az ifjú párról a közösségi médiába még éjfél előtt?",
@@ -1569,16 +2512,24 @@
       "resolution_rule_hu": "Igen, ha bárki Instagram Story-t, Facebook-posztot vagy TikTokot tesz ki 00:00 előtt.",
       "resolution_rule_en": "Yes if any guest posts an IG Story, Facebook post, or TikTok before 00:00.",
       "default_outcomes": [
-        { "label_hu": "Igen, már megy is a Story!", "label_en": "Yes, IG Story goes live!", "odds": "1.30" },
-        { "label_hu": "Nem, mindenki offline bulizik", "label_en": "No, unplugged night", "odds": "3.50" }
+        {
+          "label_hu": "Igen, már megy is a Story!",
+          "label_en": "Yes, IG Story goes live!"
+        },
+        {
+          "label_hu": "Nem, mindenki offline bulizik",
+          "label_en": "No, unplugged night"
+        }
       ],
-      "tags": ["family_friendly"]
+      "tags": [
+        "family_friendly"
+      ]
     },
     {
       "id": "vicces_09",
       "category": "vicces",
       "question_type": "choice",
-      "default_pricing_model": "pool",
+      "points_per_token": 2,
       "default_outcome_display": "cards",
       "suggested_close_phase": "dinner_start",
       "question_hu": "Melyik asztal adja a tippjáték végső győztesét?",
@@ -1586,17 +2537,29 @@
       "resolution_rule_hu": "A ranglista 1. helyezettjének hovatartozása alapján az esküvő végén.",
       "resolution_rule_en": "Based on which side the #1 leaderboard winner belongs to.",
       "default_outcomes": [
-        { "label_hu": "Menyasszony családja / barátai", "label_en": "Bride's family & friends", "odds": "2.00" },
-        { "label_hu": "Vőlegény családja / barátai", "label_en": "Groom's family & friends", "odds": "2.00" },
-        { "label_hu": "Közös barátok", "label_en": "Mutual friends", "odds": "2.80" }
+        {
+          "label_hu": "Menyasszony családja / barátai",
+          "label_en": "Bride's family & friends"
+        },
+        {
+          "label_hu": "Vőlegény családja / barátai",
+          "label_en": "Groom's family & friends"
+        },
+        {
+          "label_hu": "Közös barátok",
+          "label_en": "Mutual friends"
+        }
       ],
-      "tags": ["crowd_favorite", "family_friendly"]
+      "tags": [
+        "crowd_favorite",
+        "family_friendly"
+      ]
     },
     {
       "id": "vicces_10",
       "category": "vicces",
       "question_type": "yes_no",
-      "default_pricing_model": "pool",
+      "points_per_token": 1,
       "default_outcome_display": "cards",
       "suggested_close_phase": "first_dance",
       "question_hu": "Lesz-e „térden csúszás” vagy látványos akrobatika a táncparketten?",
@@ -1604,10 +2567,19 @@
       "resolution_rule_hu": "Igen, ha bárki térden csúszik, spárgázik, cigánykerekezik vagy fejen áll a parketten.",
       "resolution_rule_en": "Yes if anyone does a knee-slide, splits, cartwheel, or headstand on the dance floor.",
       "default_outcomes": [
-        { "label_hu": "Igen, indul a show!", "label_en": "Yes, showtime!", "odds": "2.10" },
-        { "label_hu": "Nem, épek maradnak a térdek", "label_en": "No, knees stay safe", "odds": "1.75" }
+        {
+          "label_hu": "Igen, indul a show!",
+          "label_en": "Yes, showtime!"
+        },
+        {
+          "label_hu": "Nem, épek maradnak a térdek",
+          "label_en": "No, knees stay safe"
+        }
       ],
-      "tags": ["crowd_favorite", "spicy"]
+      "tags": [
+        "crowd_favorite",
+        "spicy"
+      ]
     }
   ]
 }
